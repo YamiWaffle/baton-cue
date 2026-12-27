@@ -1,2 +1,7 @@
 # Local evaluation traces and model outputs
 /evals/results/
+
+# Local plugin builds and Python caches
+/batoncue.zip
+__pycache__/
+.DS_Store

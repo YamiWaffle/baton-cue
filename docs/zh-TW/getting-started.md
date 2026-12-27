@@ -2,7 +2,7 @@
 
 適用於 Codex Plugin 0.6.2。第一次建議用 **Assisted**，先看計畫，核准後再讓 Codex 實作。每個功能開一個新對話，後續核准與修正都在原對話進行。
 
-[開啟互動教學](getting-started.html) · [查看完整設定](../../README.md#每個專案都要有完整設定)
+[English](../en/getting-started.md) · [開啟互動教學](getting-started.html) · [查看完整設定](configuration.md)
 
 ## 1. 確認安裝
 
