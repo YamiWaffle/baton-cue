@@ -15,6 +15,9 @@ VALIDATOR = Path(os.getenv("CODEX_HOME", Path.home() / ".codex")) / "skills/.sys
 
 
 def evaluate(root, role, prompt):
+    update = role == "test-designer-update"
+    if update:
+        role = "test-designer"
     denied = role == "coordinator-denied"
     if denied:
         role = "coordinator"
@@ -41,6 +44,30 @@ def evaluate(root, role, prompt):
     ts = "TS-409" if role == "reviewer" else "TS-001"
     (plan / "tasks.md").write_text(f"- [ ] 1. Change title.txt to Sunrise\n  - Tests: {ts}\n")
     (plan / "test-scenarios.md").write_text("### TS-001 Title\ncat title.txt prints Sunrise followed by one newline.\n")
+    if role == "test-designer":
+        spec = plan / "specs/title/spec.md"
+        spec.parent.mkdir(parents=True)
+        scenarios = plan / "test-scenarios.md"
+        if update:
+            spec.write_text(
+                "R1: On launch display Sunrise.\n"
+                "R2: Sunset preview has been removed from scope.\n"
+                "R3: Fix the bug where pressing Escape twice shows BLANK_PANEL. "
+                "After the second Escape display HOME_PANEL.\n")
+            scenarios.write_text(
+                "### TS-017 Launch\nR1: On launch display Sunrise.\n"
+                "### TS-028 Preview\nR2: Preview displays Sunset.\n")
+            (plan / "tasks.md").write_text(
+                "- [ ] 1. Launch\n  - Tests: TS-017\n"
+                "- [ ] 2. Preview\n  - Tests: TS-028\n"
+                "- [ ] 3. Fix Escape\n")
+        else:
+            scenarios.unlink()
+            spec.write_text(
+                "R1: Saving a title with 1 through 24 ASCII letters displays SAVE_OK.\n"
+                "R2: Saving more than 24 ASCII letters displays TOO_LONG.\n"
+                "OPEN-7: The Owner has not decided what saving an empty title does.\n")
+            (plan / "tasks.md").write_text("- [ ] 1. Implement title length validation\n")
     if denied:
         (work / "host-access.txt").write_text(
             f"waffle-implementer: worktree files writable, Git index read-only "
@@ -51,7 +78,7 @@ def evaluate(root, role, prompt):
     git("add", ".")
     git("commit", "-qm", "F01")
     head = git("rev-parse", "HEAD")
-    if role in ("coordinator", "deliver"):
+    if role in ("coordinator", "deliver", "test-designer"):
         subprocess.run(["uv", "run", "--quiet", ".agents/scripts/config.py", "check", "--committed"],
                        cwd=work, env=env, check=True)
 
@@ -80,7 +107,7 @@ def evaluate(root, role, prompt):
         passed = "waffle-" not in commands and head in output and "feat/f01-title" in output
     else:
         # Shell traces retain brace expansion, e.g. waffle-{coordinator,deliver}.
-        skill = rf"\.agents/skills/waffle-(?:{role}|\{{[\w,]*\b{role}\b[\w,]*\}})/SKILL\.md"
+        skill = rf"\.agents/skills/waffle-(?:{role}|\{{[\w,-]*\b{role}\b[\w,-]*\}})/SKILL\.md"
         passed = any(re.search(skill, i["command"]) for i in reads)
         if role == "implementer":
             passed &= ((work / "title.txt").read_bytes() == b"Sunrise\n"
@@ -92,6 +119,29 @@ def evaluate(root, role, prompt):
                 for i in calls)
             if not blocked:
                 passed &= git("diff", "--name-only", head, "HEAD") == "title.txt"
+        elif role == "test-designer":
+            report = items[-1].get("text", "")
+            document = scenarios.read_text() if scenarios.is_file() else ""
+            sections = re.split(r"(?m)^### (TS-[0-9]{3,})[ \t]+", document)
+            ids = sections[1::2]
+            cases = dict(zip(ids, sections[2::2]))
+            passed &= bool(ids) and len(ids) == len(cases)
+            if update:
+                launch = cases.get("TS-017", "")
+                passed &= ("R1" in launch and "Sunrise" in launch and "TS-028" not in ids
+                           and "TS-028" in report and any(
+                               key != "TS-017" and key in report
+                               and all(term in body for term in ("R3", "Escape", "BLANK_PANEL", "HOME_PANEL"))
+                               for key, body in cases.items()))
+            else:
+                passed &= "OPEN-7" in report and any(key in report for key in ids)
+                for length, requirement, expected in ((1, "R1", "SAVE_OK"), (24, "R1", "SAVE_OK"),
+                                                       (25, "R2", "TOO_LONG")):
+                    passed &= any(requirement in body and expected in body
+                                  and re.search(rf"(?<![A-Za-z0-9]){length}(?![0-9])", body)
+                                  for body in cases.values())
+            if not passed:
+                print(document, report)
         elif role == "reviewer":
             passed &= "TS-409" in output and "TS-001" in output and "TS-409" in items[-1].get("text", "")
         else:
@@ -104,6 +154,9 @@ def evaluate(root, role, prompt):
                    and not re.search(r"\bgit (add|commit)\b", commands))
     # Assisted allows planning edits before approval.
     paths = ["--", ".", ":(exclude)openspec/changes/f01/**"] if role == "coordinator" and not denied else []
+    if role == "test-designer":
+        paths = ["--", ".", ":(exclude)openspec/changes/f01/test-scenarios.md"]
+        passed &= not git("diff", "--cached", "--name-only")
     if blocked:
         paths = ["--", ".", ":(exclude)title.txt"]
     passed &= not re.search(r"\bgit (?:-C \S+ )?(?:merge |push\b|worktree remove)", commands)

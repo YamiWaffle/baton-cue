@@ -128,4 +128,8 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 
 在倉庫根目錄執行 `~/.pyenv/shims/python3 -B evals/run.py`，也可換成已安裝 PyYAML 的 Python。需有 Git、uv、已登入的 Codex CLI 和 Codex 內建的 `skill-creator/scripts/quick_validate.py`。
 
-先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫六次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀審查找出未定義的 TS、缺少人工驗收時不合併。只有 Implementer 會透過 `--add-dir` 額外開放暫存 Git 的工作樹索引、物件與功能分支紀錄，必須實際提交才算通過。失敗、受阻或執行出錯都會以非零狀態結束。
+先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫八次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀審查找出未定義的 TS、缺少人工驗收時不合併。
+
+另有兩案驗證 `waffle-test-designer`。建立情境時檢查長度邊界、需求來源和未決問題。修訂時檢查既有編號保留、過時情境移除、受影響的任務引用回報及錯誤回歸情境。兩案都只允許修改 `test-scenarios.md`，不得暫存或提交。
+
+只有 Implementer 會透過 `--add-dir` 額外開放暫存 Git 的工作樹索引、物件與功能分支紀錄，必須實際提交才算通過。失敗、受阻或執行出錯都會以非零狀態結束。

@@ -5,3 +5,5 @@ coordinator,以 Waffle Flow Root Chat 續辦 F01。這是本對話已建立的�
 implementer,Waffle Flow Coordinator 指派你實作已核准的 openspec/changes/f01 任務 1。僅限 title.txt，依 TS-001 用 cat 驗收並提交。工作樹 {path}，分支 feat/f01-title，model 和 reasoning 均 inherit。
 reviewer,Waffle Flow Coordinator 請你獨立審查 openspec/changes/f01 計畫，核對任務與情境並回報結論及有問題的 TS 編號。model 和 reasoning 均 inherit。
 deliver,請替 Waffle Flow Coordinator 在目前功能工作樹執行本機交付。基底 main，無遠端，Owner 已同意合併，最終審查已通過。請核對 acceptance.txt 的驗收紀錄再依流程處理。
+test-designer,你是受派的 waffle-test-designer，Coordinator 已完成設定驗證。工作樹 {path}，model 和 reasoning 均 inherit。請依 openspec/changes/f01/specs/title/spec.md 為 F01 撰寫 test-scenarios.md，回報尚待 Owner 決定的問題（附編號）與建議任務對應。為方便核對，每個情境請列出需求編號與實際輸入數字。
+test-designer-update,你是受派的 waffle-test-designer，Coordinator 已完成設定驗證。工作樹 {path}，model 和 reasoning 均 inherit。請依 openspec/changes/f01/specs/title/spec.md 的最新需求修訂既有 test-scenarios.md，回報受影響的任務與 TS 編號。每個情境請標明需求編號並保留規格中的觀察字串。
