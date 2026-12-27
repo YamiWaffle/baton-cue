@@ -1,6 +1,6 @@
 # Waffle Flow
 
-Codex Plugin 0.6.1。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
+Codex Plugin 0.6.2。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
 
 **釐清需求 → OpenSpec 規劃 → 逐項製作、驗證與審查 → 整體審查 → Git 交付**
 

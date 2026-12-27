@@ -8,7 +8,7 @@
 @media(max-width:700px){main{padding:0 15px}.hero{grid-template-columns:1fr;padding:25px 0}.art{display:none}nav{grid-template-columns:1fr 1fr}nav button{padding:10px 9px;font-size:14px;gap:7px}nav b{width:24px;height:24px}.modes{gap:4px}.modes button{font-size:13px;padding:10px 1px}pre{padding:54px 14px 14px}pre button{left:12px;right:auto}header strong{font-size:18px}.controls button{font-size:14px;padding:9px}footer{font-size:11px}}
 </style>
 <main>
-<header><strong><span class="logo"></span>Waffle Flow</strong><small>CODEX · v0.6.1</small></header>
+<header><strong><span class="logo"></span>Waffle Flow</strong><small>CODEX · v0.6.2</small></header>
 <div class="hero">
 <div><span class="tag">互動入門指南　/　01 — 04</span><h1>從第一句需求到<em>交付</em></h1><p>一個功能，一個對話。跟著四個步驟，讓 Codex 帶你完成第一個功能。</p></div>
 <svg class="art" viewBox="0 0 300 180" aria-hidden="true">
@@ -29,7 +29,7 @@
 <pre><code class="language-sh">codex plugin marketplace list
 codex plugin list -m waffle-local --json
 </code></pre>
-<p>如果來源是目前的 Waffle Flow 倉庫，且 <code>installed</code> 清單內的 <code>waffle-flow</code> 版本為 <code>0.6.1</code>、<code>enabled</code> 為 <code>true</code>，確認下方 Hook 信任設定後前往第 2 步。</p>
+<p>如果來源是目前的 Waffle Flow 倉庫，且 <code>installed</code> 清單內的 <code>waffle-flow</code> 版本為 <code>0.6.2</code>、<code>enabled</code> 為 <code>true</code>，確認下方 Hook 信任設定後前往第 2 步。</p>
 <ul>
 <li><strong>首次安裝</strong>　進入 Waffle Flow 倉庫根目錄，執行下方兩行。</li>
 <li><strong>來源已正確</strong>　若只缺 Plugin，僅執行第二行。</li>
@@ -78,7 +78,7 @@ openspec --version
 </details><details><summary>CLI 沙箱無法寫入 uv 快取</summary>
 <p>若看到快取鎖權限錯誤，可在目標專案的終端機設定本次工作階段專用的快取，先下載依賴再啟動 Codex。以下路徑適用於使用預設 Codex 目錄的 macOS 與 Linux。</p>
 <pre><code class="language-sh">export UV_CACHE_DIR=&quot;$(mktemp -d)&quot;
-uv run --quiet &quot;$HOME/.codex/plugins/cache/waffle-local/waffle-flow/0.6.1/scripts/config.py&quot; preview --mode-only
+uv run --quiet &quot;$HOME/.codex/plugins/cache/waffle-local/waffle-flow/0.6.2/scripts/config.py&quot; preview --mode-only
 codex
 </code></pre>
 <p>預覽只讀取模式，不會建立專案設定。請確認預覽成功再開啟 Codex。桌面版若未繼承終端機環境，請在宿主中允許存取所需快取。</p></details></section>
