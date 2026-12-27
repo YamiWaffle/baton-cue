@@ -9,7 +9,9 @@ import tempfile
 import unittest
 
 PLUGIN = Path(__file__).resolve().parents[1] / "plugins/waffle-flow"
-HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
+# Load the same declared entry point as Codex. A loose hooks.json is insufficient.
+MANIFEST = json.loads((PLUGIN / "plugin.json").read_text())
+HOOKS = json.loads((PLUGIN / MANIFEST["extensions"]["com.openai"]["hooks"]).read_text())["hooks"]
 INDEX = """## Task Groups
 
 | Group | Name | Tasks |
@@ -70,6 +72,61 @@ class Gate(unittest.TestCase):
             (self.plan / (name + ".md")).write_text("Display Sunrise.\n")
         (self.plan / "tasks.md").write_text(TASK)
         (self.plan / "test-scenarios.md").write_text(SCENARIO)
+
+    def test_native_dispatch(self):
+        args = dict(task_name="add_title__first", message="waffle-implementer\nWrite title",
+                    fork_turns="none")
+        self.hook("PreToolUse", "spawn_agent", args, deny="No session binding")
+        self.hook("PreToolUse", "spawn_agent", dict(args, message="opaque"))
+        self.hook("PreToolUse", "spawn_agent", dict(task_name="review", message="Review waffle-implementer"))
+        self.init()
+        self.plan_files()
+        self.hook("PreToolUse", "spawn_agent", dict(args, task_name="wrong"), deny="task_name")
+        self.hook("PreToolUse", "spawn_agent", args)
+        (self.plan / "test-scenarios.md").unlink()
+        self.hook("PreToolUse", "spawn_agent", args, deny="test-scenarios.md")
+        self.hook("PreToolUse", "spawn_agent", dict(args, message="opaque"), deny="test-scenarios.md")
+
+    def test_index_only_conflict(self):
+        other = self.work / "openspec/changes/other/tasks.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("original")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "base with other plan")
+        self.init(base="HEAD")
+        self.plan_files()
+        self.spawn()
+        other.write_text("staged")
+        self.call("git", "add", other)
+        other.write_text("original")
+        self.spawn("Conflicting")
+
+    def test_command_variants(self):
+        self.plan_files()
+        base = self.call("git", "rev-parse", "HEAD")
+        cmd = ["uv", "run", "--quiet", str(PLUGIN / "scripts/config.py"), "init",
+               "--change=add-title", "--base=" + base]
+        result = self.call(*cmd)
+        self.hook("PostToolUse", "Bash", {"command": "echo " + shlex.join(cmd)}, result)
+        self.spawn("No session binding")
+        self.hook("PostToolUse", "Bash", {"command": shlex.join(cmd)}, result)
+        self.spawn()
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "plan")
+        self.call("git", "worktree", "remove", self.work, cwd=self.base)
+        self.hook("PostToolUse", "Bash", {"command": "echo 'git worktree remove feature'"})
+        self.assertTrue(list((self.root / "data/sessions").glob("*.json")))
+        self.hook("PostToolUse", "Bash", {"command": "git -C . worktree   remove 'feature tree'"})
+        self.assertFalse(list((self.root / "data/sessions").glob("*.json")))
+
+    def test_malformed_scenario_headings(self):
+        self.init()
+        self.plan_files()
+        for heading in ["### TS-002", "### TS-001", "### TS-002　Title",
+                        "### TS-01 Short", "### TS-002   ", "## TS-002 Title"]:
+            with self.subTest(heading=heading):
+                (self.plan / "test-scenarios.md").write_text(SCENARIO + heading + "\nBody\n")
+                self.spawn("scenario heading")
 
     def test_live_files_and_release(self):
         self.spawn(role="waffle-reviewer")

@@ -83,6 +83,8 @@ def main():
     parser.add_argument("--base", help="emit worktree metadata for the planning hook at this base commit")
     parser.add_argument("--change", help="resume a specific existing change")
     args = parser.parse_args()
+    if args.base == "" or args.change == "":
+        raise ValueError("--base and --change cannot be empty")
     if args.change and not args.base:
         parser.error("--change requires --base")
     if args.base and args.action != "init":
@@ -106,6 +108,10 @@ def main():
     if args.mode_only:
         print(expected["mode"])
         return
+    if args.base:
+        base = git("rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").strip()
+        git("merge-base", "--is-ancestor", base, "HEAD")
+        branch = git("symbolic-ref", "--short", "HEAD").strip()
     if missing:
         if args.action == "check":
             raise ValueError(f"Missing settings: {', '.join(missing)}. Run init.")
@@ -124,10 +130,8 @@ def main():
         print(original.decode(), end="")
         return
     if args.base:
-        base = git("rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").strip()
-        git("merge-base", "--is-ancestor", base, "HEAD")
         print(json.dumps({"waffle_init": 1, "worktree": str(path.parent.resolve()),
-                          "branch": git("symbolic-ref", "--short", "HEAD").strip(),
+                          "branch": branch,
                           "base": base, "change": args.change}))
     if args.committed:
         if git("-C", str(path.parent), "show", f"HEAD:{NAME}") != original.decode().replace("\r\n", "\n"):

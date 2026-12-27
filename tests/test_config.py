@@ -93,6 +93,18 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue((self.root / self.file.name).is_file())
         self.assertFalse(self.file.exists())
 
+    def test_failed_binding_does_not_write_settings(self):
+        for base in ("", "invalid"):
+            self.cli("init", "--base", base, ok=False)
+            self.assertFalse(self.file.exists())
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
+                 "commit", "--allow-empty", "-qm", "base")
+        self.git("switch", "--detach", "-q")
+        original = 'mode = "autonomous"'
+        self.file.write_text(original)
+        self.cli("init", "--base", "HEAD", ok=False)
+        self.assertEqual(self.file.read_text(), original)
+
     def test_symlink(self):
         target = self.root / "settings"
         target.write_text("")

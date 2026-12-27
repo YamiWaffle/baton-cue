@@ -35,9 +35,11 @@ def check_tree(state):
 
 def changes(root, base):
     prefix = "openspec/changes"
-    tracked = run(root, "git", "diff", "--no-renames", "--name-only", "-z", base, "--", prefix)
+    diff = ("git", "diff", "--no-renames", "--name-only", "-z")
+    staged = run(root, *diff, "--cached", base, "--", prefix)
+    unstaged = run(root, *diff, "--", prefix)
     new = run(root, "git", "ls-files", "-z", "--others", "--exclude-standard", "--", prefix)
-    return {parts[2] for path in (tracked + new).split("\0")
+    return {parts[2] for path in (staged + unstaged + new).split("\0")
             if len(parts := path.split("/")) >= 4 and parts[2] != "archive"}
 
 
@@ -89,7 +91,11 @@ def check_mapping(tasks, scenarios):
     require(len(re.findall(checkbox, tasks, re.M)) == len(re.findall(checkbox, visible, re.M)),
             "Remove checkbox examples from fenced blocks")
     scenarios = re.sub(fences, "", scenarios)
-    sections = re.split(r"(?m)^### (TS-[0-9]{3,})[ \t]+[^\n]+$", scenarios)
+    heading = r"### (TS-[0-9]{3,})[ \t]+\S[^\n]*"
+    for line in scenarios.splitlines():
+        if re.match(r"^\s*#+\s*TS-", line, re.I):
+            require(re.fullmatch(heading, line), f"Invalid scenario heading: {line}")
+    sections = re.split(r"(?m)^" + heading + "$", scenarios)
     ids = sections[1::2]
     require(ids and len(ids) == len(set(ids)), "Missing or duplicate TS headings")
     require(all(body.strip() for body in sections[2::2]), "Empty scenario")
@@ -152,30 +158,69 @@ def save(path, state):
     os.replace(output.name, path)
 
 
+def post_command(command):
+    """Recognize standalone plugin init and Git worktree removal commands."""
+    if "config.py" not in command and "worktree" not in command:
+        return None
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return None  # Unrelated shell syntax.
+    if not words:
+        return None
+    executable = Path(words[0]).name
+    if executable == "git":
+        rest = words[1:]
+        while rest[:1] == ["-C"]:
+            rest = rest[2:]
+        if rest[:2] == ["worktree", "remove"] and len(rest) >= 3:
+            return "remove"
+    if (executable != "uv" or words[1:3] != ["run", "--quiet"] or len(words) < 6
+            or not Path(words[3]).is_absolute()
+            or Path(words[3]).resolve() != Path(__file__).resolve().with_name("config.py")
+            or words[4] != "init" or not any(w.split("=")[0] == "--base" for w in words[5:])):
+        return None
+    return words[5:]
+
+
+def check_init_arguments(words, data):
+    options = {}
+    tokens = iter(words)
+    for token in tokens:
+        key, sep, value = token.partition("=")
+        require(key in ("--base", "--change") and key not in options, "Unexpected init arguments")
+        options[key] = value if sep else next(tokens, None)
+    expected = {"--base": data["base"]}
+    if data["change"]:
+        expected["--change"] = data["change"]
+    require(options == expected, "Unexpected init arguments")
+
+
 def handle(event):
     post = event["hook_event_name"] == "PostToolUse"
     args = event["tool_input"]
+    name_only = False
     if post:
-        command = args["command"]
-        removing = "worktree remove" in command
-        if not removing:
-            if "config.py" not in command or "--base" not in command:
+        command = post_command(args["command"])
+        if command is None:
+            return
+    else:
+        # Native spawn_agent may expose only the message and task name.
+        role = args.get("agent_type") or args.get("message", "").partition("\n")[0].strip()
+        if role != "waffle-implementer":
+            if args.get("agent_type") or not re.match(r"^[a-z0-9]+(?:_[a-z0-9]+)*__", args.get("task_name", "")):
                 return
-            words = shlex.split(command)
-            if (words[:3] != ["uv", "run", "--quiet"] or len(words) < 7
-                    or Path(words[3]).resolve() != Path(__file__).resolve().with_name("config.py")
-                    or words[4:6] != ["init", "--base"]):
-                return
-    elif args.get("agent_type") != "waffle-implementer":
-        return
+            name_only = True
 
     session = event["session_id"]
     require(session, "Missing session ID")
     key = hashlib.sha256(session.encode()).hexdigest()
     path = Path(os.environ["PLUGIN_DATA"]) / "sessions" / (key + ".json")
     state = json.loads(path.read_text()) if path.exists() else None
+    if name_only and state is None:
+        return  # Double underscores alone have no meaning outside Waffle sessions.
     if post:
-        if removing:
+        if command == "remove":
             if state and not Path(state["worktree"]).exists():
                 path.unlink()
             return
@@ -187,8 +232,7 @@ def handle(event):
             response = response.get("output", response.get("stdout", ""))
         data = json.loads(response)
         require(data["waffle_init"] == 1, "Expected config.py init output")
-        require(words[6] == data["base"] and words[7:] == (
-            ["--change", data["change"]] if data["change"] else []), "Unexpected init arguments")
+        check_init_arguments(command, data)
         root = check_tree(data)
         if state:
             require(all(data[k] == state[k] for k in ("worktree", "branch", "base")),

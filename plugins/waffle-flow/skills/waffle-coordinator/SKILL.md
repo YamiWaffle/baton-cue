@@ -21,11 +21,7 @@ Resolve the absolute path of the [configuration script](../../scripts/config.py)
 
 Read [Delegation](references/delegation.md) before the first assignment to any role. Reuse these instructions across assignments only while context is intact. Reread the relevant section when switching roles. Reread the full reference after context compaction, on resume, when relevant settings or rules change, or if unsure the instructions are complete. If settings change, pause delegation, revalidate and update affected assignments.
 
-Run all applicable common and role-specific checks on every assignment, including retries and delivery fixes.
-
-- Prohibit nested delegation. Stop the affected step and report missing isolation or permission controls.
-- Require host-enforced read-only access for every waffle-reviewer session.
-- Verify waffle-implementer permissions before each dispatch. Require stage and commit access unless the approved task explicitly specifies no repository changes and no commit. Never bypass the hook.
+Apply all common and role-specific checks in Delegation on every assignment, including retries and delivery fixes. Never bypass the hook. Use the host-enforced read-only dispatch procedure there for reviews.
 
 ## Worktree and planning
 
@@ -42,15 +38,15 @@ Run all applicable common and role-specific checks on every assignment, includin
 ## Delegation and acceptance
 
 1. Send cross-system or high-risk plans to waffle-reviewer first and repeat review after revisions. Require a passing Planning Review before approving these plans. For planning-only requests, present the plan and stop in every mode. In Assisted, await explicit Owner approval to implement the plan. In Autonomous and Full-auto, when implementation is authorized, requirements are clear and no human gate remains, approve automatically and proceed to dispatch without a separate apply request. Recheck authorization if scope changes.
-2. Dispatch one approved task at a time to waffle-implementer. Record the original starting SHA. Apply Task acceptance below before advancing. Every task requires Task Review in every mode, including simple tasks, investigations, verification-only work and fixes.
+2. Record the starting SHA and dispatch one approved task at a time to waffle-implementer. In every mode, require Task Review and acceptance before advancing, including for simple tasks, investigations, verification-only work and fixes.
 3. After all tasks are accepted, exercise cross-task scenarios and run openspec-verify-change. Confirm the configuration is committed and matches the version validated at startup. If changed, first run `uv run --quiet "<script>" check --committed` and reread it. Only after checks pass, dispatch waffle-reviewer for final review.
 4. On test or CI failure or a **fixes required** verdict, correct planning gaps or delegate implementation fixes, then retest as applicable and repeat the affected review. Allow at most two automatic fixes per root cause across assignments. Track actual corrective attempts and pass the remaining count on retries. Exclude waiting, diagnosis, reproduction and authorized routine recovery with a stopping condition. Preserve the current state and report persistent failures, missing tools or permissions, pending human decisions, or unauthorized high-risk actions.
 
 ### Task acceptance
 
 - Confirm the tested revision, approved scope, unexpected changes and a matching nonempty commit and diff. For approved no-commit tasks, confirm unchanged HEAD and status across verification and that existing edits cannot affect results.
-- Dispatch one fresh waffle-reviewer to judge both specification compliance and implementation quality in a single Task Review. Require both to pass on the correct revision. Resolve contradictions, omissions or doubtful evidence without routinely repeating the technical review. Keep per-TS evidence accessible, including inline reports. Reverify if insufficient, inconsistent, mismatched, potentially affected by changes or independent repetition is required.
-- After a task fix, repeat the entire task review from the original starting SHA with a fresh Reviewer. Repeat any affected integration checks and final review. Keep the same per-cause budget. For pending acceptance at any stage, pause, restore inspection access or obtain the human decision and resume with a fresh Reviewer. Waiting alone never triggers a fix or consumes an attempt.
+- Accept only if one fresh Reviewer passes both specification compliance and implementation quality in a single Task Review of the correct revision. Resolve contradictions, omissions or doubtful evidence without routinely repeating the technical review. Keep per-TS evidence accessible, including inline reports. Reverify if insufficient, inconsistent, mismatched, potentially affected by changes or independent repetition is required.
+- After a task fix, repeat the entire task review from the original starting SHA with a fresh Reviewer. Repeat any affected integration checks and final review. For pending acceptance at any stage, pause, restore inspection access or obtain the human decision and resume with a fresh Reviewer. Waiting alone never triggers a fix.
 - Only mark complete and continue automatically when all requirements, checks and required human approvals are satisfied. A supported negative finding can satisfy an investigation that meets its question, stopping condition and evidence requirements. Leave product decisions to the Owner.
 
 ## Delivery and continuation
@@ -64,7 +60,7 @@ Record the full SHA that passed final review. Before each handoff to Deliver, co
 
 - Before any post-archive fix or base integration, confirm integration is still pending, the original session, worktree, branch, base SHA and change ID match, and the worktree is clean. Verify the recorded archive commit is on this branch and contains only the intended sync and archive. Check lifecycle effects before reverting or repeating actions. Git cannot undo external effects.
   Only after these checks pass, run `git revert <archive-commit-sha>` without rewriting history. Verify the main specs and original active change were restored. Recheck OpenSpec status, changeRoot, artifacts, tasks and TS before dispatch. On uncertainty, unsafe lifecycle replay, conflict or failed restoration, preserve progress, stop and report. Never reinitialize to bypass the hook.
-- For both initial and post-revert fixes, retain the original requirements, acceptance references and TS IDs. Reopen affected tasks or add fix tasks to the same plan, add regression scenarios as needed and recheck mappings and scope authorization. Regenerate briefs and follow normal gated delegation, retesting, openspec-verify-change and read-only review. Keep the two-fix limit per root cause across delivery attempts. Restart initial delivery on the same branch and PR/MR before archiving again.
+- For both initial and post-revert fixes, retain the original requirements, acceptance references and TS IDs. Reopen affected tasks or add fix tasks to the same plan, add regression scenarios as needed and recheck mappings and scope authorization. Regenerate briefs and follow normal gated delegation, retesting, openspec-verify-change and read-only review. Carry the remaining fix budget across delivery attempts. Restart initial delivery on the same branch and PR/MR before archiving again.
 
 ### Continuation
 

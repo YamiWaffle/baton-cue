@@ -17,7 +17,7 @@ codex plugin add waffle-flow@waffle-local
 
 先備妥 Git 與 `uv`。設定腳本透過 `uv` 使用 Python 3.11 以上與固定版本的 tomlkit，第一次執行可能需要連線下載。
 
-在已初始化 Git 和 OpenSpec 的目標專案開新對話，確認可用 OpenSpec、Superpowers 與獨立唯讀審查代理。試用時輸入
+在已初始化 Git 和 OpenSpec 的目標專案開新對話，確認可用 OpenSpec、Superpowers 及已登入的 Codex CLI，或宿主具備獨立唯讀審查能力。試用時輸入
 
 > 使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。
 
@@ -25,7 +25,7 @@ codex plugin add waffle-flow@waffle-local
 
 ## 實作前的規劃檢查
 
-安裝或更新後，在 Codex CLI 的 `/hooks` 或桌面版 Settings → Hooks 審閱並信任 [兩個 Hook](plugins/waffle-flow/hooks/hooks.json)。Hook 需要 PATH 中的 `python3`、Git 和 OpenSpec CLI（已測試 2.4.2，需支援 `status --json` 的 `changeRoot` 和 `artifactPaths`）。若宿主未載入 Hook，請先停止派工。此檢查只攔截 `waffle-implementer` 的啟動，無法阻擋其他角色直接寫檔。
+安裝或更新後，在 Codex CLI 的 `/hooks` 或桌面版 Settings → Hooks 審閱並信任 [兩個 Hook](plugins/waffle-flow/hooks/hooks.json)。Hook 需要 PATH 中的 `python3`、Git 和 OpenSpec CLI（已測試 2.4.2，需支援 `status --json` 的 `changeRoot` 和 `artifactPaths`）。若宿主未載入 Hook，請先停止派工。Hook 依 `agent_type` 辨識 `waffle-implementer`。缺少此欄位時，以訊息首行的 `waffle-implementer` 辨識。已綁定的 Session 也會檢查缺少角色欄位且符合下述名稱格式的派工。Hook 無法阻擋其他角色直接寫檔。
 
 1. Coordinator 在功能工作樹單獨執行 `uv run --quiet "<config.py 絕對路徑>" init --base <原始基底完整 SHA>`。PostToolUse 讀取成功輸出的 JSON，將工作樹、分支與基底寫到 Plugin 資料目錄的 `sessions/`，以 Session ID 的雜湊分檔。續辦既有計畫可在同一指令末尾加 `--change <id>`。
 2. 首次派發時，PreToolUse 比較基底與目前檔案，包含已提交、暫存、未暫存和未追蹤的變更，排除 archive。未指定既有計畫時必須恰有一個候選。使用 change ID 將連字號換成底線並接上雙底線作為派工名稱開頭，例如 `add-title` 對應 `add_title__task1`。候選衝突或名稱不符時停止，核對工作樹與計畫，不要刪除其他工作來通過檢查。
@@ -55,6 +55,16 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 | `waffle-deliver` | Coordinator | 檢查交付條件，執行 Git 操作並確認整合結果。 |
 
 優先使用宿主原生派工及 Superpowers 的 `subagent-driven-development`。同一 Feature 預設逐項執行，不同 Feature 可平行。依成果、專案限制和可用能力選用 Skill、Plugin、MCP 或原生工具，不固定領域角色。共用 Blender、Unity 實例、資產或快取時，先確認目標與隔離範圍，無法隔離就排隊使用。
+
+## Reviewer 唯讀派工
+
+宿主能單獨強制並確認 Reviewer 唯讀時，優先用原生子代理。若子代理繼承可寫權限，Coordinator 依[派工程序](docs/zh-TW/skills/waffle-coordinator/references/delegation.zh-TW.md)同步執行 [reviewer.py](plugins/waffle-flow/scripts/reviewer.py)，每次以全新 `codex exec` 審查。無須常駐程序或新增 TOML 欄位。啟動 CLI 需要登入、模型額度、連線與工作階段儲存權限，外層宿主可能要求核准啟動。
+
+- 腳本直接提供已安裝的 Reviewer 技能，關閉 Apps、外掛、MCP 和巢狀派工，以唯讀沙盒執行且不允許提權。需使用外部工具的驗證由 Coordinator 提供隔離產生的證據。
+- 腳本核對 CLI 啟動資訊（已測試 Codex CLI 0.179.0）、受審工作樹、分支、完整 HEAD SHA 及 JSON 欄位。無法確認唯讀或 CLI 輸出格式不相容時停止。預設審查逾時為 900 秒，可用 `--timeout` 指定秒數。
+- 標準輸出為審查報告，工作階段資訊與錯誤送至標準錯誤。結束碼 0 也可能是 `fixes required` 或 `pending acceptance`。Coordinator 仍須核對證據與判定。
+
+執行 `python3 -B evals/reviewer.py` 會實際使用模型與本機 Codex 工作階段紀錄。測試在臨時 Git 倉庫比對相同檔案在沙盒外及 Reviewer 內能否取得寫入權限，全程不寫入測試檔內容。
 
 ## 一個 Feature 怎麼跑
 
