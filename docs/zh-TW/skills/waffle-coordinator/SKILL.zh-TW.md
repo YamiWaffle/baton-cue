@@ -13,7 +13,8 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 
 - Owner 明示選項優先於專案根目錄的 `.waffle-flow.toml`。`mode` 可選 `assisted`（預設）、`autonomous`、`full-auto`。設定不擴張授權，不得跳過設定驗證。
 - `[roles.coordinator]`、`[roles.implementer]`、`[roles.reviewer]` 必填 `model` 和 `reasoning`，`inherit` 沿用宿主。啟動時依宿主能力套用，核對可見的角色、模型與推理強度。只回報差異，明確不符就停止該派工。
-- 任何模式收到「使用 Waffle Flow，開始下一個 Feature」等要求時都自動選案，維持原模式與核准關卡。Full-auto 接續清單時也自動選案。從授權的 Roadmap、Backlog、TODO 或 OpenSpec Changes 依優先序選相依已滿足的項目。查整合紀錄、PR/MR、分支與工作樹，略過已完成或占用者。無候選即停止。
+- 依請求與上下文判斷意圖，不限措辭或語言。任何模式下，若 Owner 要開始下一項工作且未指定項目，就自動選案。若已指定項目或要求續作既有工作，依其要求辦理。若只詢問建議或進度，不占用項目或開工。
+- Full-auto 接續清單時也套用相同的自動選案規則。維持目前模式與核准關卡。從授權的 Roadmap、Backlog、TODO 或 OpenSpec Changes 依優先序選相依已滿足的項目。查整合紀錄、PR/MR、分支與工作樹，略過已完成或占用者。無候選即停止。
 - 查專案文件，確認授權範圍、驗收參考、基底分支與交付目標。需求仍有歧義才用 grilling（Grill Me），產品取捨交 Owner。
 
 ## 工作樹與規劃
@@ -42,4 +43,4 @@ Assisted 和 Autonomous 交付一個 Feature 後就停止，即使是自動選�
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: a0928a1a52e6eb0aaaa4a20db56801fd319f07cf4e35e2aa3337f4aeae2513fa -->
+<!-- source-sha256: 7e31bd3d9ce5c95521c2209c10b2951508fd1396b8400854a9efe04041d87d9d -->
