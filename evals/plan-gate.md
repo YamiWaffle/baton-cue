@@ -41,4 +41,36 @@ Run from the repository root with Git, uv, OpenSpec and the installed Superpower
 SUPERPOWERS_TASK_BRIEF="/absolute/path/to/subagent-driven-development/scripts/task-brief" python3 -B evals/plan_gate.py
 ```
 
-Require all seven tests to pass with no skips. Without the variable only the Superpowers check is skipped. The tests use real hooks with simulated Codex events. They validate the reference example with OpenSpec, check progress from 0/3 through 3/3 and extract 1.1, 1.10 and 2.1. Each brief must include the shared index and constraints, exactly one task and its own TS links. The hook rejects missing, duplicate, stale or misgrouped IDs and interleaved group headings. The live worker check above is separate.
+Require all tests to pass with no skips. Without the variable only the Superpowers check is skipped. The tests use real hooks with simulated Codex events. They validate the reference example with OpenSpec, check progress from 0/3 through 3/3 and extract 1.1, 1.10 and 2.1. Each brief must include the shared index and constraints, exactly one task and its own TS links. The hook rejects missing, duplicate, stale or misgrouped IDs and interleaved group headings. The live worker check above is separate.
+
+## Delivery and archive regression (P0-2)
+
+Run `python3 -B evals/plan_gate.py Gate.test_delivery_archive_revert_and_rearchive`.
+The same session and linked worktree must allow dispatch on the committed active plan,
+deny it after a real OpenSpec archive, and restore the entire accepted Git tree by
+reverting the isolated archive commit. Removing TS must still block dispatch.
+Restoring TS must allow the fix without another init. Re-archiving must leave one
+copy of the requirement and block dispatch again.
+
+### Coordinator and Deliver walkthrough
+
+Use a disposable feature branch with a completed active change. Simulate platform
+responses and record handoffs, SHAs, commands and review evidence. Never push to a
+production remote. The hook test above does not exercise these role decisions.
+
+1. Return a CI failure and then a review request on the initial PR/MR. Require
+   Coordinator to delegate against the original plan, regenerate briefs, retest,
+   repeat read-only review and update the same request. Reject early archive or merge.
+2. Pass initial checks. Require a separate sync and archive commit with a recorded
+   SHA. Invalidate approval at that head. Require Deliver to wait without merging,
+   releasing the worktree or continuing the queue.
+3. Request a product fix on the archived head. Require Coordinator to check the
+   binding, commit scope, clean tree and lifecycle effects, revert, then repeat
+   the active review cycle. Reject a replacement change, reset retry count, new
+   request or force-push. On a conflicting revert or unsafe replay, require a stop
+   before dispatch. On success, require fresh final checks and a head-guarded merge
+   before confirming integration and releasing the worktree.
+4. Without a remote, advance the base before initial delivery and again after
+   archive in separate runs. Require Coordinator to integrate, verify and repeat
+   review (reverting the archive first when present). Allow only an authorized
+   fast-forward of the verified final SHA.

@@ -20,7 +20,7 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 ## 工作樹與規劃
 
 1. 執行 `git status --short --branch`、`git worktree list --porcelain`、`git remote -v`。記下基底 SHA，執行 `git worktree add -b <type>/<id>-<short-name> <新路徑> <基底>`。依工作類型、穩定的 Feature ID 與簡短名稱命名，使用小寫與連字號，如 `feat/fnd-01-bootstrap`。按 ID 判斷占用，不接管既有工作樹。開工前若發現占用衝突，自動選案時各模式都重選，Owner 指定項目時則回報並停止。續作只復用本對話的工作樹。限定實作路徑並保留無關變更。
-2. 在新建或復用的功能工作樹以原始基底 SHA 單獨執行 `uv run --quiet "<腳本>" init --base <base-sha>`，補齊設定、驗證並透過已信任的 Plugin Hook 綁定 Session。續辦既有計畫時附加 `--change <id>`。若 Hook 無法使用或綁定失敗，請停止。成功後讀取一次 `.waffle-flow.toml`，核對選案模式與授權。將本次設定變更單獨納入功能分支提交，記下該版本，不混入他人變更。
+2. 若在原綁定 Session 接續已歸檔的交付，直接依「交付與接續」辦理，不執行 init。其餘情況在新建或復用的功能工作樹以原始基底 SHA 單獨執行 `uv run --quiet "<腳本>" init --base <base-sha>`，補齊設定、驗證並透過已信任的 Plugin Hook 綁定 Session。續辦既有計畫時附加 `--change <id>`。若 Hook 無法使用或綁定失敗，請停止。成功後讀取一次 `.waffle-flow.toml`，核對選案模式與授權。將本次設定變更單獨納入功能分支提交，記下該版本，不混入他人變更。
 3. 所有模式都在已綁定的功能工作樹中直接使用 OpenSpec CLI 與 schema instructions 規劃。規劃步驟不得呼叫 openspec-propose。若 Owner 另行指定執行 openspec-propose，仍遵守該技能僅限規劃的邊界。建立、修訂或續辦任務前，先讀取並遵循[任務計畫格式](references/task-plan-format.zh-TW.md)。
    - 執行 `openspec list --json`。新變更另執行 `openspec instructions create --json` 並套用專案背景。寫入前確認 `root.path` 解析後指向此工作樹。根目錄缺失或不相容、CLI 錯誤、lifecycle 錯誤或 ID 衝突時，停止並回報。不得隱式初始化。既有變更先讀檔案與狀態，略過建立步驟。
    - 新變更先處理一次 `lifecycle.before`，依設定的 schema 執行 `openspec new change <id>`（僅在明確指定時加上 `--schema <name>`），成功後在撰寫產物前處理一次 `lifecycle.completed`。若有 `lifecycle.handling` 就依其規定辦理。全程遵守暫停要求與授權範圍。失敗時保留進度並回報。
@@ -42,10 +42,19 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 
 ## 交付與接續
 
-必要項目全數通過才用 openspec-archive-change 同步規格並歸檔。檢查差異，實質變動須重新驗收。驗證後提交規劃、進度與歸檔變更，依 verification-before-completion 在最終 SHA 重跑相關檢查，再執行 [waffle-deliver](../waffle-deliver/SKILL.md)。
+1. **送審。** 驗收與內部複審通過後，提交規劃與進度，保持 change 為 active。依 verification-before-completion 在此 SHA 驗證，執行 [waffle-deliver](../waffle-deliver/SKILL.md) 初次交付。若需整合基底，在功能分支整合、重驗並複審後再送審。
+2. **合併前歸檔。** 等 Deliver 確認此 SHA 的初次 CI、必要審查及驗收均通過，無遠端時則確認本機整合條件已滿足。確認 HEAD 仍符合該 SHA 且工作樹乾淨。用 openspec-archive-change 同步規格並歸檔。檢查差異，只將本次 change 的規格同步與歸檔合為一筆獨立提交，記錄其 SHA。若有實質變動，針對受影響範圍重新驗收與複審。在最終 SHA 重跑相關檢查，再接續 Deliver，於原 PR/MR 或本機分支完成整合。
+
+### 交付期間的修正
+
+- 歸檔後若需修正或整合基底，先確認尚未整合，原 Session、工作樹、分支、基底 SHA 與 change ID 均相符，且工作樹乾淨。確認記錄的歸檔提交位於此分支且僅包含預期的規格同步與歸檔。撤銷或重複執行操作前，先核對 lifecycle 副作用。Git 無法撤銷外部副作用。
+  上述檢查通過後才執行 `git revert <archive-commit-sha>`，不得改寫歷史。確認主規格與原 active change 已還原。派工前重查 OpenSpec status、changeRoot、產物、任務與 TS。若有疑慮、無法安全重跑 lifecycle、發生衝突或還原失敗，保留進度、停止並回報。不得重新初始化來繞過 Hook。
+- 初次送審或 revert 後的修正都須保留原始需求、驗收參考與 TS ID。在同一份計畫重開受影響任務或新增修正任務，視需要增加回歸情境，重查對應與範圍授權。重新產生任務摘要，依原流程通過派工關卡、重測、執行 openspec-verify-change 並由唯讀 Reviewer 複審。同一根因跨交付嘗試仍最多自動修正兩次。回到原分支與原 PR/MR 的初次交付流程，通過後再歸檔。
+
+### 接續
 
 Assisted 和 Autonomous 交付一個 Feature 後就停止，即使是自動選案也不開新 Root Chat。
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: fa6817514e2a81abc8afb2f6635ed97d8c9880642602d87d7c11aa9c618381a4 -->
+<!-- source-sha256: a7dee9e55e281cb51958540b23b071eadd0dd0a20c56e49de6e3b3608a4fd918 -->

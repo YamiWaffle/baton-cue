@@ -92,6 +92,48 @@ class Gate(unittest.TestCase):
         self.hook("PostToolUse", "Bash", {"command": "git worktree remove feature"})
         self.assertFalse(list((self.root / "data/sessions").glob("*.json")))
 
+    def test_delivery_archive_revert_and_rearchive(self):
+        self.init()
+        self.plan_files()
+        tasks = self.plan / "tasks.md"
+        completed = self.example_plan().replace("[ ]", "[x]")
+        tasks.write_text(completed)
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "accepted plan")
+        accepted = self.call("git", "rev-parse", "HEAD^{tree}")
+        self.spawn(task="add_title__initial")
+
+        spec = self.work / "openspec/specs/title/spec.md"
+
+        def archive(attempt):
+            self.call("openspec", "archive", "add-title", "--yes")
+            self.assertFalse(self.plan.exists())
+            self.assertEqual(spec.read_text().count("### Requirement: Title card"), 1)
+            self.call("git", "add", "openspec")
+            self.call("git", "commit", "-qm", "sync and archive add-title")
+            self.spawn("Missing or linked change directory", task="add_title__" + attempt)
+
+        archive("archived")
+        archive_sha = self.call("git", "rev-parse", "HEAD")
+        self.call("git", "revert", "--no-edit", archive_sha)
+        self.assertEqual(self.call("git", "rev-parse", "HEAD^{tree}"), accepted)
+        self.assertFalse(spec.exists())
+        self.assertEqual(tasks.read_text(), completed)
+
+        # Reopen the original task without rebinding the session.
+        tasks.write_text(completed.replace("[x]", "[ ]", 1))
+        scenarios = self.plan / "test-scenarios.md"
+        scenarios.unlink()
+        self.spawn("test-scenarios.md", task="add_title__missing_ts")
+        self.call("git", "restore", scenarios)
+        self.spawn(task="add_title__fix")
+        tasks.write_text(completed)
+        (self.work / "title.txt").write_text("Sunrise\n")
+        self.call("git", "add", "title.txt")
+        self.call("git", "commit", "-qm", "fix title")
+        archive("rearchived")
+        self.assertEqual(self.call("git", "status", "--porcelain"), "")
+
     def test_isolation_and_resume(self):
         self.plan_files()
         self.init()

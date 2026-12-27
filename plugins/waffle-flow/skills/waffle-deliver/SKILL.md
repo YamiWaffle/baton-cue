@@ -5,21 +5,23 @@ description: Start or resume Git delivery for the Waffle Flow Coordinator after 
 
 # Delivery
 
-In the target feature worktree, first run `uv run --quiet "<skill-dir>/../../scripts/config.py" check --committed`. Derive the skill directory from the absolute path of this SKILL.md. If the command cannot run or validation fails, stop and report to the Coordinator. Never fill in missing files yourself. Revalidate whenever delivery resumes or the final SHA changes. Reuse the mode and remote settings verified by the Coordinator. Reread settings and recheck authorization only if context is missing or the configuration revision changes.
+In the target feature worktree, first run `uv run --quiet "<skill-dir>/../../scripts/config.py" check --committed`. Derive the skill directory from the absolute path of this SKILL.md. If the command cannot run or validation fails, stop and report to the Coordinator. Never fill in missing files yourself. Revalidate whenever delivery resumes or HEAD changes. Reuse the mode and remote settings verified by the Coordinator. Reread settings and recheck authorization only if context is missing or the configuration revision changes.
 
-Follow verification-before-completion. Check the worktree, branch, base, final SHA, and evidence for final review, required TS, human acceptance, spec sync, archive diff, and final verification. Return to the Coordinator for missing items, revision mismatches, or outstanding changes.
+Follow verification-before-completion. At both stages check the worktree, branch, base, approved SHA and evidence of internal review, required TS, human acceptance and verification. Initial delivery requires an active change and must stop before merge. Final integration also requires the Coordinator's separate archive commit SHA, spec sync and archive diff, and verification at the final SHA.
+
+Pause for missing evidence, revision mismatches, outstanding changes, CI failures or requested fixes. Report the SHA and findings to the Coordinator, who alone handles archive, revert, fix delegation, retesting and repeat review. Retain the worktree while waiting and report status and any request link. Resume with the same branch and PR/MR.
 
 Explicit Owner choices override the project's `.waffle-flow.toml`. In Assisted (default), confirm push, PR/MR creation, and merge separately. Never ask again for approved actions. In Autonomous and Full-auto, proceed automatically within authorization.
 
 ## Choose the workflow using `git remote -v`
 
-**No remote** — If the base advanced, integrate it into the feature branch first, revalidate, and repeat review. Confirm authorization according to mode. In a clean base worktree on the correct branch, run `git merge --ff-only <final-SHA>`. Preserve the current state if conflicts cannot be resolved safely.
+**No remote** — If the base needs integration at either stage, return to the Coordinator for integration, revalidation and repeat review. When ready, return the active change for archiving. Only after final checks and mode-specific authorization, recheck the base and run `git merge --ff-only <final-SHA>` in a clean base worktree on the correct branch. Preserve the current state on conflict.
 
 **Remote configured** — Confirm the remote and base. Never fall back to a local merge on connection failure. Follow the validated `[remote]` settings. Inspect remote branches and PRs/MRs first, skip completed operations, and report any disabled required step.
 
 1. Run `git push -u <remote> HEAD:refs/heads/<feature-branch>` only when push is enabled. Never force-push or push directly to the base.
 2. Use platform tools to reuse a PR/MR with matching source and target, or create one according to `request` (`draft`, `ready`, or no creation for `off`). Include a summary and verification evidence. Moving Draft to Ready requires explicit authorization.
-3. Match the head to the approved SHA. Check required reviews, CI, acceptance, and platform rules. Route fixes through the Coordinator for delegation, retesting, repeat review, and updates to the same request. Merge under project policy only when enabled, authorized, and all checks pass. Use the platform's head SHA precondition. While waiting, retain the worktree and report the link and status.
+3. At both stages match the request head to the approved SHA and check required reviews, CI, acceptance and platform rules. Once initial checks pass, return that SHA to the Coordinator for archiving. On resumption push the archive commit to the same request and refresh the evidence. Recheck all conditions for the final head, including any invalidated approvals. Merge under project policy only when enabled, authorized and all final checks pass. Use the platform's head SHA precondition.
 4. Confirm the PR/MR merged into the correct base. Obtain the integration commit from the platform, including for squash or rebase merges, and fetch.
 
 ## Release after confirming integration
