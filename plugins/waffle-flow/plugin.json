@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "waffle-flow",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "用 OpenSpec 規劃與驗收，協調獨立實作、審查及 Git 交付。",
   "skills": "./skills/",
   "extensions": {

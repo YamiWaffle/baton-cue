@@ -1,0 +1,20 @@
+mode = "assisted" # assisted | autonomous | full-auto
+
+[remote]
+push = false
+request = "off" # off | draft | ready
+merge = false
+sync_base = true
+
+# inherit 沿用宿主設定
+[roles.coordinator]
+model = "inherit"
+reasoning = "inherit"
+
+[roles.implementer]
+model = "inherit"
+reasoning = "inherit"
+
+[roles.reviewer]
+model = "inherit"
+reasoning = "inherit"
