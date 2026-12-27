@@ -57,7 +57,7 @@ openspec init --tools codex
 
 > 使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。
 
-查看 `openspec/changes/<id>/tasks.md` 與 `test-scenarios.md`。確認按下、持續移動、放開都能驗收，且每項任務都引用有效的 TS 編號。若要調整，直接在原對話說明。滿意後回覆：
+查看 `openspec/changes/<id>/tasks.md` 與 `test-scenarios.md`。確認按下、持續移動、放開都能驗收，頂部 Task Groups 目錄按群組列出每個任務一次。Tasks 區段的每個 Task 標題下只有一個同編號核取方塊，並引用有效的 TS 編號。步驟用一般編號，避免重複計入進度。若要調整，直接在原對話說明。滿意後回覆：
 
 > 核准計畫，開始實作。
 

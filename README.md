@@ -29,7 +29,7 @@ codex plugin add waffle-flow@waffle-local
 
 1. Coordinator 在功能工作樹單獨執行 `uv run --quiet "<config.py 絕對路徑>" init --base <原始基底完整 SHA>`。PostToolUse 讀取成功輸出的 JSON，將工作樹、分支與基底寫到 Plugin 資料目錄的 `sessions/`，以 Session ID 的雜湊分檔。續辦既有計畫可在同一指令末尾加 `--change <id>`。
 2. 首次派發時，PreToolUse 比較基底與目前檔案，包含已提交、暫存、未暫存和未追蹤的變更，排除 archive。未指定既有計畫時必須恰有一個候選。使用 change ID 將連字號換成底線並接上雙底線作為派工名稱開頭，例如 `add-title` 對應 `add_title__task1`。候選衝突或名稱不符時停止，核對工作樹與計畫，不要刪除其他工作來通過檢查。
-3. 每次派發重新確認分支、基底、OpenSpec schema 所列文件、非空的 `tasks.md` 與 `test-scenarios.md`。每個任務須有縮排的 `- Tests:`，情境編號須唯一、存在且全部有對應。Hook 檢查結構，情境品質與核准仍由原流程負責。通過後綁定該 change，交付移除工作樹後由 PostToolUse 清除綁定。
+3. 每次派發重新確認分支、基底、OpenSpec schema 所列文件、非空的 `tasks.md` 與 `test-scenarios.md`。先核對頂部群組目錄，每項任務只列一次且編號首段須符合群組。每個任務須有唯一的 `### Task N: 標題`、一個同編號核取方塊及縮排的 `- Tests:`，情境編號須唯一、存在且全部有對應。Hook 檢查結構，情境品質與核准仍由原流程負責。通過後綁定該 change，交付移除工作樹後由 PostToolUse 清除綁定。
 
 ## Skill 語言與打包
 
@@ -60,7 +60,7 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 
 1. **接案**　核對授權、既有 Change、Branch 和 Worktree。新分支使用 `<type>/<id>-<short-name>`（如 `feat/fnd-01-bootstrap`）並建立獨立 Worktree，已被占用就跳過。需求有歧義才用 Grill Me，只有涉及產品取捨才詢問 Owner。
 2. **規劃**　用 OpenSpec Propose 依專案 schema 產生文件。Coordinator 預設直接使用 `waffle-test-designer` 撰寫或更新 `test-scenarios.md`，再將 TS 編號填入唯一實作計畫 `tasks.md`。複雜或高風險變更可沿用 Coordinator 設定委派情境設計。跨系統或高風險變更先做 Planning Review，再依模式核准。
-3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。程式一律用 Superpowers TDD，依序 RED、GREEN、Refactor。非程式成果按驗收條件製作。遇到異常用 systematic-debugging 查根因。提交前實跑驗證，回報 commit、TS、結果和證據位置。Coordinator 確認該項工作完成才勾選，跨 Task 的整合驗收保留到整體審查。
+3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。程式遵循 Superpowers TDD，行為變更依序 RED、GREEN、Refactor。純重構先確認既有行為測試通過，重構後重跑。非程式成果按驗收條件製作。遇到異常用 systematic-debugging 查根因。提交前實跑驗證，回報 commit、TS、結果和證據位置。Coordinator 確認該項工作完成才勾選，跨 Task 的整合驗收保留到整體審查。
 4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。問題交回 Implementer 修正、重測並重新審查。必要項目未驗證或仍待人工判定時不得交付。
 5. **交付**　驗收通過後在 Feature 分支執行 OpenSpec Archive，同步規格並提交。核對歸檔差異，對最終提交重跑相關檢查。若成果或規格實質改變，重新驗收。由 Coordinator 執行 Deliver。
 
@@ -68,7 +68,7 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 
 ## 驗收只靠兩份文件串接
 
-`openspec/changes/<id>/test-scenarios.md` 定義此 Change 內唯一的 TS，`tasks.md` 引用 ID。
+`openspec/changes/<id>/test-scenarios.md` 定義此 Change 內唯一的 TS，`tasks.md` 引用 ID。詳見[任務計畫格式](docs/zh-TW/skills/waffle-coordinator/references/task-plan-format.zh-TW.md)。
 
 ```md
 ### TS-001 按住 W 前進，放開後回到待機
@@ -79,11 +79,29 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 ```
 
 ```md
+## Task Groups
+
+| 群組 | 名稱 | 任務 |
+|---|---|---|
+| 1 | 動畫系統 | 1.1 |
+| 2 | 移動控制 | 2.1 |
+
+## Tasks
+
+### Task 1.1: 動畫資產
+
 - [ ] 1.1 製作待機與走路動畫
   - Tests: TS-001
-- [ ] 1.2 實作移動與動畫切換
+
+### Task 2.1: 移動控制
+
+- [ ] 2.1 實作移動與動畫切換
   - Tests: TS-001
 ```
+
+以上節錄任務與 TS 對應。每項另寫 Files、Interfaces、Steps、Verification，步驟用一般編號以免 OpenSpec 重複計數。簡單任務可每欄一行，按需補 Depends On、Preconditions、Rollback、Baseline、Acceptance。
+
+即使只有一組也保留 `## Task Groups` 和 `## Tasks`。同組多項用 `1.1、1.2` 或 `1.1, 1.2` 列出。續辦舊計畫時將穿插的群組標題移入頂部表格，補齊任務標題，保留編號、勾選狀態與 TS。派工前用完整編號（如 `2.1`）執行 Superpowers `task-brief`。每份摘要共用目錄，僅執行指定任務。
 
 上例只示範 W 鍵。其餘方向也要涵蓋。若規格未定義同時按下 W 和 S 的結果，先列為待決問題，交由 Owner 釐清。
 
@@ -137,6 +155,8 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 在倉庫根目錄執行 `~/.pyenv/shims/python3 -B evals/run.py`，也可換成已安裝 PyYAML 的 Python。需有 Git、uv、已登入的 Codex CLI 和 Codex 內建的 `skill-creator/scripts/quick_validate.py`。
 
 另可用 `python3 -B evals/plan_gate.py` 在暫存 Git 工作樹執行 Hook Evals。使用真實 OpenSpec CLI 與模擬的 Codex 事件，涵蓋拒絕、修復、重查、續辦、Session 隔離與清理，不使用模型額度。
+
+[相容性測試](evals/plan-gate.md) 直接讀取規範範例，執行 OpenSpec 嚴格驗證與進度檢查。設定 `SUPERPOWERS_TASK_BRIEF` 為已安裝的 `subagent-driven-development/scripts/task-brief` 絕對路徑可加測逐項擷取，未設定時略過該項。
 
 原有測試先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫八次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀審查找出未定義的 TS、缺少人工驗收時不合併。
 

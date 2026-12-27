@@ -10,7 +10,17 @@ import unittest
 
 PLUGIN = Path(__file__).resolve().parents[1] / "plugins/waffle-flow"
 HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
-TASK = "- [ ] Write title\n  - Tests: TS-001\n"
+INDEX = """## Task Groups
+
+| Group | Name | Tasks |
+|---|---|---|
+| 1 | Title | 1.1 |
+
+## Tasks
+
+"""
+ITEM = "### Task 1.1: Title\n\n- [ ] 1.1 Write title\n  - Tests: TS-001\n"
+TASK = INDEX + ITEM
 SCENARIO = "### TS-001 Title\nRead title.txt and expect Sunrise.\n"
 
 
@@ -103,6 +113,99 @@ class Gate(unittest.TestCase):
         self.call("git", "switch", "-qc", "other")
         self.spawn("branch changed")
 
+    def test_task_structure(self):
+        self.init()
+        self.plan_files()
+        for tasks, error in [
+            (INDEX + ITEM.split("\n", 1)[1], "heading"),
+            (TASK.replace("### Task", "## 任務"), "heading"),
+            (TASK.replace("1.1 Write", "1.2 Write"), "checkbox"),
+            (TASK + ITEM, "Duplicate"),
+            (TASK + "## 2. Output\n", "group"),
+            (TASK.replace(" | 1.1 |", " | 1.1, 1.2 |") + "### Task 1.2: Empty\n", "checkbox"),
+            (TASK + "  - [ ] Step 1\n  - Tests: TS-001\n", "checkbox"),
+            (TASK + "1. [~] Step\n", "checkbox"),
+            (TASK + "```md\n" + TASK + "```\n", "checkbox"),
+            (TASK.replace("  - Tests", "- Tests"), "mapping"),
+            (TASK + "  - Tests: TS-001\n", "mapping"),
+            (TASK + "## Task 2: Hidden boundary\n", "heading"),
+        ]:
+            with self.subTest(tasks=tasks):
+                (self.plan / "tasks.md").write_text(tasks)
+                self.spawn(error)
+
+    def test_group_index(self):
+        self.init()
+        self.plan_files()
+        path = self.plan / "tasks.md"
+        row = "| 1 | Title | 1.1 |"
+        for plan in [
+            ITEM, TASK + INDEX, TASK.replace("## Tasks", "## Work"),
+            TASK.replace(row, ""), TASK.replace(row, row + "\n" + row),
+            TASK.replace(row, "| 1 | | 1.1 |"),
+            TASK.replace(row, "| 2 | Title | 1.1 |"),
+            TASK.replace(row, "| 1 | Title | 1.1, 1.1 |"),
+            TASK.replace(row, "| 1 | Title | 1.1、1.2 |"),
+            TASK + ITEM.replace("1.1", "1.2"),
+            TASK.replace("## Tasks", "## Tasks\n## 1. Title"),
+            "```md\n" + INDEX + "```\n" + ITEM,
+        ]:
+            with self.subTest(plan=plan):
+                path.write_text(plan)
+                self.spawn("group")
+        for separator in [", ", "、"]:
+            path.write_text(TASK.replace(row, f"| 1 | 標題 | 1.1{separator}1.10 |")
+                            + ITEM.replace("1.1", "1.10"))
+            self.spawn()
+
+    def example_plan(self):
+        reference = PLUGIN / "skills/waffle-coordinator/references/task-plan-format.md"
+        plan = reference.read_text().split("```md\n")[1].split("```")[0]
+        (self.plan / "test-scenarios.md").write_text(
+            SCENARIO + "### TS-002 Layout\nThe sun stays below the title.\n")
+        (self.plan / "specs/title/spec.md").write_text(
+            "## ADDED Requirements\n\n### Requirement: Title card\n"
+            "The app SHALL display Sunrise above the sun.\n\n"
+            "#### Scenario: Launch\n- **WHEN** the app starts\n"
+            "- **THEN** Sunrise appears above the sun.\n")
+        return plan
+
+    def test_openspec_progress(self):
+        self.init()
+        self.plan_files()
+        path = self.plan / "tasks.md"
+        plan = self.example_plan()
+        path.write_text(plan)
+        self.call("openspec", "validate", "add-title", "--strict")
+        for done in range(4):
+            path.write_text(plan.replace("[ ]", "[x]", done))
+            self.spawn()
+            result = json.loads(self.call("openspec", "instructions", "apply",
+                                          "--change", "add-title", "--json"))
+            self.assertEqual(result["progress"], dict(total=3, complete=done, remaining=3 - done))
+            self.assertEqual([t["done"] for t in result["tasks"]], [done >= 1, done >= 2, done == 3])
+            self.assertEqual([t["description"].split()[0] for t in result["tasks"]], ["1.1", "1.10", "2.1"])
+
+    @unittest.skipUnless(os.environ.get("SUPERPOWERS_TASK_BRIEF"), "set SUPERPOWERS_TASK_BRIEF")
+    def test_superpowers_briefs(self):
+        self.init()
+        self.plan_files()
+        path = self.plan / "tasks.md"
+        path.write_text(self.example_plan())
+        self.spawn()
+        for number, refs in [("1.1", "TS-001"), ("1.10", "TS-002"), ("2.1", "TS-001, TS-002")]:
+            self.call("bash", os.environ["SUPERPOWERS_TASK_BRIEF"], path, number)
+            brief = (self.work / f".superpowers/sdd/tasks/task-{number}-brief.md").read_text()
+            self.assertIn("Global Constraints", brief)
+            self.assertIn("## Task Groups", brief)
+            self.assertIn("| 2 | Integration | 2.1 |", brief)
+            self.assertEqual(re.findall(r"(?m)^### Task ([^:]+):", brief), [number])
+            self.assertEqual(re.findall(r"(?m)^  - Tests: (.+)$", brief), [refs])
+            self.assertEqual(brief.count("**Verification:**"), 1)
+            self.assertNotRegex(brief, r"(?m)^## [0-9]+\.")
+            if number == "2.1":
+                self.assertIn("**Depends On:** 1.1, 1.10", brief)
+
     def test_invalid_scenarios(self):
         self.init()
         self.plan_files()
@@ -111,7 +214,7 @@ class Gate(unittest.TestCase):
             (TASK, "```md\n" + SCENARIO + "```\n", "headings"),
             (TASK, SCENARIO * 2, "duplicate"),
             (TASK, SCENARIO.replace("001", "002"), "Unknown"),
-            (TASK + "- [ ] Next\n", SCENARIO, "mapping"),
+            (TASK.split("  - Tests")[0], SCENARIO, "mapping"),
             (TASK, SCENARIO + SCENARIO.replace("001", "002"), "Unmapped"),
         ]:
             with self.subTest(error=error):

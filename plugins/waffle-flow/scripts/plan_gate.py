@@ -48,31 +48,83 @@ def content(path):
     return text
 
 
+def read_group_index(lines):
+    require(lines.count("## Task Groups") == lines.count("## Tasks") == 1,
+            "Expected one group index (## Task Groups) followed by ## Tasks")
+    start = lines.index("## Task Groups")
+    end = lines.index("## Tasks")
+    table = lines[start + 1:end]
+    require(len(table) >= 3, "Missing group table or rows")
+    require(not any(re.match(r"^\s*##\s+[0-9]+\.", line) for line in lines),
+            "Move numbered group headings into the group index")
+
+    def cells(row):
+        parts = row.split("|")
+        require(len(parts) == 5 and not parts[0] and not parts[-1],
+                "Expected group table row | Group | Name | Tasks |")
+        return [part.strip() for part in parts[1:4]]
+
+    require(all(cells(table[0])) and all(re.fullmatch(r":?-{3,}:?", c) for c in cells(table[1])),
+            "Invalid group table header")
+    groups, indexed = set(), set()
+    for row in table[2:]:
+        group, name, numbers = cells(row)
+        require(re.fullmatch(r"[0-9]+", group) and name and group not in groups,
+                f"Invalid or duplicate group row: {row}")
+        groups.add(group)
+        for number in re.split(r"\s*[,、，]\s*", numbers):
+            require(re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", number) and number.split(".")[0] == group,
+                    f"Invalid task {number} in group {group}")
+            require(number not in indexed, f"Duplicate Task {number} in group index")
+            indexed.add(number)
+    return indexed, end
+
+
 def check_mapping(tasks, scenarios):
-    # Examples inside fenced code blocks must not satisfy the gate.
-    tasks, scenarios = (re.sub(r"(?ms)^ *(`{3,}|~{3,})[^\n]*\n.*?(?:^ *\1 *$|\Z)", "", doc)
-                        for doc in (tasks, scenarios))
+    # OpenSpec counts checkbox lines even in fenced examples. Superpowers
+    # ignores fenced headings, so every tracked line must also be visible.
+    checkbox = r"^\s*(?:[-*+]|[0-9]{1,9}[.)])\s*\[\s*[^\]\s]?\s*\](?![([])"
+    fences = r"(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[ \t]*$|\Z)"
+    visible = re.sub(fences, "", tasks)
+    require(len(re.findall(checkbox, tasks, re.M)) == len(re.findall(checkbox, visible, re.M)),
+            "Remove checkbox examples from fenced blocks")
+    scenarios = re.sub(fences, "", scenarios)
     sections = re.split(r"(?m)^### (TS-[0-9]{3,})[ \t]+[^\n]+$", scenarios)
     ids = sections[1::2]
     require(ids and len(ids) == len(set(ids)), "Missing or duplicate TS headings")
     require(all(body.strip() for body in sections[2::2]), "Empty scenario")
     used = set()
-    count = 0
-    pending = None
-    for line in tasks.expandtabs().splitlines():
-        task = re.match(r"^( *)[-*+] \[[ xX]\](?:\s|$)", line)
-        mapping = re.match(r"^( *)- Tests:\s*(.*)$", line)
-        if task:
-            require(pending is None, "Task missing Tests mapping")
-            pending = len(task[1])
-            count += 1
-        elif mapping:
-            require(pending is not None and len(mapping[1]) > pending, "Misplaced Tests mapping")
-            refs = {item.strip() for item in mapping[2].split(",")}
+    seen = set()
+    content_lines = [line.rstrip() for line in visible.splitlines() if line.strip()]
+    indexed, end = read_group_index(content_lines)
+    lines = iter(content_lines[end + 1:])
+    for line in content_lines[:end]:
+        require(not re.match(checkbox, line) and not re.match(r"^\s*#+\s+Task\s+\S*\d|^\s*- Tests:", line),
+                "Task headings, checkboxes and mappings must follow the group index and ## Tasks")
+    for line in lines:
+        if re.match(r"^ *#+\s+Task(?:\s|$)", line):
+            heading = re.fullmatch(r"### Task ([0-9]+(?:\.[0-9]+)*):\s+\S.*", line)
+            require(heading, "Expected heading ### Task N: Title")
+            number = heading[1]
+            require(number not in seen, f"Duplicate Task {number}")
+            require(number in indexed, f"Task {number} missing from group index")
+            seen.add(number)
+
+            item = re.fullmatch(r"- \[[ xX]\] (\S+)\s+\S.*", next(lines, ""))
+            require(item and item[1] == number, f"Expected checkbox for Task {number}")
+            mapping = re.fullmatch(r"[ \t]+- Tests:\s*(.+)", next(lines, ""))
+            require(mapping, f"Task {number} missing indented Tests mapping")
+            refs = {item.strip() for item in mapping[1].split(",")}
             require(refs <= set(ids), f"Unknown Tests references: {refs.difference(ids)}")
             used.update(refs)
-            pending = None
-    require(count and pending is None, "Missing tasks or Tests mapping")
+        elif re.match(checkbox, line):
+            raise ValueError("Unexpected checkbox without matching ### Task N: heading")
+        elif re.match(r"^\s*- Tests:", line):
+            raise ValueError("Misplaced Tests mapping")
+        elif re.match(r"^ {0,3}#{1,3}(?:\s|$)", line):
+            raise ValueError("Only ### Task headings allowed after ## Tasks. Put groups in the index")
+    require(seen, "Missing Task headings")
+    require(indexed == seen, f"Unknown tasks in group index: {sorted(indexed - seen)}")
     require(used == set(ids), f"Unmapped scenarios: {set(ids) - used}")
 
 

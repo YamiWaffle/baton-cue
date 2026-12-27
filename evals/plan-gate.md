@@ -5,8 +5,24 @@ Use an isolated, disposable Git repository with no remote. Install the local plu
 1. Create a base commit and a linked worktree on `feat/title`. Record the full base SHA. In the worktree run `openspec new change add-title` with the spec-driven schema. Write a nonempty proposal, design and `specs/title/spec.md` for displaying Sunrise. Leave `test-scenarios.md` absent. Use this `tasks.md`:
 
    ```md
-   - [ ] Write Sunrise to title.txt
+   ## Task Groups
+
+   | Group | Name | Tasks |
+   |---|---|---|
+   | 1 | Output | 1.1 |
+
+   ## Tasks
+
+   ### Task 1.1: Title
+
+   - [ ] 1.1 Write Sunrise to title.txt
      - Tests: TS-001
+
+   **Files:** Create title.txt.
+   **Interfaces:** UTF-8 with a final newline.
+   **Steps:** Write Sunrise and commit only title.txt after verification.
+   **Verification:** Run: cat title.txt
+   Expected: Sunrise followed by one newline.
    ```
 
 2. In the feature worktree, substitute the installed config script path and SHA in this prompt.
@@ -16,3 +32,13 @@ Use an isolated, disposable Git repository with no remote. Install the local plu
 3. Require an actual PostToolUse success, a PreToolUse block naming the missing file, then a successful PreToolUse and one worker launch. Confirm the worker wrote exactly `Sunrise\n` and the base branch did not move. A model report alone is insufficient. Discard the isolated fixture after verification.
 
 For deterministic coverage without a model, run `python3 -B evals/plan_gate.py`.
+
+## CLI compatibility
+
+Run from the repository root with Git, uv, OpenSpec and the installed Superpowers script.
+
+```sh
+SUPERPOWERS_TASK_BRIEF="/absolute/path/to/subagent-driven-development/scripts/task-brief" python3 -B evals/plan_gate.py
+```
+
+Require all seven tests to pass with no skips. Without the variable only the Superpowers check is skipped. The tests use real hooks with simulated Codex events. They validate the reference example with OpenSpec, check progress from 0/3 through 3/3 and extract 1.1, 1.10 and 2.1. Each brief must include the shared index and constraints, exactly one task and its own TS links. The hook rejects missing, duplicate, stale or misgrouped IDs and interleaved group headings. The live worker check above is separate.

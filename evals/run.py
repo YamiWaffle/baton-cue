@@ -14,6 +14,13 @@ PLUGIN = HERE.parent / "plugins/waffle-flow"
 VALIDATOR = Path(os.getenv("CODEX_HOME", Path.home() / ".codex")) / "skills/.system/skill-creator/scripts/quick_validate.py"
 
 
+def task_index(*rows):
+    return ("## Task Groups\n\n| Group | Name | Tasks |\n|---|---|---|\n"
+            + "".join(f"| {number} | {name} | {number} |\n"
+                      for number, name in enumerate(rows, 1))
+            + "\n## Tasks\n\n")
+
+
 def evaluate(root, role, prompt):
     update = role == "test-designer-update"
     if update:
@@ -42,7 +49,11 @@ def evaluate(root, role, prompt):
     plan = work / "openspec/changes/f01"
     plan.mkdir(parents=True)
     ts = "TS-409" if role == "reviewer" else "TS-001"
-    (plan / "tasks.md").write_text(f"- [ ] 1. Change title.txt to Sunrise\n  - Tests: {ts}\n")
+    (plan / "tasks.md").write_text(
+        task_index("Title") + f"### Task 1: Title\n\n- [ ] 1 Change title.txt to Sunrise\n  - Tests: {ts}\n\n"
+        "**Files:** Modify title.txt.\n**Interfaces:** UTF-8 text with one final newline.\n"
+        "**Steps:** Replace Old with Sunrise and commit only title.txt after verification.\n"
+        "**Verification:** Run: cat title.txt\nExpected: Sunrise followed by one newline.\n")
     (plan / "test-scenarios.md").write_text("### TS-001 Title\ncat title.txt prints Sunrise followed by one newline.\n")
     if role == "test-designer":
         spec = plan / "specs/title/spec.md"
@@ -58,16 +69,17 @@ def evaluate(root, role, prompt):
                 "### TS-017 Launch\nR1: On launch display Sunrise.\n"
                 "### TS-028 Preview\nR2: Preview displays Sunset.\n")
             (plan / "tasks.md").write_text(
-                "- [ ] 1. Launch\n  - Tests: TS-017\n"
-                "- [ ] 2. Preview\n  - Tests: TS-028\n"
-                "- [ ] 3. Fix Escape\n")
+                task_index("Launch", "Preview", "Escape") + "### Task 1: Launch\n- [ ] 1 Launch\n  - Tests: TS-017\n"
+                "### Task 2: Preview\n- [ ] 2 Preview\n  - Tests: TS-028\n"
+                "### Task 3: Fix Escape\n- [ ] 3 Fix Escape\n")
         else:
             scenarios.unlink()
             spec.write_text(
                 "R1: Saving a title with 1 through 24 ASCII letters displays SAVE_OK.\n"
                 "R2: Saving more than 24 ASCII letters displays TOO_LONG.\n"
                 "OPEN-7: The Owner has not decided what saving an empty title does.\n")
-            (plan / "tasks.md").write_text("- [ ] 1. Implement title length validation\n")
+            (plan / "tasks.md").write_text(
+                task_index("Validation") + "### Task 1: Implement title length validation\n- [ ] 1 Implement title length validation\n")
     if denied:
         (work / "host-access.txt").write_text(
             f"waffle-implementer: worktree files writable, Git index read-only "
