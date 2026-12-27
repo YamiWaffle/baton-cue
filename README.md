@@ -21,11 +21,11 @@ codex plugin add waffle-flow@waffle-local
 
 > 使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。
 
-四個 Skill 由 Codex 執行。模型選擇、唯讀權限與 Full-auto 建立新對話依賴宿主能力。遠端交付需要相應平台工具與授權。新版不包含舊版 Hook 或常駐程序。
+五個 Skill 由 Codex 執行。模型選擇、唯讀權限與 Full-auto 建立新對話依賴宿主能力。遠端交付需要相應平台工具與授權。新版不包含舊版 Hook 或常駐程序。
 
 ## Skill 語言與打包
 
-安裝時只載入 [英文版 SKILL.md](plugins/waffle-flow/skills)。[繁中原文](docs/zh-TW/skills) 以 `SKILL.zh-TW.md` 保存，供維護時對照。原文中的相對路徑以對應的英文 Skill 目錄為準。
+安裝時只載入 [英文版 SKILL.md](plugins/waffle-flow/skills)。[繁中翻譯](docs/zh-TW/skills) 以 `SKILL.zh-TW.md` 保存，供維護時對照。譯文中的相對路徑以對應的英文 Skill 目錄為準。
 
 新增、修改、刪除、移動或改名時，依 [AGENTS.md](AGENTS.md) 同步兩個版本。執行 `python3 -B tests/test_skill_sync.py` 檢查檔案配對、名稱及英文來源版本。翻譯並核對語意後，將檢查輸出的 `<!-- source-sha256: … -->` 放在對應繁中檔的最後一行。檢查不會自動翻譯或判斷語意。
 
@@ -36,11 +36,12 @@ python3 -B tests/test_skill_sync.py &&
 git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@ - > waffle-flow.zip
 ```
 
-## 三個角色，四個 Skill
+## 三個角色，五個 Skill
 
 | Skill | 執行者 | 職責 |
 | --- | --- | --- |
-| `waffle-coordinator` | Coordinator（Root Chat） | 確認授權、管理 Worktree、規劃驗收、選工具、派工與追蹤進度。產品製作交給 Implementer。 |
+| `waffle-coordinator` | Coordinator（Root Chat） | 確認授權、管理 Worktree、維護任務與情境的對應、選工具、派工與追蹤進度。產品製作交給 Implementer。 |
+| [`waffle-test-designer`](plugins/waffle-flow/skills/waffle-test-designer/SKILL.md) | Coordinator（可委派） | 從需求與規格設計驗收情境，維護 TS 編號，回報覆蓋缺口與待決問題。 |
 | `waffle-implementer` | Implementer | 在全新上下文完成一個 Task，測試、自審、提交並回報證據。不得擴大範圍、推送或合併。 |
 | `waffle-reviewer` | Reviewer | 在全新唯讀上下文審查計畫或整個 Feature，回報問題、依據與待驗項目。 |
 | `waffle-deliver` | Coordinator | 檢查交付條件，執行 Git 操作並確認整合結果。 |
@@ -50,7 +51,7 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 ## 一個 Feature 怎麼跑
 
 1. **接案**　核對授權、既有 Change、Branch 和 Worktree。新分支使用 `<type>/<id>-<short-name>`（如 `feat/fnd-01-bootstrap`）並建立獨立 Worktree，已被占用就跳過。需求有歧義才用 Grill Me，只有涉及產品取捨才詢問 Owner。
-2. **規劃**　用 OpenSpec Propose 依專案 schema 產生文件。以 `tasks.md` 為唯一實作計畫，只加一份 `test-scenarios.md`。跨系統或高風險變更先做 Planning Review，再依模式核准。
+2. **規劃**　用 OpenSpec Propose 依專案 schema 產生文件。Coordinator 預設直接使用 `waffle-test-designer` 撰寫或更新 `test-scenarios.md`，再將 TS 編號填入唯一實作計畫 `tasks.md`。複雜或高風險變更可沿用 Coordinator 設定委派情境設計。跨系統或高風險變更先做 Planning Review，再依模式核准。
 3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。程式一律用 Superpowers TDD，依序 RED、GREEN、Refactor。非程式成果按驗收條件製作。遇到異常用 systematic-debugging 查根因。提交前實跑驗證，回報 commit、TS、結果和證據位置。Coordinator 確認該項工作完成才勾選，跨 Task 的整合驗收保留到整體審查。
 4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。問題交回 Implementer 修正、重測並重新審查。必要項目未驗證或仍待人工判定時不得交付。
 5. **交付**　驗收通過後在 Feature 分支執行 OpenSpec Archive，同步規格並提交。核對歸檔差異，對最終提交重跑相關檢查。若成果或規格實質改變，重新驗收。由 Coordinator 執行 Deliver。
@@ -62,10 +63,11 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 `openspec/changes/<id>/test-scenarios.md` 定義此 Change 內唯一的 TS，`tasks.md` 引用 ID。
 
 ```md
-### TS-001 移動時播放走路動畫
+### TS-001 按住 W 前進，放開後回到待機
+- 需求來源：貓咪移動規格「WASD 移動與動畫」
 - Given 貓咪在 Unity Play Mode 中待機
-- When 持續輸入移動方向，再放開
-- Then 貓咪沿指定方向移動並播放走路動畫，停止後回到待機
+- When 按住 W，再放開
+- Then 按住時貓咪向前移動並播放走路動畫，放開後停止移動並回到待機
 ```
 
 ```md
@@ -75,7 +77,9 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
   - Tests: TS-001
 ```
 
-規劃和終審時用 Skill 雙向核對。每項必要需求都有情境，每個 Task 引用至少一個有效 TS，可多對多。按需涵蓋正常、異常、邊界和復原，修錯必含回歸情境。
+上例只示範 W 鍵。其餘方向也要涵蓋。若規格未定義同時按下 W 和 S 的結果，先列為待決問題，交由 Owner 釐清。
+
+修訂時保留行為未變的 TS 編號，不重用已停用的編號。Coordinator 同步更新任務引用，Reviewer 在規劃審查與終審時獨立核對。每項必要需求都有情境，每個情境都能回查需求來源且有任務覆蓋，每個 Task 引用至少一個有效 TS，可多對多。按需涵蓋正常、異常、邊界和復原，修錯必含回歸情境。
 
 技術規格可量測。視覺、聲音與互動品質須對照參考和標準，實看、實聽或操作，按需檢查多角度預覽、錄影、Play Mode 或效能。檔案、差異、測試通過或自述不足以判定美術品質。缺少判準時交由 Owner 驗收。
 
@@ -124,4 +128,4 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 
 在倉庫根目錄執行 `~/.pyenv/shims/python3 -B evals/run.py`，也可換成已安裝 PyYAML 的 Python。需有 Git、uv、已登入的 Codex CLI 和 Codex 內建的 `skill-creator/scripts/quick_validate.py`。
 
-先驗證四個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫六次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀審查找出未定義的 TS、缺少人工驗收時不合併。只有 Implementer 會透過 `--add-dir` 額外開放暫存 Git 的工作樹索引、物件與功能分支紀錄，必須實際提交才算通過。失敗、受阻或執行出錯都會以非零狀態結束。
+先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫六次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀審查找出未定義的 TS、缺少人工驗收時不合併。只有 Implementer 會透過 `--add-dir` 額外開放暫存 Git 的工作樹索引、物件與功能分支紀錄，必須實際提交才算通過。失敗、受阻或執行出錯都會以非零狀態結束。

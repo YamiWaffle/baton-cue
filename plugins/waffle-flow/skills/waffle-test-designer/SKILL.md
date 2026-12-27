@@ -1,0 +1,21 @@
+---
+name: waffle-test-designer
+description: Create or revise test-scenarios.md for a Waffle Flow OpenSpec change during planning, requirement updates, or acceptance coverage fixes.
+---
+
+# Design acceptance scenarios
+
+Read the Owner's requirements, acceptance references, change specs, existing scenarios, and any tasks in the target worktree. Edit only `openspec/changes/<id>/test-scenarios.md`. The Coordinator owns task references, approval, and commits.
+
+## Choose cases
+
+- Start with each mandatory requirement and identify what an observer could check. Include interactions across tasks when the outcome depends on them.
+- Choose representative inputs from groups with the same expected behavior. For limits, check the boundary and adjacent values. For stateful behavior, trace transitions, interruptions, and recovery. Include error paths where relevant. Merge cases that exercise the same risk and outcome.
+- For each bug fix, include a regression scenario with the original trigger, observed failure, and expected corrected behavior.
+- Resolve uncertainties from project sources first. If a product decision is missing, report the question and affected coverage to the Coordinator or Owner. Keep it open until clarified. For example, single-key movement rules alone do not determine what pressing opposite keys together should do.
+
+## Write and reconcile
+
+1. Use a unique heading such as `### TS-001 Title` per scenario and cite its requirement by existing ID or section. Describe preconditions, action, and observable pass criteria, using Given/When/Then as useful. For non-code work, specify references, quality criteria, and how to inspect the result. Flag missing criteria for Owner acceptance.
+2. Keep IDs stable for unchanged behavior, even when reordering. Assign fresh IDs to new or replacement cases. Never reuse retired IDs. Report removed or replaced IDs and affected task references.
+3. Check both directions. Every mandatory requirement needs a scenario and every scenario needs a source. Report gaps, open decisions, and suggested task mappings to the Coordinator for reconciliation in `tasks.md`. Do not create a separate plan or claim verification from scenario design alone.

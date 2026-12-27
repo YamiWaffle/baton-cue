@@ -21,8 +21,8 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 
 1. 執行 `git status --short --branch`、`git worktree list --porcelain`、`git remote -v`。記下基底 SHA，執行 `git worktree add -b <type>/<id>-<short-name> <新路徑> <基底>`。依工作類型、穩定的 Feature ID 與簡短名稱命名，使用小寫與連字號，如 `feat/fnd-01-bootstrap`。按 ID 判斷占用，不接管既有工作樹。開工前若發現占用衝突，自動選案時各模式都重選，Owner 指定項目時則回報並停止。續作只復用本對話的工作樹。限定實作路徑並保留無關變更。
 2. 在新建或復用的功能工作樹執行 `uv run --quiet "<腳本>" init`，一次完成補齊與驗證。成功後讀取一次 `.waffle-flow.toml`，核對選案模式與授權。將本次設定變更單獨納入功能分支提交，記下該版本，不混入他人變更。
-3. 新變更用 openspec-propose，既有變更先讀現況。依專案 schema 規劃，唯一計畫為 `openspec/changes/<id>/tasks.md`。在同目錄的 `test-scenarios.md` 以 `### TS-001 標題` 定義情境。按需用 Given/When/Then 涵蓋正常、異常、邊界與復原。修錯必含回歸情境，非程式成果列參考、品質標準與檢視方式。
-4. 每個任務核取方塊下縮排加 `- Tests: TS-001, TS-002`。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。
+3. 新變更用 openspec-propose，既有變更先讀現況。依專案 schema 規劃，唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計，提供 Coordinator 設定、工作樹與 Change 路徑、需求及驗收參考。
+4. 每個任務核取方塊下縮排加 `- Tests: TS-001, TS-002`。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。需求變動或發現情境缺口時，針對受影響範圍重新設計情境並更新對應。核准前與 Owner 釐清待決的產品問題。
 
 ## 派工與驗收
 
@@ -43,4 +43,4 @@ Assisted 和 Autonomous 交付一個 Feature 後就停止，即使是自動選�
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: 7e31bd3d9ce5c95521c2209c10b2951508fd1396b8400854a9efe04041d87d9d -->
+<!-- source-sha256: 55f8a25bbfe3d98f30565c55485b8b1b72c5df88652a4cd494178a67ed7f8b8e -->
