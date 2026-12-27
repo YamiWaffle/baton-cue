@@ -11,8 +11,8 @@ When delegating scenario design, use Coordinator settings. Give waffle-test-desi
 
 ## Implementer
 
-1. Choose skills, plugins, MCP and verification tools for the task. Check external application instances, project paths, assets and caches. Queue exclusive access when isolation is impossible.
-2. Verify waffle-implementer can stage and commit in the target worktree. Otherwise stop and report the permission gap.
+1. Select skills, plugins, MCP and verification tools. Coordinate target apps, projects, assets, caches and isolation across tasks. Queue exclusive access when isolation is impossible.
+2. Check worktree and Git read access, tool permissions and evidence storage. Also verify stage and commit access in the target worktree unless the approved task explicitly specifies no repository changes and no commit. Stop and report any required permission gap.
 3. Generate a fresh Superpowers brief from the feature worktree. Substitute the change ID and the full task heading ID for the example below. Never use the CLI list position.
 
    ```sh
@@ -20,7 +20,7 @@ When delegating scenario design, use Coordinator settings. Give waffle-test-desi
    ```
 
    Inspect the extract before dispatch. It must contain only the intended task and shared context, including the group index. If extraction fails or selects the wrong content, fix the plan and regenerate. Discard stale briefs after edits and recheck the new extract.
-4. Use `agent_type="waffle-implementer"` and a unique `task_name` starting with the OpenSpec change ID (replace hyphens with underscores) followed by `__`, e.g. `add_login__task1`. Supply the brief path, absolute worktree path, branch, approved scope, task, specs, TS, tools and verification commands.
+4. Use `agent_type="waffle-implementer"` and a unique `task_name` starting with the OpenSpec change ID (replace hyphens with underscores) followed by `__`, e.g. `add_login__task1`. Supply the brief path, absolute worktree path, branch, approved scope, task, specs, TS, tools and verification commands. Include the commit requirement, relevant resource targets, isolation and remaining fix attempts.
 5. On hook denial, resolve the reported plan or binding issue before retrying. Never bypass the hook by switching roles or reinitializing.
 
 ## Reviewer
@@ -28,4 +28,4 @@ When delegating scenario design, use Coordinator settings. Give waffle-test-desi
 Require host-enforced read-only access for every waffle-reviewer session. Stop and report if unavailable. Supply the original requirements, acceptance references and change path for both stages.
 
 - **Plan review** — Identify the plan and any revisions for re-review.
-- **Final review** — Include the base SHA, review SHA and evidence locations.
+- **Final review** — Include the base SHA, review SHA and per-TS evidence or accessible locations with tested revisions.

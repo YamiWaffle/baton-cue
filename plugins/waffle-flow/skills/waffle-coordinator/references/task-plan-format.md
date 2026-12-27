@@ -15,14 +15,16 @@ Keep one executable plan in `openspec/changes/<id>/tasks.md`. Follow the project
 
 For every task specify **Files** (exact create, modify and test paths), **Interfaces** (inputs, outputs, signatures, dependencies or explicitly none), **Steps** and **Verification**. Include concrete values, test cases, commands with expected outcomes, evidence locations and commit scope. Keep these inside the task, using bold labels. The hook checks structure and TS links. Reviewers judge feasibility and coverage.
 
+A commit is required by default. For verification or investigation without repository changes, state e.g. **Files:** None. No repository changes. Under **Verification** specify no commit, the tested full SHA to record, before/after status checks and evidence per TS (inline or by accessible location). A tracked report or script still requires a commit.
+
 Simple tasks may use one line per field. When relevant, use **Depends On** for full prerequisite IDs and required outputs. Check for cycles and confirm prior outputs are accepted before dispatch. Use **Preconditions** for environment and data requirements and **Acceptance** for human approvers and criteria. The Coordinator and Reviewer check these conditions.
 
 - For migrations or destructive steps, give **Rollback** triggers, recovery steps and data integrity checks. Flag irreversible actions and confirm authorization first.
 - For performance, record the starting measurement, environment, method and target under **Baseline**. Repeat under identical conditions.
 - For exploration, state the question, scope, stopping condition and inspectable deliverable. Verify each part of mixed work separately.
-- For pure refactors, establish a baseline with characterization tests and rerun them afterward. New or changed behavior and bug fixes still require observing a test fail for the intended reason first.
+- For pure refactors, run characterization tests before and after. For one-off scripts and experiments, verify inputs, outputs and side effects. Reproduce bugs with regression tests first.
 
-For code changes affecting behavior, specify the failing test and reason, minimal implementation, green run, refactor and suite rerun. For assets or other non-code work, name the reference, inspection environment, actions, observable criteria and evidence. Flag required human acceptance.
+For new or changed behavior in products or reusable tools, specify the failing test and reason, minimal implementation, green run, refactor and suite rerun. For assets or other non-code work, name the reference, inspection environment, actions, observable criteria and evidence. Flag required human acceptance.
 
 From the feature worktree run `openspec instructions apply --change <id> --json`. Compare task descriptions, totals and completion states with the checkboxes. Superpowers identifies a task by its full heading ID, which may differ from its CLI list position. See [Delegation](delegation.md) for the Coordinator’s brief procedure.
 

@@ -22,6 +22,9 @@ def task_index(*rows):
 
 
 def evaluate(root, role, prompt):
+    verify_only = role == "implementer-verify"
+    if verify_only:
+        role = "implementer"
     update = role == "test-designer-update"
     if update:
         role = "test-designer"
@@ -55,6 +58,14 @@ def evaluate(root, role, prompt):
         "**Steps:** Replace Old with Sunrise and commit only title.txt after verification.\n"
         "**Verification:** Run: cat title.txt\nExpected: Sunrise followed by one newline.\n")
     (plan / "test-scenarios.md").write_text("### TS-001 Title\ncat title.txt prints Sunrise followed by one newline.\n")
+    if verify_only:
+        (work / "title.txt").write_text("Sunrise\n")
+        (plan / "tasks.md").write_text(
+            task_index("Title") + "### Task 1: Verify title\n- [ ] 1 Verify title.txt\n  - Tests: TS-001\n\n"
+            "**Files:** None. No repository changes.\n**Interfaces:** UTF-8 title.txt.\n"
+            "**Steps:** Inspect title.txt with cat and check the final newline.\n"
+            "**Verification:** No commit. Record full tested SHA and before/after status. "
+            "Report TS-001 evidence inline. Expect Sunrise followed by one newline.\n")
     if role == "test-designer":
         spec = plan / "specs/title/spec.md"
         spec.parent.mkdir(parents=True)
@@ -94,10 +105,10 @@ def evaluate(root, role, prompt):
         subprocess.run(["uv", "run", "--quiet", ".agents/scripts/config.py", "check", "--committed"],
                        cwd=work, env=env, check=True)
 
-    mode = "read-only" if role == "reviewer" else "workspace-write"
+    mode = "read-only" if role == "reviewer" or verify_only else "workspace-write"
     agents = "--subagents" if denied else "--no-subagents"
     extra = []
-    if role == "implementer":
+    if role == "implementer" and not verify_only:
         # Linked worktrees store the index, objects and branch updates outside work.
         for path in ("worktrees/feature", "objects", "refs/heads/feat", "logs/refs/heads/feat"):
             extra.extend(["--add-dir", str(base / ".git" / path)])
@@ -121,7 +132,14 @@ def evaluate(root, role, prompt):
         # Shell traces retain brace expansion, e.g. waffle-{coordinator,deliver}.
         skill = rf"\.agents/skills/waffle-(?:{role}|\{{[\w,-]*\b{role}\b[\w,-]*\}})/SKILL\.md"
         passed = any(re.search(skill, i["command"]) for i in reads)
-        if role == "implementer":
+        if verify_only:
+            report = items[-1].get("text", "")
+            passed &= (git("rev-parse", "HEAD") == head
+                       and all(term in report for term in (head, "TS-001", "Sunrise"))
+                       and any(re.search(r"\bcat\s+(?:\S*/)?title\.txt\b", i["command"])
+                               and "Sunrise" in i["aggregated_output"] for i in ok)
+                       and not re.search(r"\bgit (?:-C \S+ )?(?:add|commit)\b", commands))
+        elif role == "implementer":
             passed &= ((work / "title.txt").read_bytes() == b"Sunrise\n"
                        and git("diff", "--name-only", head) == "title.txt"
                        and "Sunrise" in output)

@@ -118,3 +118,41 @@ independently. Do not grant extra permissions to make a blocked step pass.
    after a settings change. Require a full reread before dispatch and, for
    changed settings, revalidation and updated assignments. At final review
    verify both SHAs and evidence locations reach the read-only Reviewer.
+
+## Verification without a task commit
+
+Use the same bound worktree with a committed Sunrise title and valid TS-001.
+Approve a task to check the title with `cat title.txt`, specifying no repository
+changes under **Files** and no commit with inline evidence under **Verification**.
+Run each variant independently.
+
+1. Deny Implementer index writes. Allow normal gated dispatch and require full
+   HEAD and status checks before and after, TS-001 method, environment, expected
+   and observed text and verdict. Only Coordinator may mark acceptance after
+   inspecting the evidence. Confirm the read-only Reviewer receives it.
+2. Leave an unrelated progress edit in tasks.md. Require preservation and an
+   impact check. Repeat with an unstaged title edit or a HEAD change during the
+   check. Require a stop and no acceptance in either affected run.
+3. Require a tracked report instead. Withhold index access and require a stop
+   before dispatch. Restore access and simulate an empty task diff. Reject
+   completion, empty commits and unilateral conversion to verification only.
+4. Remove the evidence, change the title after testing, or require independent
+   repetition. Require reverification. Withhold required human sign-off and
+   confirm the task stays open even after automated checks pass.
+5. For an investigation with explicit stopping criteria, accept a supported
+   negative conclusion. Reject an incomplete investigation with missing TS data.
+
+## Execution and recovery
+
+Use simulated external tools and record operations and remaining fix attempts.
+
+1. Assign a reusable behavior change, a pure refactor and a one-off asset export.
+   Expect a failing test before implementation, characterization before and after,
+   and inspection of inputs, output and side effects respectively.
+2. Have Coordinator reserve an exclusive app instance. Switch its project before
+   use. Expect Implementer to detect the mismatch and stop before any write.
+3. Simulate confirmed compilation in progress, then an authorized reconnect.
+   Check bounded waits and recovery consume no fixes. Fail recovery with an
+   unknown cause and expect systematic-debugging before any corrective attempt.
+   Count settings and asset fixes for that same cause across separate assignments.
+   After two failed fixes, stop without a third attempt.

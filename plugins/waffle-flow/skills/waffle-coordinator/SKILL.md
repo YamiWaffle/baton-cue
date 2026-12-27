@@ -25,7 +25,7 @@ Run all applicable common and role-specific checks on every assignment, includin
 
 - Prohibit nested delegation. Stop the affected step and report missing isolation or permission controls.
 - Require host-enforced read-only access for every waffle-reviewer session.
-- Verify waffle-implementer can stage and commit in the target worktree before dispatch. Never bypass the hook.
+- Verify waffle-implementer permissions before each dispatch. Require stage and commit access unless the approved task explicitly specifies no repository changes and no commit. Never bypass the hook.
 
 ## Worktree and planning
 
@@ -43,8 +43,14 @@ Run all applicable common and role-specific checks on every assignment, includin
 
 1. Send cross-system or high-risk plans to waffle-reviewer first and repeat review after revisions. For planning-only requests, present the plan and stop in every mode. In Assisted, await explicit Owner approval to implement the plan. In Autonomous and Full-auto, when implementation is authorized, requirements are clear and no human gate remains, approve automatically and proceed to dispatch without a separate apply request. Recheck authorization if scope changes.
 2. Follow the delegation procedure to dispatch approved tasks to waffle-implementer one at a time.
-3. Check the commit, diff, and direct verification evidence. Mark the task complete and continue automatically only when it meets requirements. During integration, exercise cross-task scenarios and run openspec-verify-change. Confirm the configuration is committed and matches the version validated at startup. If changed, first run `uv run --quiet "<script>" check --committed` and reread it. Only after checks pass, dispatch waffle-reviewer for final review.
-4. On test, review, or CI failure, delegate fixes, retest, and repeat review. Allow at most two automatic fixes per root cause across assignments. Preserve the current state and report persistent failures, missing tools or permissions, pending human decisions, or unauthorized high-risk actions.
+3. Apply the task acceptance checks below. During integration, exercise cross-task scenarios and run openspec-verify-change. Confirm the configuration is committed and matches the version validated at startup. If changed, first run `uv run --quiet "<script>" check --committed` and reread it. Only after checks pass, dispatch waffle-reviewer for final review.
+4. On test, review, or CI failure, delegate fixes, retest, and repeat review. Allow at most two automatic fixes per root cause across assignments. Track actual corrective attempts and pass the remaining count on retries. Exclude waiting, diagnosis, reproduction and authorized routine recovery with a stopping condition. Preserve the current state and report persistent failures, missing tools or permissions, pending human decisions, or unauthorized high-risk actions.
+
+### Task acceptance
+
+- Check approved scope, tested revision, unexpected changes and each TS directly. Require a matching nonempty commit and diff by default. For approved no-change tasks, confirm unchanged HEAD and worktree status across verification and that existing edits cannot affect results.
+- Keep evidence accessible to Reviewer, including inline reports. Reverify if evidence is missing, inaccessible, insufficient, contradictory or mismatched, later changes may affect results, or independent repetition is required.
+- Only mark complete and continue automatically when all requirements, checks and required human approvals are satisfied. A supported negative finding can satisfy an investigation that meets its question, stopping condition and evidence requirements. Leave product decisions to the Owner.
 
 ## Delivery and continuation
 
