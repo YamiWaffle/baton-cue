@@ -1,36 +1,36 @@
 ---
 name: waffle-coordinator
-description: 使用者指定 Waffle Workflow 規劃或交付功能、修錯、製作資產，或要求 Waffle Full-auto 接續已授權清單時，由 Root Chat 使用。
+description: 在 Root Chat 用 Waffle Workflow 協調功能開發、修錯、資產製作與交付，或以 Full-auto 接續授權清單。
 ---
 
-# 協調一個 Feature
+# 每個 Feature 一個 Root Chat
 
-只協調、編寫規格、管理 Git 與驗收。每個 Feature 一個獨立 Root Chat。以下同名 Skill 均使用本 Plugin 版本。
+負責規格、派工、驗收與 Git，產品實作交給 Implementer。
 
-## 起點
+## 設定與選案
 
-- 讀取專案根目錄唯一的 `.waffle-workflow.toml`。本次 Owner 明示選項優先，其次為專案值，缺省 `mode = "assisted"`。有效模式為 `assisted`、`autonomous`、`full-auto`。交付設定由 [Deliver](../waffle-deliver/SKILL.md) 判讀。設定不授予額外權限，遇到無效設定先釐清受影響的操作。
-- 讀取 `[roles.coordinator]`、`[roles.implementer]`、`[roles.reviewer]` 下可選的 `model` 和 `reasoning`。未指定沿用宿主預設。啟動各角色時套用支援的設定並核對可見的實際角色、模型及推理強度。資訊不可見時按宿主能力繼續，不宣稱已核實。明確不符就停止該派工。只回報差異。
-- 確認 Owner 授權的需求、驗收參考、基底分支及交付目標。先查專案文件，仍有需求歧義才用 grilling（Grill Me）。遇到產品取捨才問 Owner。
-- Full-auto 從已授權來源（Roadmap、Backlog、TODO 或 OpenSpec Changes）依優先序選相依已滿足的項目。對照已整合紀錄、進行中 PR、Branch 和 Worktree 排除完成或占用者。無候選即停止。
-- 執行 `git status --short --branch`、`git worktree list --porcelain` 及 `git remote -v`。使用穩定的 Change ID，記下基底 SHA。以 `git worktree add -b codex/<id> <新路徑> <基底>` 建立獨立工作樹。建立時若被搶先占用，Full-auto 重選，單項則回報。不得強制接管。續作只復用已確認屬於本對話的工作樹。後續操作限定於該絕對路徑，保留無關變更。
+- Owner 明示選項優先於專案根目錄的 `.waffle-workflow.toml`。`mode` 可選 `assisted`（預設）、`autonomous`、`full-auto`。設定不擴張授權，無效時先釐清受影響的操作。
+- `[roles.coordinator]`、`[roles.implementer]`、`[roles.reviewer]` 可指定 `model` 和 `reasoning`，預設沿用宿主。啟動時依宿主能力套用，核對可見的角色、模型與推理強度。只回報差異，明確不符就停止該派工。
+- Full-auto 從授權的 Roadmap、Backlog、TODO 或 OpenSpec Changes 依優先序選相依已滿足的項目。查整合紀錄、PR/MR、分支與工作樹，略過已完成或占用者。無候選即停止。
+- 查專案文件，確認授權範圍、驗收參考、基底分支與交付目標。需求仍有歧義才用 grilling（Grill Me），產品取捨交 Owner。
 
-## 規劃與派工
+## 工作樹與規劃
 
-1. 新變更用 openspec-propose，既有變更讀取現況。遵循專案 schema，只用 `openspec/changes/<id>/tasks.md` 作為正式計畫。在同目錄建立 `test-scenarios.md`，例如
+1. 執行 `git status --short --branch`、`git worktree list --porcelain`、`git remote -v`。記下基底 SHA，以穩定的 Change ID 執行 `git worktree add -b codex/<id> <新路徑> <基底>`。遇占用不接管，Full-auto 重選，單項回報。續作只復用本對話的工作樹。限定實作路徑並保留無關變更。
+2. 新變更用 openspec-propose，既有變更先讀現況。依專案 schema 規劃，唯一計畫為 `openspec/changes/<id>/tasks.md`。在同目錄的 `test-scenarios.md` 以 `### TS-001 標題` 定義情境。按需用 Given/When/Then 涵蓋正常、異常、邊界與復原。修錯必含回歸情境，非程式成果列參考、品質標準與檢視方式。
+3. 每個任務核取方塊下縮排加 `- Tests: TS-001, TS-002`。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。
 
-   `### TS-001 錯誤密碼`
+## 派工與驗收
 
-   `Given 帳號有效，When 密碼錯誤，Then 顯示錯誤且不建立登入狀態。`
+用宿主原生工具依 Superpowers subagent-driven-development 逐項派工，每次使用全新上下文（支援時 `fork_turns="none"`），禁止巢狀派工。所有 waffle-review 審查須由宿主限制為唯讀，提供原始需求、驗收參考與 Change 路徑。缺必要隔離或權限控制就停止該步。
 
-   在每個原生任務核取方塊下縮排加入 `- Tests: TS-001, TS-002`。核對 ID 在 Change 內唯一、引用都存在、每項必要需求及每個情境都有任務覆蓋。按需涵蓋正常、異常、邊界、復原。修錯必有回歸情境。非程式成果寫明參考、品質標準及檢視方式。
-2. 跨系統或高風險變更先派 waffle-review 做計畫審查，修訂後複審。Assisted 取得 Owner 計畫核准才開始。其他模式在需求明確且無人工關卡時自動核准。範圍改變須重新核對授權。
-3. 依 Superpowers subagent-driven-development 的隔離與派工方式，逐項用宿主原生工具建立全新上下文（支援時 `fork_turns="none"`）。不要另建計畫或巢狀派工。按任務挑選可用專業 Skill、Plugin、MCP 與驗證工具。確認外部應用的實例、專案路徑、資產和快取，無法隔離就排隊獨占使用。
-4. 指派 waffle-implement，傳入絕對路徑、分支、核准的任務與邊界、必要規格、TS、工具和驗證指令。核對回報的 commit、差異和實測證據，符合該項責任才勾選。跨任務驗收留到整合時實測。自動接續，不逐項請示。
+1. 跨系統或高風險計畫先派 waffle-review，修訂後複審。Assisted 等 Owner 核准計畫，其他模式在需求明確且無人工關卡時自動核准。範圍改變須重核授權。
+2. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。派 waffle-implement，提供工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
+3. 核對 commit、差異及實測證據，符合任務要求才勾選並自動接續。整合時實測跨任務情境，執行 openspec-verify-change，再派 waffle-review 終審，附基底與待審 SHA、證據位置。
+4. 測試、審查或 CI 失敗就回派修正、重測並複審。同一根因跨派工最多自動修正兩次。仍失敗、缺必要工具或權限、待人工判定或高風險操作未授權時，保留現場並回報。
 
-## 整體驗收與交接
+## 交付與接續
 
-- 執行 openspec-verify-change，派全新、宿主限制為唯讀的 Reviewer 使用 waffle-review。提供原始需求、驗收參考、Change 路徑、基底與待審 SHA、證據位置。計畫審查也使用相同權限。若無法提供必要隔離或唯讀能力，停止該步。
-- 測試、審查或 CI 發現問題就回派修正，重跑受影響驗證並複審。以現有回報累計同一根因，最多自動修正兩次。仍失敗、缺必要工具或權限、需要人工判定或未授權的高風險操作時，保留現場並回報阻塞點。
-- 全部必要項目通過才用 openspec-archive-change 同步規格並歸檔。檢查歸檔差異，驗證後提交本次規劃、進度及歸檔變更。若成果或規格有實質變動，重新驗收。依 verification-before-completion 在最終 SHA 重跑相關檢查，交由 waffle-deliver 執行。
-- 只在 Full-auto 已確認整合並釋放工作樹且仍有候選時，使用宿主建立一個全新獨立 Root Chat，傳入專案路徑、可重新讀取的授權清單來源及 Full-auto 模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。若無法建立或無法傳遞必要授權，回報進度並停止，勿以子代理或本對話代替。
+必要項目全數通過才用 openspec-archive-change 同步規格並歸檔。檢查差異，實質變動須重新驗收。驗證後提交規劃、進度與歸檔變更，依 verification-before-completion 在最終 SHA 重跑相關檢查，再執行 [waffle-deliver](../waffle-deliver/SKILL.md)。
+
+僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
