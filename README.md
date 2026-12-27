@@ -62,7 +62,9 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 2. **規劃**　用 OpenSpec Propose 依專案 schema 產生文件。Coordinator 預設直接使用 `waffle-test-designer` 撰寫或更新 `test-scenarios.md`，再將 TS 編號填入唯一實作計畫 `tasks.md`。複雜或高風險變更可沿用 Coordinator 設定委派情境設計。跨系統或高風險變更先做 Planning Review，再依模式核准。
 3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。程式遵循 Superpowers TDD，行為變更依序 RED、GREEN、Refactor。純重構先確認既有行為測試通過，重構後重跑。非程式成果按驗收條件製作。遇到異常用 systematic-debugging 查根因。提交前實跑驗證，回報 commit、TS、結果和證據位置。Coordinator 確認該項工作完成才勾選，跨 Task 的整合驗收保留到整體審查。
 4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。問題交回 Implementer 修正、重測並重新審查。必要項目未驗證或仍待人工判定時不得交付。
-5. **交付**　驗收通過後在 Feature 分支執行 OpenSpec Archive，同步規格並提交。核對歸檔差異，對最終提交重跑相關檢查。若成果或規格實質改變，重新驗收。由 Coordinator 執行 Deliver。
+5. **交付**　Coordinator 記錄通過終審的完整 SHA，提交規劃與進度後執行 Deliver 初次檢查。通過後才同步規格並歸檔，獨立提交後重跑相關檢查，再由 Deliver 完成整合。
+
+每次交付前，Coordinator 比對受審 SHA 與候選 SHA。若不同，檢視完整差異，確認成果、驗收條件與驗收證據均不受影響才可說明理由並沿用終審結果。有影響就重驗受影響項目並複審，無法判斷就停止。Deliver 核對兩個 SHA 和沿用理由，本機只快轉至確認的候選 SHA，遠端以該 SHA 作為 PR/MR 合併條件。
 
 每次宣告完成、提交或交付前都遵循 verification-before-completion。尚未執行的檢查標為「未驗證」，列出原因。同一根因最多自動修正兩次，跨派工累計。超限、缺必要能力或權限、遇到無法安全解決的衝突或未授權的高風險操作時，保留現場並說明需要的決策。
 

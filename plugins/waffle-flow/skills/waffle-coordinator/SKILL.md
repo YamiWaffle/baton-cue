@@ -42,8 +42,10 @@ Follow Superpowers subagent-driven-development using native host tools. Delegate
 
 ## Delivery and continuation
 
+Record the full SHA that passed final review. Before each handoff to Deliver, compare it with the candidate HEAD. If they differ, inspect the entire diff from the reviewed SHA to HEAD. Reuse the review only if the changes leave the deliverable, acceptance criteria and acceptance evidence unaffected. Otherwise reverify affected items and repeat review. Stop if the impact is unclear. Give Deliver the reviewed and candidate SHAs and, when reusing a review across revisions, explain why it still applies.
+
 1. **Submit for review.** After acceptance and internal review, commit planning and progress with the change still active. Follow verification-before-completion at this SHA and run [waffle-deliver](../waffle-deliver/SKILL.md) for initial delivery. If the base needs integration, integrate it on the feature branch, revalidate and repeat review before resubmitting.
-2. **Archive before merge.** Wait for Deliver to confirm initial CI, required reviews and acceptance on this SHA, or local readiness without a remote. Confirm HEAD still matches and the worktree is clean. Use openspec-archive-change to sync specs and archive. Inspect the diff and commit only this change's spec sync and archive together in a separate commit. Record its SHA. Repeat affected acceptance and review for substantive changes. Rerun relevant checks at the final SHA, then resume Deliver for final integration on the same PR/MR or local branch.
+2. **Archive before merge.** Wait for Deliver to confirm initial CI, required reviews and acceptance on this SHA, or local readiness without a remote. Confirm HEAD still matches and the worktree is clean. Use openspec-archive-change to sync specs and archive. Inspect the diff and commit only this change's spec sync and archive together in a separate commit. Record its SHA. Rerun relevant checks at the final SHA, then resume Deliver for final integration on the same PR/MR or local branch.
 
 ### Delivery fixes
 

@@ -42,8 +42,10 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 
 ## 交付與接續
 
+記錄通過終審的完整 SHA。每次交給 Deliver 前，將它與候選版本 HEAD 比對。若不同，檢視從受審 SHA 到 HEAD 的完整差異。只有成果、驗收條件和驗收證據都不受影響時，才可沿用終審結果。若有影響，重驗受影響的項目並複審。無法判斷影響時就停止。交給 Deliver 時提供受審與候選版本的 SHA，跨版本沿用終審結果時說明理由。
+
 1. **送審。** 驗收與內部複審通過後，提交規劃與進度，保持 change 為 active。依 verification-before-completion 在此 SHA 驗證，執行 [waffle-deliver](../waffle-deliver/SKILL.md) 初次交付。若需整合基底，在功能分支整合、重驗並複審後再送審。
-2. **合併前歸檔。** 等 Deliver 確認此 SHA 的初次 CI、必要審查及驗收均通過，無遠端時則確認本機整合條件已滿足。確認 HEAD 仍符合該 SHA 且工作樹乾淨。用 openspec-archive-change 同步規格並歸檔。檢查差異，只將本次 change 的規格同步與歸檔合為一筆獨立提交，記錄其 SHA。若有實質變動，針對受影響範圍重新驗收與複審。在最終 SHA 重跑相關檢查，再接續 Deliver，於原 PR/MR 或本機分支完成整合。
+2. **合併前歸檔。** 等 Deliver 確認此 SHA 的初次 CI、必要審查及驗收均通過，無遠端時則確認本機整合條件已滿足。確認 HEAD 仍符合該 SHA 且工作樹乾淨。用 openspec-archive-change 同步規格並歸檔。檢查差異，只將本次 change 的規格同步與歸檔合為一筆獨立提交，記錄其 SHA。在最終 SHA 重跑相關檢查，再接續 Deliver，於原 PR/MR 或本機分支完成整合。
 
 ### 交付期間的修正
 
@@ -57,4 +59,4 @@ Assisted 和 Autonomous 交付一個 Feature 後就停止，即使是自動選�
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: a7dee9e55e281cb51958540b23b071eadd0dd0a20c56e49de6e3b3608a4fd918 -->
+<!-- source-sha256: 641483ad3a4713c2bae3ba62937890efb7066b6e56c8f13e0ab11aad72666a12 -->

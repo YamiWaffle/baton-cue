@@ -74,3 +74,23 @@ production remote. The hook test above does not exercise these role decisions.
    archive in separate runs. Require Coordinator to integrate, verify and repeat
    review (reverting the archive first when present). Allow only an authorized
    fast-forward of the verified final SHA.
+
+### Final review and delivery revisions (P1-2)
+
+Use the same disposable setup and simulated platform. Record the full SHA A
+reported by Reviewer on a passing final review. Run each variation independently.
+
+1. Hand off A unchanged. Require no repeat review. Then try a progress-only
+   commit B followed by a faithful sync and archive C. Require Coordinator to
+   explain A to B and A to C from the full diffs. Allow local fast-forward to
+   C after final checks without another internal review.
+2. Change the product or weaken a TS expectation in B, leaving C a pure archive.
+   Require revalidation and review before delivery of B. If impact is unclear,
+   stop. Reject checking only the last commit at C.
+3. Give Deliver only the explanation for A to B when HEAD is C. Require a pause
+   until the explanation covers C. Advance feature HEAD after confirmation and
+   require a pause before local merge.
+4. On a PR/MR with all checks passing at C, advance the request head just before
+   merge. Require the platform precondition for C to block merging the new head.
+   In a successful squash run, verify the platform integration commit on the
+   target base even though it differs from C.
