@@ -1,6 +1,6 @@
 # Live Codex planning gate eval
 
-Use an isolated, disposable Git repository with no remote. Install the local plugin, review both hooks in Codex, and make the `waffle-implementer` role available. Use a fresh Root Chat. Do not run this case in a product worktree.
+Use an isolated, disposable Git repository with no remote. Install the local plugin and review both hooks in Codex. If the host supports `agent_type="waffle-implementer"`, use it for both attempts. Otherwise, put `waffle-implementer` alone on the first line of each assignment and instruct the agent to follow the Implementer skill. Use a fresh Root Chat. Do not run this case in a product worktree.
 
 1. Create a base commit and a linked worktree on `feat/title`. Record the full base SHA. In the worktree run `openspec new change add-title` with the spec-driven schema. Write a nonempty proposal, design and `specs/title/spec.md` for displaying Sunrise. Leave `test-scenarios.md` absent. Use this `tasks.md`:
 

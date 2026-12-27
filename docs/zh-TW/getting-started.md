@@ -43,7 +43,11 @@ openspec --version
 openspec init --tools codex
 ```
 
-確認 Codex 可使用 Superpowers、獨立實作代理與唯讀審查代理。Coordinator 會在功能工作樹補齊並驗證 `.waffle-flow.toml`，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。
+確認 Codex 可使用 Superpowers 與獨立實作代理。若宿主能單獨強制並確認 Reviewer 的唯讀權限，Coordinator 會優先使用原生子代理。
+
+若子代理會繼承寫入權限，Coordinator 會透過 `reviewer.py` 啟動獨立的 Codex CLI 唯讀審查。請先登入 Codex CLI，確認網路連線正常、模型額度足夠，且 CLI 有權儲存工作階段。宿主可能會要求核准啟動。
+
+Coordinator 會在功能工作樹補齊並驗證 `.waffle-flow.toml`，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。
 
 ## 3. 選模式，貼上開場提示
 

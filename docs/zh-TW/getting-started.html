@@ -49,7 +49,9 @@ openspec --version
 <p>第一行應印出提交 SHA。若尚無提交，先建立初始提交。第二行沒輸出表示沒有遠端，交付時走本機合併。若專案尚未初始化 OpenSpec，執行以下指令，檢查並提交初始化產生的專案檔案。</p>
 <pre><code class="language-sh">openspec init --tools codex
 </code></pre>
-<p>確認 Codex 可使用 Superpowers、獨立實作代理與唯讀審查代理。Coordinator 會在功能工作樹補齊並驗證 <code>.waffle-flow.toml</code>，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。</p></section>
+<p>確認 Codex 可使用 Superpowers 與獨立實作代理。若宿主能單獨強制並確認 Reviewer 的唯讀權限，Coordinator 會優先使用原生子代理。</p>
+<p>若子代理會繼承寫入權限，Coordinator 會透過 <code>reviewer.py</code> 啟動獨立的 Codex CLI 唯讀審查。請先登入 Codex CLI，確認網路連線正常、模型額度足夠，且 CLI 有權儲存工作階段。宿主可能會要求核准啟動。</p>
+<p>Coordinator 會在功能工作樹補齊並驗證 <code>.waffle-flow.toml</code>，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。</p></section>
 <section hidden>
 <h2>選模式，寫下第一句需求</h2>
 <p>在目標專案開新對話。選擇模式後，可直接修改範例，複製到 Codex。這個頁面不會執行指令或傳送內容。</p>
