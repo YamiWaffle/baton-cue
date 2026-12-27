@@ -68,7 +68,7 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 
 ## 一個 Feature 怎麼跑
 
-1. **接案**　核對授權、既有 Change、Branch 和 Worktree。新分支使用 `<type>/<id>-<short-name>`（如 `feat/fnd-01-bootstrap`）並建立獨立 Worktree，已被占用就跳過。需求有歧義才用 Grill Me，只有涉及產品取捨才詢問 Owner。
+1. **接案**　核對授權、既有 Change、Branch 和 Worktree。新分支使用 `<type>/<id>-<short-name>`（如 `feat/fnd-01-bootstrap`）並建立獨立 Worktree。開工前若發現項目已被占用，自動選案時須另選符合條件的項目，無合適項目就停止。若由 Owner 指定該項目，則回報衝突並停止。不得接管他人的 Worktree。需求有歧義才用 Grill Me，只有涉及產品取捨才詢問 Owner。
 2. **規劃**　所有模式都在已綁定的功能工作樹中直接使用 OpenSpec CLI，依專案 schema 的指示產生文件。規劃時不得呼叫 `openspec-propose`。Coordinator 預設直接使用 `waffle-test-designer` 撰寫或更新 `test-scenarios.md`，再將 TS 編號填入唯一實作計畫 `tasks.md`。複雜或高風險變更可沿用 Coordinator 設定委派情境設計。凡新增或改變產品或工具行為（含修錯）、跨系統或高風險的計畫，在所有模式下都須通過 Planning Review 才能核准或派工。
 3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。產品與可重複使用工具的行為變更遵循 Superpowers TDD，修錯先用回歸測試重現。純重構前後執行行為保護測試。一次性腳本、實驗及非程式成果依用途驗證。原因不明的異常用 systematic-debugging 查根因。逐項回報 TS、受驗版本、結果及證據。每項任務（含免提交、調查及修正）均由一位全新唯讀 Reviewer 分別判定規格符合性與實作品質。兩者通過後，Coordinator 核對版本、審查結果及必要人工驗收才勾選。這道關卡由 Skill 規範，Hook 不追蹤審查狀態。跨 Task 的整合驗收保留到整體審查。
 4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。確認缺失時交回 Implementer 修正、重測，由全新 Reviewer 複審整項任務並重做受影響的終審。環境受限或待人工決策時暫停，等待不計入修正次數。必要項目未驗證或仍待人工判定時不得交付。
