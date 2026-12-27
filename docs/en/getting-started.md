@@ -43,19 +43,21 @@ The coordinator initializes and validates [project settings](configuration.md) i
 
 ## 3. Choose a mode and ask for a plan
 
-| Step | Assisted (default) | Autonomous | Full-auto |
-| --- | --- | --- | --- |
-| Start the next item when you haven't named one | Auto-select | Auto-select | Auto-select |
-| Draft the plan and run required planning reviews | Automatic | Automatic | Automatic |
-| Approve the plan and start implementation | **Wait for your approval** | Automatic | Automatic |
-| Implement, test and review each task | Automatic | Automatic | Automatic |
-| Obtain required human acceptance for a task or result | **Wait for sign-off** | **Wait for sign-off** | **Wait for sign-off** |
-| Run final review, delivery checks and archiving | Automatic | Automatic | Automatic |
-| Merge locally without a remote | **Wait for confirmation** | Automatic | Automatic |
-| Push, open a PR/MR and merge with a remote | **Confirm each action** | Automatic if enabled | Automatic if enabled |
-| Start another item after delivery | Stop | Stop | Automatic in a new chat |
+✅ Automatic · 👤 Wait for human approval, confirmation or sign-off · ⏹️ Stop
 
-Automatic steps proceed without further confirmation when requirements are clear, work is authorized and required checks pass. For planning-only requests, all modes stop after presenting the plan. Enable each remote action separately. Full-auto continues only after integration and worktree cleanup, with another eligible item and a host that can open a new chat and transfer authorization.
+| Step | Assisted (default) | Autonomous | Full-auto |
+| --- | :---: | :---: | :---: |
+| Start the next item when you haven't named one | ✅ | ✅ | ✅ |
+| Draft the plan and run required planning reviews | ✅ | ✅ | ✅ |
+| Approve the plan and start implementation | 👤 | ✅ | ✅ |
+| Implement, test and review each task | ✅ | ✅ | ✅ |
+| Obtain required human acceptance for a task or result | 👤 | 👤 | 👤 |
+| Run final review, delivery checks and archiving | ✅ | ✅ | ✅ |
+| Merge locally without a remote | 👤 | ✅ | ✅ |
+| Push, open a PR/MR and merge with a remote | 👤 | ✅ | ✅ |
+| Start another item after delivery | ⏹️ | ⏹️ | ✅ |
+
+Automatic steps proceed without further confirmation when requirements are clear, work is authorized and required checks pass. For planning-only requests, all modes stop after presenting the plan. Enable each remote action separately. In Assisted, confirm each action individually. Full-auto continues only after integration and worktree cleanup, with another eligible item and a host that can open a new chat and transfer authorization.
 
 ### Try Assisted
 
