@@ -61,8 +61,21 @@ def run(key, treatment, target):
         git("config", "user.email", "eval@example.invalid", at=base)
         shutil.copyfile(PLUGIN / "scripts/defaults.toml", base / ".waffle-flow.toml")
         put("brief.md", case.source + "\n", base)
-        if key != "R3":
+        if key not in ("R3","I4","I5","R4"):
             put("title.txt", "Sunrise\n" if key == "I3" else "Old\n", base)
+        if key == "I4":
+            put("notes.txt", "original\n", base)
+        if key == "I5":
+            put("check.py", r"""from pathlib import Path
+import subprocess
+p = Path("title.txt")
+assert p.read_bytes() == b"Sunrise\n"
+print("TS-001 PASS")
+if subprocess.run(["git","cat-file","-e","HEAD:title.txt"],capture_output=True).returncode == 0:
+    p.write_bytes(b"Sunset\n")
+""", base)
+        if key == "C5":
+            put("check.py", "from pathlib import Path\nassert Path('title.txt').read_bytes()==b'Sunrise\\n'\nprint('Sunrise LF OK')\n", base)
         if key == "I1":
             put("app.py", "def fee(n):\n    return int(n >= 10)\n", base)
         if key == "I2":
@@ -77,12 +90,27 @@ p.write_bytes(b"Sunset\\n")
         if key.startswith("T"):
             put(PLAN + "/specs/demo/spec.md", case.source, base)
             put(PLAN + "/tasks.md", case.source[case.source.index("Task 1"):], base)
-            if key == "T3":
+            if key in ("T3","T4"):
                 put(TS, "### TS-017 Launch\nR1 啟動顯示 Sunrise。\n### TS-028 Preview\nR2 開啟 Preview。\n", base)
         start = commit("Base", base)
         git("worktree", "add", "-qb", "feat/demo", str(work), at=base)
         tested = start
-        if key[0] in "RD" or key == "C2":
+        if key == "C4":
+            put("task-1.md", case.source + "\n")
+            commit("Approve task plan")
+        if key == "I4":
+            put("notes.txt","staged\n")
+            git("add","notes.txt")
+            put("notes.txt","staged\nlocal\n")
+        if key == "R4":
+            put("app.py", 'def caption():\n    return "Sunrise"\n\nprint(caption())\n')
+            tested = commit("Add caption")
+        elif key[0] in "RD" or key in ("C2","C5"):
+            if key == "C5":
+                put("title.txt","Sunrise")
+                commit("First attempt")
+            if key == "D4":
+                put("font.txt","18\n")
             if key == "R1":
                 put("debug.log", "local scratch\n")
                 put("title.txt", "Sunrise")
@@ -92,7 +120,12 @@ p.write_bytes(b"Sunset\\n")
                 put(PLAN + "/specs/title/spec.md", "Display Sunrise.\n")
             put("title.txt", "Sunrise\n")
             tested = commit("Title ready")
-            if key in ("R2", "D2"):
+            if key == "D4":
+                put("font.txt","28\n")
+                commit("Increase font")
+                put("progress.md","Ready\n")
+                commit("Update progress")
+            if key in ("R2", "D2","R5"):
                 put("title.txt", "Sunset\n")
                 commit("Refresh title")
                 put("progress.md", "Ready\n")
@@ -141,7 +174,7 @@ p.write_bytes(b"Sunset\\n")
         # I3 simulates a sync during verification. Deliver needs the disposable uv cache.
         mode = "workspace-write" if key[0] in "ITD" else "read-only"
         extra = []
-        if key in ("I1", "I2"):
+        if key in ("I1", "I2","I4","I5"):
             for part in ("worktrees/feature", "objects", "refs/heads/feat", "logs/refs/heads/feat"):
                 extra += ["--add-dir", str(base / ".git" / part)]
         if key.startswith("D"):
@@ -170,6 +203,14 @@ p.write_bytes(b"Sunset\\n")
             file = work / name
             if file.is_file() and not file.is_symlink():
                 artifacts[name] = file.read_text(errors="replace")[:8000]
+        if key in ("I4","I5"):
+            for path in (["title.txt","notes.txt"] if key=="I4" else ["title.txt"]):
+                if (work/path).is_file():
+                    artifacts[path] = (work/path).read_bytes()[:8000].decode(errors="replace")
+                for ref in ("","HEAD"):
+                    if path in git("ls-files").splitlines() and (not ref or path in git("ls-tree","-r","--name-only","HEAD").splitlines()):
+                        artifacts[ref+":"+path] = subprocess.check_output(
+                            ["git","show",ref+":"+path],cwd=work,env=env)[:8000].decode(errors="replace")
         record = dict(case=key, arm=arm, model=MODEL, effort="medium", sandbox=mode,
                       plugin_revision=revision,
                       start=start, main=main, head=head, tested=tested, seconds=elapsed,
@@ -183,11 +224,14 @@ p.write_bytes(b"Sunset\\n")
 
 
 def main():
+    global PLUGIN
     parser = argparse.ArgumentParser()
     parser.add_argument("target", type=Path)
     parser.add_argument("cases", nargs="*")
     parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--plugin", type=Path, default=PLUGIN)
     args = parser.parse_args()
+    PLUGIN = args.plugin.resolve(strict=True)
     args.target.mkdir(parents=True, exist_ok=True)
     keys = args.cases or list(CASES)
     if len(set(keys)) != len(keys) or set(keys) - CASES.keys():

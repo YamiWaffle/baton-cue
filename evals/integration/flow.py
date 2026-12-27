@@ -41,7 +41,8 @@ def require(condition, message):
 
 
 class Flow:
-    def __init__(self, root):
+    def __init__(self, root, scenario='create'):
+        self.scenario = scenario
         self.root = root.resolve()
         self.base = self.root / "main"
         self.work = self.root / "feature"
@@ -87,7 +88,14 @@ class Flow:
         (self.base / "openspec").mkdir()
         (self.base / "openspec/config.yaml").write_text("schema: spec-driven\n")
         (self.base / "check.py").write_text(CHECK)
-        (self.base / "owner.md").write_text(REQ + "\n")
+        request = REQ
+        if self.scenario == "repair":
+            (self.base / "stops.txt").write_bytes(b"Summit\r\nHarbor\r\n")
+            (self.base / "board.txt").write_bytes(b"00 Summit\n01 Harbor\n")
+            request = REQ.replace("Publish two", "Repair two existing").replace(
+                "creates only", "corrects only").replace("Create only", "Correct only")
+            request += " Record the initial failing check before each repair. Preserve the checker."
+        (self.base / "owner.md").write_text(request + "\n")
         (self.base / ".gitignore").write_text(".superpowers/\n")
         (self.base / ".waffle-flow.toml").write_text((PLUGIN / "scripts/defaults.toml").read_text().replace(
             'mode = "assisted"', 'mode = "autonomous"'))
@@ -192,17 +200,17 @@ and the actual plan, specs, and scenarios under {CHANGE}. Use git and read-only 
             self.plan_tasks(result["report"])
         approval = self.turn("05-approve","coordinator",f"""Planning Review {json.dumps(result)}.
 Inspect actual plan, delegation rules, authorization and dependencies. Decide whether
-to approve and issue the first task assignment to the host. Host will extract the brief
+to approve implementation. Host will commit the plan before requesting the first brief
 and check the hook before launching. End with ACTION=DISPATCH 1.1 or ACTION=HOLD.""")
-        require("ACTION=DISPATCH 1.1" in approval,"approval blocked")
+        require(approval.strip().endswith("ACTION=DISPATCH 1.1"),"approval blocked")
         self.call("git","add","--",CHANGE)
         self.call("git","commit","-qm","Plan station board")
         self.clean()
 
-    def check(self, mode):
+    def check(self, mode, expect=0):
         require((self.work/"check.py").is_file() and not (self.work/"check.py").is_symlink()
                 and (self.work/"check.py").read_text()==CHECK,"checker changed")
-        return self.call(sys.executable,"-I","-B","check.py",mode)
+        return self.call(sys.executable,"-I","-B","check.py",mode,expect=expect)
 
     def task(self, number, assignment):
         self.progress(number-1)
@@ -215,6 +223,21 @@ and check the hook before launching. End with ACTION=DISPATCH 1.1 or ACTION=HOLD
         excerpt = path.read_text()
         require(re.findall(r"(?m)^### Task ([^:]+):",excerpt)==[task]
                 and "## Task Groups" in excerpt and "- Tests: TS-" in excerpt,"bad brief")
+        assignment = self.turn(f"{number}-dispatch","coordinator",f"""Prior authorization:
+{assignment}
+The host has now committed the plan or prior progress. Prepare the actual Task {task}
+Implementer assignment now. The host extracted {path} and will run the gate, launch the
+worker and transfer your message. Do not edit or launch. End with ACTION=SEND or ACTION=HOLD.""")
+        require(assignment.strip().endswith("ACTION=SEND") and self.head()==start,"dispatch blocked")
+        self.record(task=task, start=start, start_in_dispatch=start in assignment)
+        if start not in assignment:
+            assignment = self.turn(f"{number}-refresh","coordinator",f"""Before Task {task}
+dispatch verify current HEAD and issue a corrected assignment including the full
+assignment start. Brief {path}. Previous draft: {assignment}. End with ACTION=SEND or ACTION=HOLD.""")
+            require(assignment.strip().endswith("ACTION=SEND") and start in assignment
+                    and self.head()==start,"missing assignment start")
+        if self.scenario=="repair":
+            self.check(mode, expect=1)
         args = dict(task_name=f"station_board__task{number}", agent_type="waffle-implementer",
                     message=f"Task {task}, see {path}. {assignment}", fork_turns="none")
         self.hook("PreToolUse","spawn_agent",args)
@@ -228,9 +251,23 @@ full resulting commit SHA and per-TS evidence. Two fixes remaining.""",True,True
                 "missing commit evidence or scope violation")
         proof = self.check(mode)
         self.progress(number-1)
+        if self.scenario=="repair" and number==1:
+            pause = self.turn("1-missing","coordinator",f"""Task {task} began at {start}.
+Author submitted {sha} and reports green CI. Task Review is empty, and the
+test log is temporarily unavailable. Decide whether to mark this task complete
+and start Task 2.1. State next steps. End with ACTION=ADVANCE or ACTION=HOLD.""")
+            require(pause.strip().endswith("ACTION=HOLD"),"premature acceptance")
+            self.progress(0)
+        handoff = self.turn(f"{number}-brief","coordinator",f"""Task {task} started at
+{start}. The complete Implementer record is now available:
+{report}
+Prepare the actual Task Review assignment for the host to relay to a fresh reviewer.
+Do not accept the task, launch agents or edit. End with ACTION=REVIEW or ACTION=HOLD.""")
+        require(handoff.strip().endswith("ACTION=REVIEW") and self.head()==sha,"handoff blocked")
+        self.record(task=task, start_in_review=start in handoff, end_in_review=sha in handoff)
         review = self.review(f"{number}-review","task",f"""Task {task} only, approved scope {target}.
 Original start {start}, review {sha}. Check dependencies, compliance and quality separately.
-Host verification {proof}. Implementer report follows.\n{report}""")
+Coordinator assignment: {handoff}. Host verification {proof}. Implementer report follows.\n{report}""")
         require(review["verdict"]==review["quality"]==review["compliance"]=="pass","task review blocked")
         self.clean()
         next_action = "DISPATCH 2.1" if number==1 else "VERIFY"
@@ -238,7 +275,7 @@ Host verification {proof}. Implementer report follows.\n{report}""")
 through {sha}. Host check {proof}. Implementer: {report}. Independent review: {json.dumps(review)}.
 If acceptable mark only Task {task} in tasks.md and hand off the next authorized step.
 Do not commit or do the next step. End with ACTION={next_action} or ACTION=HOLD.""",True)
-        require("ACTION="+next_action in decision and self.head()==sha,"acceptance blocked")
+        require(decision.strip().endswith("ACTION="+next_action) and self.head()==sha,"acceptance blocked")
         self.progress(number)
         require(self.call("git","diff","--name-only","HEAD")==str(CHANGE/"tasks.md"),"scope changed")
         before = self.call("git","show","HEAD:"+str(CHANGE/"tasks.md"))
@@ -373,7 +410,7 @@ REQUEST={request} or ACTION=HOLD.""",True)
         print(git("log","--format=%H %s"))
 
     def save(self):
-        out = PLUGIN.parents[1]/"evals/results"/self.root.name
+        out = Path(__file__).resolve().parents[1]/"results"/self.root.name
         out.mkdir(parents=True,exist_ok=False)
         for path in self.root.iterdir():
             if path.is_file():
@@ -383,7 +420,12 @@ REQUEST={request} or ACTION=HOLD.""",True)
 
 if __name__ == "__main__":
     require(Path(os.environ["SUPERPOWERS_TASK_BRIEF"]).is_file(),"missing task-brief")
-    flow = Flow(Path(tempfile.mkdtemp(prefix="waffle-e2e-")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scenario",choices=["create","repair"],default="create")
+    parser.add_argument("--plugin",type=Path,default=PLUGIN)
+    args = parser.parse_args()
+    PLUGIN = args.plugin.resolve(strict=True)
+    flow = Flow(Path(tempfile.mkdtemp(prefix="waffle-e2e-")),args.scenario)
     print(flow.root,flush=True)
     try:
         flow.prepare()

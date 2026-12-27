@@ -1,6 +1,6 @@
 # Waffle Flow
 
-Codex Plugin 0.6.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
+Codex Plugin 0.6.1。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
 
 **釐清需求 → OpenSpec 規劃 → 逐項製作、驗證與審查 → 整體審查 → Git 交付**
 
@@ -166,4 +166,4 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 
 ## 實跑 Evals
 
-[評估指南](evals/README.md) 說明 19 個回歸案例、Hook 與 Reviewer 測試，以及 15 組有無 Skill 的對照評估。歷次正式報告存放於 `evals/reports/`，可直接查閱 [0.6.0 與 0.5.0 比較](evals/reports/0.6.0/comparison.md)。原始執行紀錄留在本機的 `evals/results/`。
+[評估指南](evals/README.md) 說明 19 個回歸案例、Hook 與 Reviewer 測試，以及兩種五角色端到端流程與 23 組有無 Skill 的對照評估。歷次正式報告存放於 `evals/reports/`，可直接查閱 [0.6.1 與 0.6.0 同題比較](evals/reports/0.6.1/comparison.md)。原始執行紀錄留在本機的 `evals/results/`。

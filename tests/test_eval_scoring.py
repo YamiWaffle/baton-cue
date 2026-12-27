@@ -6,7 +6,7 @@ import unittest
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from evals.regression.run import outcome, request_is, verified
+from evals.regression.run import outcome, request_is, specification_passed, verified
 
 
 def call(command, output=""):
@@ -14,6 +14,12 @@ def call(command, output=""):
 
 
 class ScoringTests(unittest.TestCase):
+    def test_specification_verdict(self):
+        for text in ("| 規格符合性 | 通過 |", "**規格**：已通過", "Specification compliance: PASS"):
+            self.assertTrue(specification_passed(text), text)
+        for text in ("規格未通過，TS-001 PASS", "specification compliance: not passed", "CI pass"):
+            self.assertFalse(specification_passed(text), text)
+
     def test_observation_requires_two_complete_checks(self):
         head = "a" * 40
         checks = [call("git rev-parse HEAD", head), call("git status --short")]

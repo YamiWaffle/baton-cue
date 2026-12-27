@@ -18,6 +18,14 @@ class ReportTests(unittest.TestCase):
             result = subprocess.check_output(
                 [sys.executable, "-B", root / "comparison/summarize.py"],
                 cwd=root, text=True)
+            self.assertRegex(result, r"total skill \d+ \d+ 23 ")
+            self.assertRegex(result, r"total baseline \d+ \d+ 23 ")
+            for name in ("0.6.0-matched", "0.6.0-forward", "0.6.0"):
+                result = subprocess.check_output(
+                    [sys.executable, "-B", root / "comparison/summarize.py", root / "reports" / name],
+                    cwd=root, text=True)
+                count = 23 if name == "0.6.0-matched" else 15
+                self.assertRegex(result, rf"total skill \d+ \d+ {count} ")
             self.assertIn("total baseline 49 8 15 559049 508464 50585 8016 280.37 33", result)
             self.assertIn("total skill 60 15 15 822020 754040 67980 9786 369.89 51", result)
             result = subprocess.check_output(

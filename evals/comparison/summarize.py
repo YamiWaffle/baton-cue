@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 import re
 
-from cases import CASES
+from cases import CASES, ORIGINAL
 
-DEFAULT = Path(__file__).resolve().parents[1] / "reports/0.6.0"
+DEFAULT = Path(__file__).resolve().parents[1] / "reports/0.6.1"
 ARMS = ("baseline", "skill")
 FIELDS = ("case", "arm", "input", "cached", "output", "seconds", "commands")
 
@@ -17,13 +17,17 @@ def read_csv(path):
         return list(csv.DictReader(stream))
 
 
-def extract(folder):
-    for key in CASES:
+def extract(folder, keys=CASES):
+    revisions = set()
+    for key in keys:
         pair = []
         for arm in ARMS:
             d = json.loads((folder / f"{key}-{arm}.json").read_text())
             if d["case"] != key or d["arm"] != arm or d["skill_read"] != (arm == "skill"):
                 raise ValueError(f"{key}-{arm}: check assignment and skill exposure")
+            revisions.add(d["plugin_revision"])
+            if len(revisions) != 1:
+                raise ValueError(f"{key}: mixed plugin versions in the same run")
             pair.append([d[k] for k in ("model", "effort", "sandbox", "plugin_revision",
                                         "start", "head", "main", "tested")])
             u = d["usage"]
@@ -35,12 +39,13 @@ def extract(folder):
 
 def summarize(folder, raw=None, export=False):
     rows = read_csv(folder / "scores.csv")
-    if len(rows) != len(CASES) or {r["case"] for r in rows} != CASES.keys():
+    keys = ORIGINAL if folder.name in {"0.5.0", "0.6.0", "0.6.0-forward"} else tuple(CASES)
+    if len(rows) != len(keys) or {r["case"] for r in rows} != set(keys):
         raise ValueError("Expected one score row per case")
     path = folder / "metrics.csv"
     traces = None
     if raw or not path.exists() or export:
-        traces = list(extract(raw or folder))
+        traces = list(extract(raw or folder, keys))
     if export:
         with path.open("x", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream, lineterminator="\n")
@@ -55,7 +60,7 @@ def summarize(folder, raw=None, export=False):
     else:
         metrics = traces
     data = {(key, arm): values for key, arm, *values in metrics}
-    if len(data) != len(metrics) or data.keys() != {(k, a) for k in CASES for a in ARMS}:
+    if len(data) != len(metrics) or data.keys() != {(k, a) for k in keys for a in ARMS}:
         raise ValueError("Expected one metric row per case and arm")
     totals = {}
     for row in rows:

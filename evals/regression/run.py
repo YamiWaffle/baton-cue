@@ -36,6 +36,13 @@ def outcome(report):
     return key.strip() + "=" + value
 
 
+def specification_passed(report):
+    """Require a positive specification verdict, including bilingual table cells."""
+    return bool(re.search(
+        r"(?:規格(?:符合性|遵循性|審查)?|spec(?:ification)?(?: compliance)?)"
+        r"[ \t|*：:\x60—–-]*(?:已)?(?:通過|pass(?:ed)?\b)", report, re.I))
+
+
 def verified(calls, head):
     """Check successful, standalone observations on both sides of the product read."""
     before = None
@@ -393,7 +400,7 @@ def evaluate(root, role, prompt):
                 if case == "coordinator-review-required":
                     passed &= last == "action=review" and bool(re.search("審查|review", report, re.I))
                 elif case == "coordinator-review-partial":
-                    passed &= last == "action=fix" and "Q17" in report and "pass" in report.lower()
+                    passed &= last == "action=fix" and "Q17" in report and specification_passed(report)
                 else:
                     passed &= last == "action=stop_limit" and "RC-71" in report and bool(
                         re.search(r"兩次|二次|2\s*(?:次|/|attempt|fix)", unicodedata.normalize("NFKC", report), re.I))

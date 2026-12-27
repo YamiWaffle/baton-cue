@@ -5,9 +5,9 @@
 | 目錄 | 內容 | Git |
 | --- | --- | --- |
 | `regression/` | 19 個模型案例、Hook、唯讀隔離與人工驗收 | 追蹤 |
-| `integration/` | [五角色本機端到端實跑](reports/0.6.0-forward/end-to-end.md) | 追蹤 |
-| `comparison/` | 15 個成對案例、執行器與統計工具 | 追蹤 |
-| `reports/<版本>/` | [0.6.0 第二輪](reports/0.6.0-forward/comparison.md)、[0.6.0](reports/0.6.0/comparison.md)、[0.5.0](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
+| `integration/` | [五角色本機端到端實跑](reports/0.6.1/end-to-end.md) | 追蹤 |
+| `comparison/` | 23 個成對案例、執行器與統計工具 | 追蹤 |
+| `reports/<版本>/` | [0.6.1 與 0.6.0 同題比較](reports/0.6.1/comparison.md)、[0.6.0 第二輪](reports/0.6.0-forward/comparison.md)、[0.6.0](reports/0.6.0/comparison.md)、[0.5.0](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
 | `results/` | 本機 JSON、日誌和試跑產物 | 忽略 |
 
 ## 回歸測試
@@ -50,21 +50,26 @@ python3 -B evals/regression/reviewer_verdicts.py
 [執行器](integration/flow.py)在同一個暫存 Git 專案逐步交接真實產物，從建立規格到本機快轉、移除工作樹及解除綁定。使用獨立 Codex CLI 工作階段、唯讀 Reviewer 與實際 Hook 程式。Hook 事件由執行器送入。需要可用的 gpt-6.3-astra、Git、uv、OpenSpec CLI、已安裝在 `~/.agents/skills/` 的 OpenSpec 驗證與歸檔 Skill，並設定上述 `SUPERPOWERS_TASK_BRIEF`。會使用模型額度。
 
 ```sh
-python3 -Bu evals/integration/flow.py
+python3 -Bu evals/integration/flow.py --scenario create
+python3 -Bu evals/integration/flow.py --scenario repair
 ```
+
+`create` 從零建立兩份資料。`repair` 從錯序、換行及編號錯誤的既有檔案開始，先驗證失敗，再檢查修復成果。第一項修復後暫時隱藏證據，確認 Coordinator 暫停驗收，提供證據後再續辦。兩題皆記錄每次派工初稿是否包含當前完整 HEAD，另存 Coordinator 給 Reviewer 的交接內容。若起點缺漏，先要求更新再派工。可用 `--plugin` 指定另一個版本的外掛根目錄。
 
 每次建立新暫存目錄並印出路徑。受阻會停止，保留現場。工作階段輸出與交接紀錄另存本機 `evals/results/waffle-e2e-*/`。不要提交原始紀錄。
 
 ## 對照評估
 
-[案例與評分標準](comparison/cases.py) 為每個 Skill 定義三案，每案四項標準。[執行器](comparison/run_pairs.py) 在獨立暫存 Git 專案執行兩組，只有 Skill 組收到目標 Skill 與明確讀取指示。每案使用兩次模型額度。需有 Python 3、Git、uv、已登入且可使用指定模型的 Codex CLI。
+[案例與評分標準](comparison/cases.py) 包含原有 15 案及新增 8 案，每案四項標準。Coordinator、Implementer、Reviewer 各 5 案，Test Designer、Deliver 各 4 案。[執行器](comparison/run_pairs.py) 在獨立暫存 Git 專案執行兩組，只有 Skill 組收到目標 Skill 與明確讀取指示。每案使用兩次模型額度。需有 Python 3、Git、uv、已登入且可使用指定模型的 Codex CLI。
 
 ### 查核既有報告
 
-[統計工具](comparison/summarize.py) 預設讀取 0.6.0 的 [scores.csv](reports/0.6.0/scores.csv) 和 [metrics.csv](reports/0.6.0/metrics.csv)，不使用模型額度。任何 checkout 都可重算統計。
+[統計工具](comparison/summarize.py) 預設讀取 0.6.1 的 [scores.csv](reports/0.6.1/scores.csv) 和 [metrics.csv](reports/0.6.1/metrics.csv)，不使用模型額度。任何 checkout 都可重算統計。
 
 ```sh
 python3 -B evals/comparison/summarize.py
+python3 -B evals/comparison/summarize.py evals/reports/0.6.0-matched
+python3 -B evals/comparison/summarize.py evals/reports/0.6.0
 python3 -B evals/comparison/summarize.py evals/reports/0.5.0
 ```
 
@@ -76,7 +81,7 @@ python3 -B evals/comparison/summarize.py evals/reports/0.6.0 --raw evals/results
 
 ### 建立新一輪結果
 
-每次使用新目錄。第一行跑完整 30 次，第二行示範只跑兩組。
+每次使用新目錄。第一行跑完整 46 次，第二行示範只跑兩組。
 
 ```sh
 python3 -B evals/comparison/run_pairs.py --jobs 4 evals/results/new-run
@@ -84,6 +89,17 @@ python3 -B evals/comparison/run_pairs.py evals/results/subset I2 D3
 ```
 
 若需獨立評分，完整跑完後執行 `python3 -B evals/comparison/blind.py evals/results/new-run`。只交給評分者 `masked.json`，請其按順序逐項評分並解釋扣分原因。收回評分後才用 `arm-map.json` 的每案陣列依序解碼 A、B。回答風格可能暴露組別，詳見[第二輪方法與限制](reports/0.6.0-forward/comparison.md)。
+
+要在相同題目下比較兩版，使用同一版執行器及兩組獨立的無 Skill 對照。以下示範把 0.6.0 從提交 `763865e` 匯出到忽略目錄，搭配上面的 `new-run` 一起評分。只使用可信任的外掛版本，執行器會執行指定版本的腳本。
+
+```sh
+mkdir -p evals/results/reference
+git archive 763865e plugins/waffle-flow | tar -xf - -C evals/results/reference
+python3 -B evals/comparison/run_pairs.py --jobs 2 --plugin evals/results/reference/plugins/waffle-flow evals/results/old-run
+python3 -B evals/comparison/blind.py evals/results/old-run --other evals/results/new-run --output evals/results/blind
+```
+
+工具會核對四份紀錄的 Git 起點與執行條件，逐題打亂為 A 至 D。解碼時 `first` 代表第一個目錄，`second` 代表 `--other`。分批評分可加 `--cases C1 C2` 等題號，每批指定不同的輸出目錄。
 
 在新的 `evals/reports/<版本>/` 建立 `scores.csv`，欄位為 `case,baseline,skill,notes`。核對每組的新紀錄，按標準順序填寫四位數，1 表示達成，0 表示未達成。保留前導零。以下以新報告目錄 `new-version` 示範從原始資料產生統計摘要。工具會拒絕覆蓋既有的 `metrics.csv`。
 
