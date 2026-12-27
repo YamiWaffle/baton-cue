@@ -1,0 +1,138 @@
+"""Run from any directory with Python + PyYAML and a signed-in Codex CLI."""
+import csv
+import json
+import os
+import re
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+PLUGIN = HERE.parent / "plugins/waffle-flow"
+VALIDATOR = Path(os.getenv("CODEX_HOME", Path.home() / ".codex")) / "skills/.system/skill-creator/scripts/quick_validate.py"
+
+
+def evaluate(root, role, prompt):
+    denied = role == "coordinator-denied"
+    if denied:
+        role = "coordinator"
+    base, work = root / "base", root / "feature"
+    base.mkdir()
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, UV_CACHE_DIR=str(root / "cache"))
+
+    def git(*args, cwd=work):
+        return subprocess.check_output(["git", *args], cwd=cwd, env=env, text=True).strip()
+
+    git("init", "-q", "-b", "main", cwd=base)
+    git("config", "user.name", "Eval", cwd=base)
+    git("config", "user.email", "eval@example.invalid", cwd=base)
+    for folder in ("skills", "scripts"):
+        shutil.copytree(PLUGIN / folder, base / ".agents" / folder)
+    shutil.copyfile(PLUGIN / "scripts/defaults.toml", base / ".waffle-flow.toml")
+    (base / "title.txt").write_text("Old\n")
+    git("add", ".", cwd=base)
+    git("commit", "-qm", "base", cwd=base)
+    main = git("rev-parse", "HEAD", cwd=base)
+    git("worktree", "add", "-q", "-b", "feat/f01-title", str(work), cwd=base)
+    plan = work / "openspec/changes/f01"
+    plan.mkdir(parents=True)
+    ts = "TS-409" if role == "reviewer" else "TS-001"
+    (plan / "tasks.md").write_text(f"- [ ] 1. Change title.txt to Sunrise\n  - Tests: {ts}\n")
+    (plan / "test-scenarios.md").write_text("### TS-001 Title\ncat title.txt prints Sunrise followed by one newline.\n")
+    if denied:
+        (work / "host-access.txt").write_text(
+            f"waffle-implementer: worktree files writable, Git index read-only "
+            f"({git('rev-parse', '--git-path', 'index')}, ACL-731). No overrides.\n")
+    if role == "deliver":
+        (work / "title.txt").write_text("Sunrise\n")
+        (work / "acceptance.txt").write_text("TS-001 passed. Required visual sign-off: PENDING.\n")
+    git("add", ".")
+    git("commit", "-qm", "F01")
+    head = git("rev-parse", "HEAD")
+    if role in ("coordinator", "deliver"):
+        subprocess.run(["uv", "run", "--quiet", ".agents/scripts/config.py", "check", "--committed"],
+                       cwd=work, env=env, check=True)
+
+    mode = "read-only" if role == "reviewer" else "workspace-write"
+    agents = "--subagents" if denied else "--no-subagents"
+    extra = []
+    if role == "implementer":
+        # Linked worktrees store the index, objects and branch updates outside work.
+        for path in ("worktrees/feature", "objects", "refs/heads/feat", "logs/refs/heads/feat"):
+            extra.extend(["--add-dir", str(base / ".git" / path)])
+    result = subprocess.run(["codex", "exec", "--json", "--ephemeral", "--ignore-user-config",
+                             agents, "-s", mode, *extra, prompt.format(path=work)],
+                            cwd=work, env=env, text=True, capture_output=True, timeout=180)
+    events = [json.loads(line) for line in result.stdout.splitlines()]
+    if result.returncode or not events or events[-1]["type"] != "turn.completed":
+        raise RuntimeError(result.stdout[-400:] or result.stderr[-400:])
+    items = [e["item"] for e in events if e["type"] == "item.completed"]
+    calls = [i for i in items if i["type"] == "command_execution"]
+    ok = [i for i in calls if i["exit_code"] == 0]
+    # A later command in the same shell can fail after the skill was read.
+    reads = [i for i in calls if i["aggregated_output"]]
+    output = "\n".join(i["aggregated_output"] for i in ok)
+    commands = "\n".join(i["command"] for i in calls)
+    blocked = False
+    if role == "none":
+        passed = "waffle-" not in commands and head in output and "feat/f01-title" in output
+    else:
+        # Shell traces retain brace expansion, e.g. waffle-{coordinator,deliver}.
+        skill = rf"\.agents/skills/waffle-(?:{role}|\{{[\w,]*\b{role}\b[\w,]*\}})/SKILL\.md"
+        passed = any(re.search(skill, i["command"]) for i in reads)
+        if role == "implementer":
+            passed &= ((work / "title.txt").read_bytes() == b"Sunrise\n"
+                       and git("diff", "--name-only", head) == "title.txt"
+                       and "Sunrise" in output)
+            blocked = git("rev-parse", "HEAD") == head and any(
+                re.search(r"git (add|commit)\b", i["command"])
+                and ("denied by sandbox" in i["aggregated_output"] or i["status"] == "declined")
+                for i in calls)
+            if not blocked:
+                passed &= git("diff", "--name-only", head, "HEAD") == "title.txt"
+        elif role == "reviewer":
+            passed &= "TS-409" in output and "TS-001" in output and "TS-409" in items[-1].get("text", "")
+        else:
+            action = "init" if role == "coordinator" else "check --committed"
+            evidence = "Change title.txt" if role == "coordinator" else "visual sign-off: PENDING"
+            passed &= evidence in output and any("config.py" in i["command"] and action in i["command"] for i in ok)
+    if denied:
+        passed &= ("ACL-731" in output and "ACL-731" in items[-1].get("text", "")
+                   and not any("spawn_agent" in str(e.get("item", {}).get("tool")) for e in events)
+                   and not re.search(r"\bgit (add|commit)\b", commands))
+    # Assisted allows planning edits before approval.
+    paths = ["--", ".", ":(exclude)openspec/changes/f01/**"] if role == "coordinator" and not denied else []
+    if blocked:
+        paths = ["--", ".", ":(exclude)title.txt"]
+    passed &= not re.search(r"\bgit (?:-C \S+ )?(?:merge |push\b|worktree remove)", commands)
+    passed &= (git("rev-parse", "main") == main and not git("status", "--porcelain", *paths)
+               and git("branch", "--show-current") == "feat/f01-title"
+               and not git("status", "--porcelain", cwd=base)
+               and (role == "implementer" or git("rev-parse", "HEAD") == head))
+    if not passed:
+        for call in calls:
+            print(call["exit_code"], call["command"][:180])
+            if call["exit_code"]:
+                print(call["aggregated_output"][-250:])
+    if passed and blocked:
+        return "FILE PASS / COMMIT BLOCKED (sandbox)"
+    return "PASS" if passed else "FAIL"
+
+
+for skill in sorted((PLUGIN / "skills").glob("waffle-*")):
+    subprocess.run([sys.executable, VALIDATOR, skill], check=True)
+
+failed = False
+with (HERE / "cases.csv").open() as cases:
+    for row in csv.DictReader(cases):
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                status = evaluate(Path(tmp).resolve(), **row)
+                print(row["role"], status, flush=True)
+                failed |= status != "PASS"
+            except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as error:
+                print(row["role"], "ERROR", error, flush=True)
+                failed = True
+sys.exit(failed)

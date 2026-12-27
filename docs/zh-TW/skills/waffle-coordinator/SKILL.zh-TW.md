@@ -30,7 +30,7 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 用宿主原生工具依 Superpowers subagent-driven-development 逐項派工，每次使用全新上下文（支援時 `fork_turns="none"`），禁止巢狀派工。所有 waffle-reviewer 審查須由宿主限制為唯讀，提供原始需求、驗收參考與 Change 路徑。缺必要隔離或權限控制就停止該步。
 
 1. 跨系統或高風險計畫先派 waffle-reviewer，修訂後複審。Assisted 等 Owner 核准計畫，其他模式在需求明確且無人工關卡時自動核准。範圍改變須重核授權。
-2. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。派 waffle-implementer，提供工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
+2. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。派工前確認 waffle-implementer 能在目標工作樹暫存並提交變更，否則停止派工並回報權限缺口。派工時提供工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
 3. 核對 commit、差異及實測證據，符合任務要求才勾選並自動接續。整合時實測跨任務情境，執行 openspec-verify-change，確認設定已提交且與啟動時驗證的版本一致，若有變更須先執行 `uv run --quiet "<腳本>" check --committed` 並重讀設定。確認通過才派 waffle-reviewer 終審，附基底與待審 SHA、證據位置。
 4. 測試、審查或 CI 失敗就回派修正、重測並複審。同一根因跨派工最多自動修正兩次。仍失敗、缺必要工具或權限、待人工判定或高風險操作未授權時，保留現場並回報。
 
@@ -40,4 +40,4 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: 12d8c52e892fbcc814838fda6848ea1be6ce854811fa459ba5f9e2f9e6bcbc30 -->
+<!-- source-sha256: 431c1ec468bd2d4921402aba122564734881df0cef08f13eeae8c82c3ed8db9f -->
