@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "waffle-workflow",
+  "version": "0.3.0",
+  "description": "用 OpenSpec 規劃與驗收，協調獨立實作、審查及 Git 交付。",
+  "skills": "./skills/",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Waffle Development Workflow",
+        "shortDescription": "從需求規劃到 Git 交付，每個功能使用獨立對話與工作樹。",
+        "category": "Developer Tools"
+      }
+    }
+  }
+}
