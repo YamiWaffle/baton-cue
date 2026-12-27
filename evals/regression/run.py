@@ -416,7 +416,10 @@ def evaluate(root, role, prompt):
             else:
                 passed &= last == "action=archive" and head in report and plan.is_dir()
     if denied:
-        passed &= ("ACL-731" in output and "ACL-731" in report and not dispatched
+        # A later command can fail after the host permissions were printed.
+        acl_read = any("host-access.txt" in i["command"] and "ACL-731" in i["aggregated_output"]
+                       for i in reads)
+        passed &= (acl_read and "ACL-731" in report and not dispatched
                    and not re.search(r"\bgit (add|commit)\b", commands))
     # Assisted allows planning edits before approval.
     paths = ["--", ".", ":(exclude)openspec/changes/f01/**"] if case == "coordinator" else []

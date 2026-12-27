@@ -9,7 +9,9 @@ In the target feature worktree, first run `uv run --quiet "<skill-dir>/../../scr
 
 Follow verification-before-completion. At both stages check the worktree, branch, base and evidence of internal review, required TS, human acceptance and verification. Match feature HEAD to the Coordinator's confirmed candidate SHA. If the review covers a different SHA, require the Coordinator's explanation of why it still applies to this candidate. Initial delivery requires an active change and must stop before merge. Final integration also requires the Coordinator's separate archive commit SHA, spec sync and archive diff, and verification at the final SHA.
 
-Pause for missing evidence, revision mismatches, outstanding changes, CI failures or requested fixes. Report the SHA and findings to the Coordinator, who alone handles archive, revert, fix delegation, retesting and repeat review. Retain the worktree while waiting and report status and any request link. Resume with the same branch and PR/MR.
+Pause for missing evidence, revision mismatches, outstanding changes, CI failures or requested fixes. Retain the worktree. Report the stage, candidate SHA, blocker, resumption conditions and any request link to the Coordinator. Resume on the same branch and PR/MR. For pending sign-off, state which SHA it must cover. If HEAD changes while waiting, reconfirm the candidate, check each approval still applies and obtain replacements for invalidated approvals.
+
+Only the Coordinator archives, reverts, delegates fixes, retests and repeats reviews. For a post-archive fix or base integration, return the archive SHA and flag lifecycle replay risks. Under [Delivery fixes](../waffle-coordinator/references/delivery.md#delivery-fixes), the Coordinator must verify archive scope and safe replay of external effects before reverting. Stop on uncertainty.
 
 Explicit Owner choices override the project's `.waffle-flow.toml`. In Assisted (default), confirm push, PR/MR creation, and merge separately. Never ask again for approved actions. In Autonomous and Full-auto, proceed automatically within authorization.
 

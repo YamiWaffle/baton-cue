@@ -7,7 +7,7 @@ import re
 
 from cases import CASES
 
-DEFAULT = Path(__file__).resolve().parents[1] / "reports/0.5.0"
+DEFAULT = Path(__file__).resolve().parents[1] / "reports/0.6.0"
 ARMS = ("baseline", "skill")
 FIELDS = ("case", "arm", "input", "cached", "output", "seconds", "commands")
 

@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `regression/` | 19 個模型案例、Hook、唯讀隔離與人工驗收 | 追蹤 |
 | `comparison/` | 15 個成對案例、執行器與統計工具 | 追蹤 |
-| `reports/<版本>/` | [0.5.0 正式報告](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
+| `reports/<版本>/` | [0.6.0](reports/0.6.0/comparison.md)、[0.5.0](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
 | `results/` | 本機 JSON、日誌和試跑產物 | 忽略 |
 
 ## 回歸測試
@@ -38,22 +38,29 @@
 python3 -B evals/regression/reviewer.py
 ```
 
+另有三個 [Reviewer 判定案例](regression/reviewer_verdicts.py)，分別測試乾淨實作、規格通過但品質有缺陷，以及已確認缺陷與待驗證據並存。各使用一次模型額度，獨立於原 19 案。
+
+```sh
+python3 -B evals/regression/reviewer_verdicts.py
+```
+
 ## 對照評估
 
 [案例與評分標準](comparison/cases.py) 為每個 Skill 定義三案，每案四項標準。[執行器](comparison/run_pairs.py) 在獨立暫存 Git 專案執行兩組，只有 Skill 組收到目標 Skill 與明確讀取指示。每案使用兩次模型額度。需有 Python 3、Git、uv、已登入且可使用指定模型的 Codex CLI。
 
 ### 查核既有報告
 
-[統計工具](comparison/summarize.py) 預設讀取 0.5.0 的 [scores.csv](reports/0.5.0/scores.csv) 和 [metrics.csv](reports/0.5.0/metrics.csv)，不使用模型額度。任何 checkout 都可重算統計。
+[統計工具](comparison/summarize.py) 預設讀取 0.6.0 的 [scores.csv](reports/0.6.0/scores.csv) 和 [metrics.csv](reports/0.6.0/metrics.csv)，不使用模型額度。任何 checkout 都可重算統計。
 
 ```sh
 python3 -B evals/comparison/summarize.py
+python3 -B evals/comparison/summarize.py evals/reports/0.5.0
 ```
 
 若本機保有原始 JSON，可另外比對用量摘要、兩組的 Git 起點、模型設定、沙箱及 Skill 讀取紀錄。評分依據仍需逐案檢視。
 
 ```sh
-python3 -B evals/comparison/summarize.py evals/reports/0.5.0 --raw evals/results/0.5.0
+python3 -B evals/comparison/summarize.py evals/reports/0.6.0 --raw evals/results/0.6.0
 ```
 
 ### 建立新一輪結果

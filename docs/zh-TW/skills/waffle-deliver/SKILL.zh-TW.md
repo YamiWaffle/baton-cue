@@ -9,7 +9,9 @@ description: 供 Waffle Flow Coordinator 在終審後執行或接續 Git 交付�
 
 依 verification-before-completion 在兩階段都核對工作樹、分支、基底，以及內部終審、必要 TS、人工驗收與驗證證據。確認功能分支 HEAD 符合 Coordinator 確認的候選 SHA。若受審 SHA 不同，須有 Coordinator 說明終審結果為何仍適用於此候選版本。初次交付要求 change 為 active，禁止合併。最終整合另須核對 Coordinator 的獨立歸檔提交 SHA、規格同步與歸檔差異，以及最終 SHA 的驗證證據。
 
-缺少證據、版本不符、有未處理變更、CI 失敗或收到修改要求時暫停，將 SHA 與問題回報 Coordinator。歸檔、revert、派工修正、重測與複審均由 Coordinator 負責。等待期間保留工作樹並回報狀態與已有的請求連結。接續時沿用原分支及原 PR/MR。
+缺少證據、版本不符、有未處理變更、CI 失敗或收到修改要求時暫停。保留工作樹，向 Coordinator 回報階段、候選 SHA、阻礙、恢復條件與已有的請求連結。沿用原分支及原 PR/MR。若有待簽核項目，明列簽核須涵蓋的 SHA。等待期間若 HEAD 改變，先重新確認候選版本，核對每項核准是否仍適用，失效的簽核須重新取得。
+
+歸檔、revert、派工修正、重測與複審均由 Coordinator 負責。歸檔後若需修正或整合基底，交回歸檔 SHA 並指出 lifecycle 重播風險。依[交付期間的修正](../waffle-coordinator/references/delivery.zh-TW.md#交付期間的修正)，Coordinator 在 revert 前須確認歸檔範圍及外部副作用能否安全重播。不確定時停止。
 
 Owner 明示選項優先於專案 `.waffle-flow.toml`。Assisted（預設）逐項確認推送、開 PR/MR 和合併，已核准的操作不重問。Autonomous 和 Full-auto 在授權內自動執行。
 
@@ -30,4 +32,4 @@ Owner 明示選項優先於專案 `.waffle-flow.toml`。Assisted（預設）逐�
 
 從功能工作樹外核對歸屬、路徑、分支、SHA，確認乾淨且無未保存資產。執行 `git worktree remove <功能工作樹>` 並重新列出確認，禁止強制移除。回報交付階段、提交、PR/MR、同步和釋放結果，由 Coordinator 決定是否接續。
 
-<!-- source-sha256: f4d4b5773f6f31209762163bc750b86e82b27976567f883e8d11f06405e94483 -->
+<!-- source-sha256: 84686ca6106543f93404ad82402b0ebd3cec1231470cf72c5acb0ffc4d1ecfe3 -->

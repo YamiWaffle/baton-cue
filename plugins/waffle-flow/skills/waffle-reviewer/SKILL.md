@@ -23,6 +23,8 @@ Inspect results directly against references. As applicable, inspect renders, pla
 
 Report stage, scope, revision (full SHA for task and final reviews), TS coverage, evidence and verdict. List findings by severity with location, expected and actual results and recommendations.
 
+Judge each area on its own evidence. For the overall verdict, confirmed defects take precedence over unresolved acceptance blockers. If both exist, return **fixes required** and list the pending items separately.
+
 - **fixes required** — Confirmed defects include missing criteria, infeasible checks and omitted or inadequate required evidence. Refer product decisions to the Owner.
 - **pending acceptance** — Mark unverified results when supplied evidence cannot be inspected due to environment limits or required human decisions remain open. Report these blockers even alongside defects.
 - **pass** — All current obligations are satisfied. Identify the later task or stage and feasible check for deferred work. Never defer a current gap or pass with outstanding required items.

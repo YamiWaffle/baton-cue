@@ -18,6 +18,11 @@ class ReportTests(unittest.TestCase):
             result = subprocess.check_output(
                 [sys.executable, "-B", root / "comparison/summarize.py"],
                 cwd=root, text=True)
+            self.assertIn("total baseline 49 8 15 559049 508464 50585 8016 280.37 33", result)
+            self.assertIn("total skill 60 15 15 822020 754040 67980 9786 369.89 51", result)
+            result = subprocess.check_output(
+                [sys.executable, "-B", root / "comparison/summarize.py", root / "reports/0.5.0"],
+                cwd=root, text=True)
             self.assertIn("total baseline 51 8 15 585113 533357 51756 7729 280.36 35", result)
             self.assertIn("total skill 58 13 15 876422 806635 69787 9845 363.44 55", result)
 

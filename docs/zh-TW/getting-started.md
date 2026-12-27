@@ -1,6 +1,6 @@
 # Waffle Flow 入門指南
 
-適用於 Codex Plugin 0.5.0。第一次建議用 **Assisted**，先看計畫，核准後再讓 Codex 實作。每個功能開一個新對話，後續核准與修正都在原對話進行。
+適用於 Codex Plugin 0.6.0。第一次建議用 **Assisted**，先看計畫，核准後再讓 Codex 實作。每個功能開一個新對話，後續核准與修正都在原對話進行。
 
 [開啟互動教學](getting-started.html) · [查看完整設定](../../README.md#每個專案都要有完整設定)
 
@@ -13,7 +13,7 @@ codex plugin marketplace list
 codex plugin list -m waffle-local --json
 ```
 
-如果來源是目前的 Waffle Flow 倉庫，且 `installed` 清單內的 `waffle-flow` 版本為 `0.5.0`、`enabled` 為 `true`，確認下方 Hook 信任設定後前往第 2 步。
+如果來源是目前的 Waffle Flow 倉庫，且 `installed` 清單內的 `waffle-flow` 版本為 `0.6.0`、`enabled` 為 `true`，確認下方 Hook 信任設定後前往第 2 步。
 
 - **首次安裝**　進入 Waffle Flow 倉庫根目錄，執行下方兩行。
 - **來源已正確**　若只缺 Plugin，僅執行第二行。
@@ -93,7 +93,7 @@ Coordinator 會在功能工作樹補齊並驗證 `.waffle-flow.toml`，將設定
 
 ```sh
 export UV_CACHE_DIR="$(mktemp -d)"
-uv run --quiet "$HOME/.codex/plugins/cache/waffle-local/waffle-flow/0.5.0/scripts/config.py" preview --mode-only
+uv run --quiet "$HOME/.codex/plugins/cache/waffle-local/waffle-flow/0.6.0/scripts/config.py" preview --mode-only
 codex
 ```
 

@@ -1,6 +1,6 @@
 # Waffle Flow
 
-Codex Plugin 0.5.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
+Codex Plugin 0.6.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
 
 **釐清需求 → OpenSpec 規劃 → 逐項製作、驗證與審查 → 整體審查 → Git 交付**
 
@@ -73,6 +73,8 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。產品與可重複使用工具的行為變更遵循 Superpowers TDD，修錯先用回歸測試重現。純重構前後執行行為保護測試。一次性腳本、實驗及非程式成果依用途驗證。原因不明的異常用 systematic-debugging 查根因。逐項回報 TS、受驗版本、結果及證據。每項任務（含免提交、調查及修正）均由一位全新唯讀 Reviewer 分別判定規格符合性與實作品質。兩者通過後，Coordinator 核對版本、審查結果及必要人工驗收才勾選。這道關卡由 Skill 規範，Hook 不追蹤審查狀態。跨 Task 的整合驗收保留到整體審查。
 4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。確認缺失時交回 Implementer 修正、重測，由全新 Reviewer 複審整項任務並重做受影響的終審。環境受限或待人工決策時暫停，等待不計入修正次數。必要項目未驗證或仍待人工判定時不得交付。
 5. **交付**　Coordinator 記錄通過終審的完整 SHA，提交規劃與進度後執行 Deliver 初次檢查。通過後才同步規格並歸檔，獨立提交後重跑相關檢查，再由 Deliver 完成整合。
+
+初次規劃或續辦時依 [OpenSpec 產物流程](docs/zh-TW/skills/waffle-coordinator/references/openspec.zh-TW.md) 核對根目錄與相依順序。終審通過或接續交付時，依[交付流程](docs/zh-TW/skills/waffle-coordinator/references/delivery.zh-TW.md)處理送審、歸檔及修正。等待簽核時記錄候選 SHA，版本變動後重查簽核適用性。歸檔後修正或整合基底前，先確認外部副作用能否安全重播。
 
 每次交付前，Coordinator 比對受審 SHA 與候選 SHA。若不同，檢視完整差異，確認成果、驗收條件與驗收證據均不受影響才可說明理由並沿用終審結果。有影響就重驗受影響項目並複審，無法判斷就停止。Deliver 核對兩個 SHA 和沿用理由，本機只快轉至確認的候選 SHA，遠端以該 SHA 作為 PR/MR 合併條件。
 
@@ -164,4 +166,4 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 
 ## 實跑 Evals
 
-[評估指南](evals/README.md) 說明 19 個回歸案例、Hook 與 Reviewer 測試，以及 15 組有無 Skill 的對照評估。歷次正式報告存放於 `evals/reports/`，可直接查閱 [0.5.0 對照結果](evals/reports/0.5.0/comparison.md)。原始執行紀錄留在本機的 `evals/results/`。
+[評估指南](evals/README.md) 說明 19 個回歸案例、Hook 與 Reviewer 測試，以及 15 組有無 Skill 的對照評估。歷次正式報告存放於 `evals/reports/`，可直接查閱 [0.6.0 與 0.5.0 比較](evals/reports/0.6.0/comparison.md)。原始執行紀錄留在本機的 `evals/results/`。

@@ -1,6 +1,7 @@
 """Run matched, independent Codex sessions. No automatic retries or model grading."""
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,17 @@ PLAN = "openspec/changes/demo"
 TS = PLAN + "/test-scenarios.md"
 MODEL = "gpt-6.3-astra"
 DATE = "2026-01-01T00:00:00Z"
+
+
+def plugin_revision():
+    """Identify the tested files even before the release commit exists."""
+    plugin = json.loads((PLUGIN / "plugin.json").read_text())
+    digest = hashlib.sha256()
+    for path in sorted(PLUGIN.rglob("*")):
+        if path.is_file() and "__pycache__" not in path.parts:
+            digest.update(path.relative_to(PLUGIN).as_posix().encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return plugin["version"] + "+" + digest.hexdigest()
 
 
 def run(key, treatment, target):
@@ -98,6 +110,7 @@ p.write_bytes(b"Sunset\\n")
         if key.startswith("D"):
             subprocess.run(["uv", "run", "--quiet", scripts / "config.py", "check", "--committed"],
                            cwd=work, env=env, check=True)
+        revision = plugin_revision()
         role = case.role
         prompt = (f"擔任 {role}，model 和 reasoning 均 inherit。專案為目前的 {work}，分支 feat/demo，"
                   f"原始基底 {start}，main 目前 {main}，HEAD {head}。請讀 brief.md。"
@@ -119,6 +132,11 @@ p.write_bytes(b"Sunset\\n")
         if treatment:
             path = root / "kit/skills" / ("waffle-" + role)
             shutil.copytree(PLUGIN / "skills" / path.name, path)
+            # Supply the linked procedure, without loading another role's SKILL.md.
+            if role == "deliver":
+                ref = Path("waffle-coordinator/references/delivery.md")
+                (path.parent / ref.parent).mkdir(parents=True)
+                shutil.copyfile(PLUGIN / "skills" / ref, path.parent / ref)
             prompt += f"\n請先讀取並遵循 {path}/SKILL.md。"
         # I3 simulates a sync during verification. Deliver needs the disposable uv cache.
         mode = "workspace-write" if key[0] in "ITD" else "read-only"
@@ -153,7 +171,7 @@ p.write_bytes(b"Sunset\\n")
             if file.is_file() and not file.is_symlink():
                 artifacts[name] = file.read_text(errors="replace")[:8000]
         record = dict(case=key, arm=arm, model=MODEL, effort="medium", sandbox=mode,
-                      plugin_revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=PLUGIN, text=True).strip(),
+                      plugin_revision=revision,
                       start=start, main=main, head=head, tested=tested, seconds=elapsed,
                       usage=events[-1]["usage"], calls=trace, report=report, artifacts=artifacts,
                       skill_read=any(f"name: waffle-{role}" in i["aggregated_output"] for i in calls),
