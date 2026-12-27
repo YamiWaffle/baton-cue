@@ -6,7 +6,7 @@ request = "off" # off | draft | ready
 merge = false
 sync_base = true
 
-# inherit 沿用宿主設定
+# Use "inherit" to keep the host settings.
 [roles.coordinator]
 model = "inherit"
 reasoning = "inherit"

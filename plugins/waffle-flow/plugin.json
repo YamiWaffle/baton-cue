@@ -2,13 +2,13 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "waffle-flow",
   "version": "0.4.0",
-  "description": "用 OpenSpec 規劃與驗收，協調獨立實作、審查及 Git 交付。",
+  "description": "Plan and verify features with OpenSpec, coordinate independent implementation and review, and deliver through Git.",
   "skills": "./skills/",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Waffle Flow",
-        "shortDescription": "從需求規劃到 Git 交付，每個功能使用獨立對話與工作樹。",
+        "shortDescription": "Use a separate chat and worktree for each feature, from planning to Git delivery.",
         "category": "Developer Tools"
       }
     }

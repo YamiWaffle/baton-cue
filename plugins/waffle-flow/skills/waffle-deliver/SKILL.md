@@ -1,29 +1,29 @@
 ---
 name: waffle-deliver
-description: 供 Waffle Flow Coordinator 在終審後執行或接續 Git 交付，含本機合併、PR/MR 與工作樹釋放。
+description: Start or resume Git delivery for the Waffle Flow Coordinator after final review, including local merges, PRs/MRs, and worktree cleanup.
 ---
 
-# 交付
+# Delivery
 
-在目標功能工作樹先執行 `uv run --quiet "<本 Skill 目錄>/../../scripts/config.py" check --committed`（本 Skill 目錄取自此 SKILL.md 的絕對路徑）。無法執行或驗證失敗就停止並回報 Coordinator，不得自行補檔。每次接續交付或變更最終 SHA 後都要重驗。沿用 Coordinator 已核對的模式及遠端設定，缺少上下文或設定版本改變才重讀並核對授權。
+In the target feature worktree, first run `uv run --quiet "<skill-dir>/../../scripts/config.py" check --committed`. Derive the skill directory from the absolute path of this SKILL.md. If the command cannot run or validation fails, stop and report to the Coordinator. Never fill in missing files yourself. Revalidate whenever delivery resumes or the final SHA changes. Reuse the mode and remote settings verified by the Coordinator. Reread settings and recheck authorization only if context is missing or the configuration revision changes.
 
-依 verification-before-completion 核對工作樹、分支、基底、最終 SHA，以及終審、必要 TS、人工驗收、規格同步、歸檔差異與最終驗證證據。缺項、版本不符或有未處理變更時交回 Coordinator。
+Follow verification-before-completion. Check the worktree, branch, base, final SHA, and evidence for final review, required TS, human acceptance, spec sync, archive diff, and final verification. Return to the Coordinator for missing items, revision mismatches, or outstanding changes.
 
-Owner 明示選項優先於專案 `.waffle-flow.toml`。Assisted（預設）逐項確認推送、開 PR/MR 和合併，已核准的操作不重問。Autonomous 和 Full-auto 在授權內自動執行。
+Explicit Owner choices override the project's `.waffle-flow.toml`. In Assisted (default), confirm push, PR/MR creation, and merge separately. Never ask again for approved actions. In Autonomous and Full-auto, proceed automatically within authorization.
 
-## 依 `git remote -v` 選擇流程
+## Choose the workflow using `git remote -v`
 
-**無遠端**　若基底已前進，先在功能分支整合基底、重驗與複審。依模式確認授權後，在乾淨且分支正確的基底工作樹執行 `git merge --ff-only <最終 SHA>`。衝突無法安全處理時保留現場。
+**No remote** — If the base advanced, integrate it into the feature branch first, revalidate, and repeat review. Confirm authorization according to mode. In a clean base worktree on the correct branch, run `git merge --ff-only <final-SHA>`. Preserve the current state if conflicts cannot be resolved safely.
 
-**有遠端**　確認 remote 和基底，連線失敗不得改走本機合併。依已驗證的 `[remote]` 設定執行。先查遠端分支與 PR/MR，略過已完成的操作，必要步驟未啟用就回報。
+**Remote configured** — Confirm the remote and base. Never fall back to a local merge on connection failure. Follow the validated `[remote]` settings. Inspect remote branches and PRs/MRs first, skip completed operations, and report any disabled required step.
 
-1. 啟用 push 才執行 `git push -u <remote> HEAD:refs/heads/<功能分支>`。禁止強推或直推基底。
-2. 用平台工具沿用來源與目標相同的 PR/MR，或依 request 建立 draft、ready（off 不建立），附摘要與驗證證據。Draft 轉 Ready 需明確授權。
-3. 核對 head 與核准 SHA，確認必要 Review、CI、驗收及平台規則。需修正交回 Coordinator 派工、重測、複審並更新原請求。只有啟用 merge、已授權且全數通過才按專案策略合併，使用平台提供的 head SHA 條件。等待期間保留工作樹並回報連結與狀態。
-4. 確認 PR/MR 已合併至正確基底，從平台取得整合提交（含 squash 或 rebase），執行 fetch。
+1. Run `git push -u <remote> HEAD:refs/heads/<feature-branch>` only when push is enabled. Never force-push or push directly to the base.
+2. Use platform tools to reuse a PR/MR with matching source and target, or create one according to `request` (`draft`, `ready`, or no creation for `off`). Include a summary and verification evidence. Moving Draft to Ready requires explicit authorization.
+3. Match the head to the approved SHA. Check required reviews, CI, acceptance, and platform rules. Route fixes through the Coordinator for delegation, retesting, repeat review, and updates to the same request. Merge under project policy only when enabled, authorized, and all checks pass. Use the platform's head SHA precondition. While waiting, retain the worktree and report the link and status.
+4. Confirm the PR/MR merged into the correct base. Obtain the integration commit from the platform, including for squash or rebase merges, and fetch.
 
-## 確認整合後釋放
+## Release after confirming integration
 
-以 `git merge-base --is-ancestor <整合提交> <目標基底>` 驗證。本機快轉用最終 SHA，遠端用更新後的遠端追蹤分支。遠端交付且啟用 sync_base 時，確認本機基底分支正確且工作樹乾淨後只快轉同步。
+Verify with `git merge-base --is-ancestor <integration-commit> <target-base>`. For local fast-forwards, use the final SHA as the integration commit. For remote delivery, use the updated remote-tracking branch as the target base. If remote delivery has `sync_base` enabled, verify the local base branch and clean worktree, then sync by fast-forward only.
 
-從功能工作樹外核對歸屬、路徑、分支、SHA，確認乾淨且無未保存資產。執行 `git worktree remove <功能工作樹>` 並重新列出確認，禁止強制移除。回報交付階段、提交、PR/MR、同步和釋放結果，由 Coordinator 決定是否接續。
+From outside the feature worktree, check ownership, path, branch, and SHA. Confirm a clean worktree and no unsaved assets. Run `git worktree remove <feature-worktree>` and list worktrees again to confirm removal. Never force removal. Report the delivery stage, commits, PR/MR, sync, and cleanup results. The Coordinator decides whether to continue.

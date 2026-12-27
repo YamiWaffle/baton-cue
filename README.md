@@ -21,6 +21,19 @@ codex plugin add waffle-flow@waffle-local
 
 四個 Skill 由 Codex 執行。模型選擇、唯讀權限與 Full-auto 建立新對話依賴宿主能力。遠端交付需要相應平台工具與授權。新版不包含舊版 Hook 或常駐程序。
 
+## Skill 語言與打包
+
+安裝時只載入 [英文版 SKILL.md](plugins/waffle-flow/skills)。[繁中原文](docs/zh-TW/skills) 以 `SKILL.zh-TW.md` 保存，供維護時對照。原文中的相對路徑以對應的英文 Skill 目錄為準。
+
+新增、修改、刪除、移動或改名時，依 [AGENTS.md](AGENTS.md) 同步兩個版本。執行 `python3 -B tests/test_skill_sync.py` 檢查檔案配對、名稱及英文來源版本。翻譯並核對語意後，將檢查輸出的 `<!-- source-sha256: … -->` 放在對應繁中檔的最後一行。檢查不會自動翻譯或判斷語意。
+
+在倉庫根目錄執行以下指令，通過同步檢查後，將目前工作區中已納入 Git 追蹤的 Marketplace 清單與 Plugin 檔案打包。新增 Skill 時先將英文版加入 Git。解壓縮後可從解壓目錄依上方步驟安裝。
+
+```sh
+python3 -B tests/test_skill_sync.py &&
+git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@ - > waffle-flow.zip
+```
+
 ## 三個角色，四個 Skill
 
 | Skill | 執行者 | 職責 |
@@ -95,4 +108,4 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 - 既有值與註解會保留。語法錯誤、未知欄位、型別或選項錯誤、符號連結都會中止流程，原檔不變。Owner 當次指令優先，設定不擴張授權。
 - `init` 和 `check` 成功時無輸出，失敗時將原因寫入 stderr 並回傳非零退出碼。若要涵蓋繞過 Skill 的提交，在專案 CI 執行 `check --committed` 並設為必要檢查。Plugin 不會安裝 Git Hook。
 
-在本倉庫執行 `uv run --with tomlkit==0.13.3 python -B -m unittest discover -s tests` 可測試設定流程。
+在本倉庫執行 `uv run --with tomlkit==0.13.3 python -B -m unittest discover -s tests` 可測試設定流程與 Skill 同步規則。

@@ -25,14 +25,14 @@ OPTIONS = {
 def git(*args):
     result = subprocess.run(["git", *args], capture_output=True, text=True)
     if result.returncode:
-        raise ValueError(result.stderr.strip() or "Git 檢查失敗")
+        raise ValueError(result.stderr.strip() or "Git check failed")
     return result.stdout
 
 
 def complete(data, defaults, missing, prefix=""):
     """Validate existing values before changing the document on disk."""
     for key in data.keys() - defaults.keys():
-        raise ValueError(f"未知設定 {prefix}{key}")
+        raise ValueError(f"Unknown setting {prefix}{key}")
     for key, default in defaults.items():
         field = prefix + key
         if key not in data:
@@ -41,13 +41,13 @@ def complete(data, defaults, missing, prefix=""):
             continue
         value = data[key]
         if type(value) is not type(default):
-            raise ValueError(f"{field} 需要 {type(default).__name__}")
+            raise ValueError(f"{field} must have type {type(default).__name__}")
         if isinstance(default, dict):
             complete(value, default, missing, field + ".")
         elif field in OPTIONS and value not in OPTIONS[field]:
-            raise ValueError(f"{field} 必須是 {' | '.join(OPTIONS[field])}")
+            raise ValueError(f"{field} must be one of {' | '.join(OPTIONS[field])}")
         elif isinstance(value, str) and not value.strip():
-            raise ValueError(f"{field} 不得空白")
+            raise ValueError(f"{field} must not be blank")
 
 
 def fill(document, expected):
@@ -67,7 +67,7 @@ def save(path, original, content):
             os.link(pending, path)  # Never overwrite a concurrently created file.
         else:
             if path.is_symlink() or path.read_bytes() != original:
-                raise ValueError("設定已變更，請重試")
+                raise ValueError("The configuration changed. Please try again.")
             pending.chmod(path.stat().st_mode & 0o777)
             pending.replace(path)
     finally:
@@ -81,16 +81,16 @@ def main():
     parser.add_argument("--mode-only", action="store_true", help="preview only the project mode")
     args = parser.parse_args()
     if args.mode_only and args.action != "preview":
-        parser.error("--mode-only 僅適用於 preview")
+        parser.error("--mode-only can only be used with preview")
     if args.committed and args.action != "check":
-        parser.error("--committed 僅適用於 check")
+        parser.error("--committed can only be used with check")
 
     path = Path(git("rev-parse", "--show-toplevel").rstrip("\n")) / NAME
     if path.is_symlink() or (path.exists() and not path.is_file()):
-        raise ValueError("必須是一般檔案")
+        raise ValueError("The configuration must be a regular file.")
     original = path.read_bytes() if path.exists() else None
     if original is None and args.action == "check":
-        raise ValueError(f"缺少 {path}，請先執行 init")
+        raise ValueError(f"Missing file {path}. Run init first.")
 
     template = TEMPLATE.read_bytes()
     expected = tomllib.loads((original or b"").decode())
@@ -101,14 +101,14 @@ def main():
         return
     if missing:
         if args.action == "check":
-            raise ValueError(f"缺少 {', '.join(missing)}，請執行 init")
+            raise ValueError(f"Missing settings: {', '.join(missing)}. Run init.")
         content = template
         if original:
             document = tomlkit.parse(original.decode())
             fill(document, expected)
             content = tomlkit.dumps(document).encode()
         if tomllib.loads(content.decode()) != expected:
-            raise ValueError("無法保留原設定，未寫入")
+            raise ValueError("Could not preserve the original settings. No changes were written.")
         if args.action == "preview":
             print(content.decode(), end="")
             return
@@ -118,11 +118,11 @@ def main():
         return
     if args.committed:
         if git("-C", str(path.parent), "show", f"HEAD:{NAME}") != original.decode().replace("\r\n", "\n"):
-            raise ValueError("工作樹設定與 HEAD 不符")
+            raise ValueError("The worktree settings differ from HEAD.")
 
 
 if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, TOMLKitError) as error:
-        sys.exit(f"{NAME} 驗證失敗：{error}")
+        sys.exit(f"{NAME} validation failed: {error}")
