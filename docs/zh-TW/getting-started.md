@@ -1,0 +1,96 @@
+# Waffle Flow 入門指南
+
+適用於 Codex Plugin 0.4.0。第一次建議用 **Assisted**，先看計畫，核准後再讓 Codex 實作。每個功能開一個新對話，後續核准與修正都在原對話進行。
+
+[開啟互動教學](getting-started.html) · [查看完整設定](../../README.md#每個專案都要有完整設定)
+
+## 1. 確認安裝
+
+在終端機查詢目前的來源與安裝狀態。
+
+```sh
+codex plugin marketplace list
+codex plugin list -m waffle-local --json
+```
+
+如果來源是目前的 Waffle Flow 倉庫，且 `installed` 清單內的 `waffle-flow` 版本為 `0.4.0`、`enabled` 為 `true`，直接前往第 2 步。
+
+- **首次安裝**　進入 Waffle Flow 倉庫根目錄，執行下方兩行。
+- **來源已正確**　若只缺 Plugin，僅執行第二行。
+- **從舊版遷移**　若 `waffle-local` 仍指向舊的 `waffle-workflow`，確認不再需要該來源後，先執行 `codex plugin marketplace remove waffle-local`，再於新版倉庫根目錄執行下方兩行。
+
+```sh
+codex plugin marketplace add "$PWD"
+codex plugin add waffle-flow@waffle-local
+```
+
+重跑查詢確認版本與啟用狀態。安裝完成後，請在想修改的專案開新對話。
+
+## 2. 準備目標專案
+
+切換到你的遊戲或應用程式專案。確認 Git 已有基底提交、可用的 uv 和 OpenSpec。
+
+```sh
+git rev-parse --verify HEAD
+git remote -v
+uv --version
+openspec --version
+```
+
+第一行應印出提交 SHA。若尚無提交，先建立初始提交。第二行沒輸出表示沒有遠端，交付時走本機合併。若專案尚未初始化 OpenSpec，執行以下指令，檢查並提交初始化產生的專案檔案。
+
+```sh
+openspec init --tools codex
+```
+
+確認 Codex 可使用 Superpowers、獨立實作代理與唯讀審查代理。Coordinator 會在功能工作樹補齊並驗證 `.waffle-flow.toml`，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。
+
+## 3. 選模式，貼上開場提示
+
+| 模式 | 何時使用 | 核准與交付 |
+| --- | --- | --- |
+| Assisted（預設） | 想先審計畫 | 計畫需核准。本機合併或遠端推送、開 PR/MR、合併各自確認。 |
+| Autonomous | 已明確定義的單一功能 | 需求明確且無人工關卡時自動核准，依授權與設定交付後停止。 |
+| Full-auto | 有優先順序的多項工作 | 沿用 Autonomous。交付後若仍有符合條件的工作，由宿主另開新對話。 |
+
+### Assisted · 第一次試用
+
+> 使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。
+
+查看 `openspec/changes/<id>/tasks.md` 與 `test-scenarios.md`。確認按下、持續移動、放開都能驗收，且每項任務都引用有效的 TS 編號。若要調整，直接在原對話說明。滿意後回覆：
+
+> 核准計畫，開始實作。
+
+### Autonomous · 單一修正
+
+> 使用 Waffle Flow，以 Autonomous 模式修復貓咪碰撞穿牆問題。請先重現問題並加入回歸測試，完成實作、測試與審查後，依專案設定和授權交付。
+
+### Full-auto · 接續清單
+
+> 使用 Waffle Flow，以 Full-auto 模式依 ROADMAP.md 的優先順序，逐項完成所有符合條件的工作。只授權清單內的項目，遇到需要人工決策的項目請停下回報。
+
+請先確認清單存在、範圍清楚且相依關係可判斷。若宿主無法另開對話，流程會停止。明示模式優先於專案設定，切換模式不會擴張授權。
+
+## 4. 驗收與交付
+
+1. **看實作證據。** Coordinator 管理功能分支和工作樹，逐項交給 Implementer 測試、實作與提交。派工前會先確認代理有暫存及提交權限。
+2. **看整體結果。** Reviewer 以唯讀方式審查。貓咪範例要看 Play Mode 操作或錄影，確認移動方向和動畫切換。若仍缺人工驗收，補足證據再交付。
+3. **確認交付目標。** 驗收通過後，Coordinator 歸檔變更並執行 Deliver。沒有遠端時可在 Assisted 中回覆「同意將此功能分支合併到本機 main」，請換成實際基底分支。有遠端時，預設 `push = false`、`request = "off"`、`merge = false`，需要遠端交付時先確認設定、授權與平台工具。整合確認後才清理工作樹。
+
+### 卡住時怎麼辦？
+
+- **找不到 Skill**　重查來源與版本，確認在安裝後新開的目標專案對話中使用。
+- **無法提交**　請宿主確認 Implementer 能寫入該工作樹的 Git 索引、物件及功能分支紀錄。修正後在原對話說「請重新檢查派工權限，沿用原工作樹繼續」。
+- **缺少驗收證據**　請 Coordinator 列出未通過的 TS、缺少的證據和待決事項，再逐項補齊。
+
+### CLI 沙箱無法寫入 uv 快取
+
+若看到快取鎖權限錯誤，可在目標專案的終端機設定本次工作階段專用的快取，先下載依賴再啟動 Codex。以下路徑適用於使用預設 Codex 目錄的 macOS 與 Linux。
+
+```sh
+export UV_CACHE_DIR="$(mktemp -d)"
+uv run --quiet "$HOME/.codex/plugins/cache/waffle-local/waffle-flow/0.4.0/scripts/config.py" preview --mode-only
+codex
+```
+
+預覽只讀取模式，不會建立專案設定。請確認預覽成功再開啟 Codex。桌面版若未繼承終端機環境，請在宿主中允許存取所需快取。

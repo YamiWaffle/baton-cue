@@ -4,9 +4,11 @@ Codex Plugin 0.4.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Gi
 
 **釐清需求 → OpenSpec 規劃 → 逐項製作與驗證 → 整體審查 → Git 交付**
 
+[繁中入門指南](docs/zh-TW/getting-started.md) · [互動教學](docs/zh-TW/getting-started.html)（下載後用瀏覽器開啟）
+
 ## 安裝與使用
 
-在此倉庫根目錄執行以下指令。若已註冊 `waffle-local`，先以 `codex plugin marketplace list` 確認來源指向此倉庫。
+首次安裝請在此倉庫根目錄執行以下指令。若已註冊 `waffle-local`，先用 `codex plugin marketplace list` 確認來源。來源正確且尚未安裝時只執行第二行，仍指向舊版時請依[入門指南](docs/zh-TW/getting-started.md)遷移。
 
 ```sh
 codex plugin marketplace add "$PWD"
@@ -17,7 +19,7 @@ codex plugin add waffle-flow@waffle-local
 
 在已初始化 Git 和 OpenSpec 的目標專案開新對話，確認可用 OpenSpec、Superpowers 與獨立唯讀審查代理。試用時輸入
 
-> 使用 Waffle Flow，以 Assisted 規劃登入功能，包含錯誤密碼和登入成功的驗收情境。計畫核准後實作並建立 Draft PR。
+> 使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。
 
 四個 Skill 由 Codex 執行。模型選擇、唯讀權限與 Full-auto 建立新對話依賴宿主能力。遠端交付需要相應平台工具與授權。新版不包含舊版 Hook 或常駐程序。
 

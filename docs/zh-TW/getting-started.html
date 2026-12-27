@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waffle Flow · 互動入門指南</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163d35;background:#f7f6ef;font:16px/1.8 system-ui,"PingFang TC",sans-serif}main{max-width:1040px;margin:auto;padding:0 30px}header,.row,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:21px 0;border-bottom:1px solid #d9ddd2}header strong{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.6px}.logo{background:radial-gradient(#734919 2px,transparent 2.4px) 0 0/10px 10px,#ffc154;width:34px;height:34px;border:2px solid;border-radius:10px;transform:rotate(-9deg)}small,.tag,footer{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.06em}.tag{color:#216955}header small{background:#e3ebdf;border-radius:20px;padding:4px 12px}.hero{padding:32px 0;display:grid;grid-template-columns:1fr 33%;align-items:center}.art{width:100%;max-height:200px}h1{font-size:clamp(33px,4.4vw,55px);line-height:1.25;letter-spacing:-.05em;margin:12px 0}h1 em{font-style:normal;box-shadow:inset 0 -.3em #ffcf6a}p{margin:10px 0 15px}.hero p{color:#48645a;margin:0}nav,.modes{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}button,textarea{font:inherit;color:inherit}button{cursor:pointer;font-weight:650;background:transparent;border:1px solid #c6d4ca;border-radius:12px;padding:10px 17px;transition:background .15s}button:hover{background:#edf3e8}button:focus-visible,textarea:focus-visible{outline:3px solid #cd7410;outline-offset:3px}nav button{display:flex;align-items:center;gap:12px;padding:15px 16px;text-align:left}nav b{font:600 13px monospace;background:#e2e9de;border-radius:100%;display:grid;place-items:center;width:30px;height:30px}nav [aria-current],.primary{background:#154f41;color:white;border-color:#154f41}nav [aria-current] b{background:#ffcc68;color:#173f35}.primary:hover{background:#286955}article{margin:16px 0 26px;background:white;border:1px solid #dce3db;border-radius:20px;padding:clamp(20px,4vw,43px);box-shadow:0 7px 24px #183f3406}h2{font-size:27px;line-height:1.4;margin:0 0 14px}h3{margin:23px 0 6px}code{font: .92em/1.7 ui-monospace,monospace;background:#eff3ec;border-radius:5px;padding:2px 4px;overflow-wrap:anywhere}pre{position:relative;background:#142f2c;color:#ecf5e9;padding:20px 90px 20px 21px;border-radius:13px;white-space:pre-wrap}pre code{font-size:14px;background:none;padding:0}pre button{position:absolute;right:12px;top:12px;font-size:13px;padding:5px 10px;border-color:#587770}pre button:hover{background:#2b5649}li{margin-bottom:9px}ul,ol{padding-left:24px}.controls{border-top:1px solid #dce3db;margin-top:28px;padding-top:20px}footer{padding-bottom:30px;color:#57716a}.modes{grid-template-columns:repeat(3,1fr)}.modes [aria-pressed=true]{background:#ffdb8a;border-color:#d5932b}textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #9cb5a8;border-radius:12px;padding:15px;margin:10px 0;background:#fcfcf7}.hint,blockquote{background:#f1f5ed;padding:16px 18px;border-left:4px solid #44816d;margin:18px 0}blockquote p{margin:0}.row{flex-wrap:wrap}.row button{font-size:14px}label{font-weight:700}summary{cursor:pointer;font-weight:700}details{border-top:1px solid #d8dfd8;margin-top:20px;padding-top:14px}#notice{color:#226d52;font-size:14px}button[hidden]{display:none}
+@media(max-width:700px){main{padding:0 15px}.hero{grid-template-columns:1fr;padding:25px 0}.art{display:none}nav{grid-template-columns:1fr 1fr}nav button{padding:10px 9px;font-size:14px;gap:7px}nav b{width:24px;height:24px}.modes{gap:4px}.modes button{font-size:13px;padding:10px 1px}pre{padding:54px 14px 14px}pre button{left:12px;right:auto}header strong{font-size:18px}.controls button{font-size:14px;padding:9px}footer{font-size:11px}}
+</style>
+<main>
+<header><strong><span class="logo"></span>Waffle Flow</strong><small>CODEX · v0.4.0</small></header>
+<div class="hero">
+<div><span class="tag">互動入門指南　/　01 — 04</span><h1>從第一句需求到<em>交付</em></h1><p>一個功能，一個對話。跟著四個步驟，讓 Codex 帶你完成第一個功能。</p></div>
+<svg class="art" viewBox="0 0 300 180" aria-hidden="true">
+<defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#b6c9bb"/></pattern>
+<g id="plate" stroke="#173e36" stroke-width="2.6" stroke-linejoin="round"><rect x="-70" y="-70" width="140" height="140" rx="21"/></g>
+<g id="slot"><rect width="21" height="21" rx="5" fill="#c16f25"/><rect y="4" width="21" height="17" rx="5" fill="#eb9432"/></g>
+<g id="slots"><use href="#slot"/><use href="#slot" x="29"/><use href="#slot" x="58"/><use href="#slot" x="87"/></g></defs>
+<rect width="300" height="180" fill="url(#dots)"/>
+<path d="M15 48h33q14 0 14 14v63q0 26 25 26h120q44 0 44-39V43" fill="none" stroke="#296955" stroke-width="2.5" stroke-dasharray="6 5"/>
+<g transform="translate(145 108) scale(1 .57) rotate(45)"><use href="#plate" fill="#184f42"/><use href="#plate" transform="translate(-10 -10)" fill="#84c1a5"/></g>
+<g transform="translate(145 79) scale(1 .57) rotate(45)"><use href="#plate" fill="#da8735"/><use href="#plate" transform="translate(-13 -13)" fill="#ffca60"/><g transform="translate(-67 -67)"><use href="#slots"/><use href="#slots" y="29"/><use href="#slots" y="58"/><use href="#slots" y="87"/></g><rect x="-34" y="-34" width="42" height="42" rx="6" stroke="#845624" stroke-width="2" fill="#fff0a7" transform="rotate(-12)"/></g>
+<circle cx="21" cy="48" r="8" fill="#fff" stroke="#184f42" stroke-width="3"/><circle cx="251" cy="36" r="21" fill="#184f42"/><path d="m241 35 7 7 13-14" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+</svg></div>
+<nav aria-label="教學步驟"><button><b>01</b>確認安裝</button><button><b>02</b>準備專案</button><button><b>03</b>產生提示</button><button><b>04</b>驗收交付</button></nav>
+<article>
+<section><h2>確認安裝</h2>
+<p>在終端機查詢目前的來源與安裝狀態。</p>
+<pre><code class="language-sh">codex plugin marketplace list
+codex plugin list -m waffle-local --json
+</code></pre>
+<p>如果來源是目前的 Waffle Flow 倉庫，且 <code>installed</code> 清單內的 <code>waffle-flow</code> 版本為 <code>0.4.0</code>、<code>enabled</code> 為 <code>true</code>，直接前往第 2 步。</p>
+<ul>
+<li><strong>首次安裝</strong>　進入 Waffle Flow 倉庫根目錄，執行下方兩行。</li>
+<li><strong>來源已正確</strong>　若只缺 Plugin，僅執行第二行。</li>
+<li><strong>從舊版遷移</strong>　若 <code>waffle-local</code> 仍指向舊的 <code>waffle-workflow</code>，確認不再需要該來源後，先執行 <code>codex plugin marketplace remove waffle-local</code>，再於新版倉庫根目錄執行下方兩行。</li>
+</ul>
+<pre><code class="language-sh">codex plugin marketplace add &quot;$PWD&quot;
+codex plugin add waffle-flow@waffle-local
+</code></pre>
+<p>重跑查詢確認版本與啟用狀態。安裝完成後，請在想修改的專案開新對話。</p></section>
+<section hidden><h2>準備目標專案</h2>
+<p>切換到你的遊戲或應用程式專案。確認 Git 已有基底提交、可用的 uv 和 OpenSpec。</p>
+<pre><code class="language-sh">git rev-parse --verify HEAD
+git remote -v
+uv --version
+openspec --version
+</code></pre>
+<p>第一行應印出提交 SHA。若尚無提交，先建立初始提交。第二行沒輸出表示沒有遠端，交付時走本機合併。若專案尚未初始化 OpenSpec，執行以下指令，檢查並提交初始化產生的專案檔案。</p>
+<pre><code class="language-sh">openspec init --tools codex
+</code></pre>
+<p>確認 Codex 可使用 Superpowers、獨立實作代理與唯讀審查代理。Coordinator 會在功能工作樹補齊並驗證 <code>.waffle-flow.toml</code>，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。</p></section>
+<section hidden>
+<h2>選模式，寫下第一句需求</h2>
+<p>在目標專案開新對話。選擇模式後，可直接修改範例，複製到 Codex。這個頁面不會執行指令或傳送內容。</p>
+<div class="modes"><button>Assisted</button><button>Autonomous</button><button>Full-auto</button></div>
+<div id="modeInfo" class="hint" aria-live="polite"></div>
+<label for="prompt">開場提示</label>
+<textarea id="prompt"></textarea>
+<div class="row"><button id="reset">還原此範例</button><span id="notice" role="status"></span><button class="primary" id="copy">複製提示</button></div>
+<div id="guidance"></div>
+<p>明示模式優先於專案設定，切換模式不會擴張授權。</p>
+</section>
+<section hidden><h2>驗收與交付</h2>
+<ol>
+<li><strong>看實作證據。</strong> Coordinator 管理功能分支和工作樹，逐項交給 Implementer 測試、實作與提交。派工前會先確認代理有暫存及提交權限。</li>
+<li><strong>看整體結果。</strong> Reviewer 以唯讀方式審查。貓咪範例要看 Play Mode 操作或錄影，確認移動方向和動畫切換。若仍缺人工驗收，補足證據再交付。</li>
+<li><strong>確認交付目標。</strong> 驗收通過後，Coordinator 歸檔變更並執行 Deliver。沒有遠端時可在 Assisted 中回覆「同意將此功能分支合併到本機 main」，請換成實際基底分支。有遠端時，預設 <code>push = false</code>、<code>request = "off"</code>、<code>merge = false</code>，需要遠端交付時先確認設定、授權與平台工具。整合確認後才清理工作樹。</li>
+</ol>
+<details><summary>卡住時怎麼辦？</summary>
+<ul>
+<li><strong>找不到 Skill</strong>　重查來源與版本，確認在安裝後新開的目標專案對話中使用。</li>
+<li><strong>無法提交</strong>　請宿主確認 Implementer 能寫入該工作樹的 Git 索引、物件及功能分支紀錄。修正後在原對話說「請重新檢查派工權限，沿用原工作樹繼續」。</li>
+<li><strong>缺少驗收證據</strong>　請 Coordinator 列出未通過的 TS、缺少的證據和待決事項，再逐項補齊。</li>
+</ul>
+</details><details><summary>CLI 沙箱無法寫入 uv 快取</summary>
+<p>若看到快取鎖權限錯誤，可在目標專案的終端機設定本次工作階段專用的快取，先下載依賴再啟動 Codex。以下路徑適用於使用預設 Codex 目錄的 macOS 與 Linux。</p>
+<pre><code class="language-sh">export UV_CACHE_DIR=&quot;$(mktemp -d)&quot;
+uv run --quiet &quot;$HOME/.codex/plugins/cache/waffle-local/waffle-flow/0.4.0/scripts/config.py&quot; preview --mode-only
+codex
+</code></pre>
+<p>預覽只讀取模式，不會建立專案設定。請確認預覽成功再開啟 Codex。桌面版若未繼承終端機環境，請在宿主中允許存取所需快取。</p></details></section>
+<div class="controls"><button id="prev">← 上一步</button><small id="progress" aria-live="polite"></small><button class="primary" id="next"></button></div>
+</article>
+<footer><span>WAFFLE FLOW　/　入門指南</span><span>離線可用 · 繁體中文</span></footer>
+</main>
+<script>
+const steps=[...document.querySelectorAll('nav button')], sections=[...document.querySelectorAll('section')], modes=[...document.querySelectorAll('.modes button')];
+const byId=id=>document.getElementById(id), field=byId('prompt');
+const samples=["使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。", "使用 Waffle Flow，以 Autonomous 模式修復貓咪碰撞穿牆問題。請先重現問題並加入回歸測試，完成實作、測試與審查後，依專案設定和授權交付。", "使用 Waffle Flow，以 Full-auto 模式依 ROADMAP.md 的優先順序，逐項完成所有符合條件的工作。只授權清單內的項目，遇到需要人工決策的項目請停下回報。"], hints=["（預設）想先審計畫。計畫需核准。本機合併或遠端推送、開 PR/MR、合併各自確認。", "已明確定義的單一功能。需求明確且無人工關卡時自動核准，依授權與設定交付後停止。", "有優先順序的多項工作。沿用 Autonomous。交付後若仍有符合條件的工作，由宿主另開新對話。"], notes=["<p>查看 <code>openspec/changes/&lt;id&gt;/tasks.md</code> 與 <code>test-scenarios.md</code>。確認按下、持續移動、放開都能驗收，且每項任務都引用有效的 TS 編號。若要調整，直接在原對話說明。滿意後回覆：</p>\n<blockquote>\n<p>核准計畫，開始實作。</p>\n</blockquote>", "請確認驗收條件足以判定修正成功。", "請先確認清單存在、範圍清楚且相依關係可判斷。若宿主無法另開對話，流程會停止。"], drafts=[...samples];
+let current=0, mode=0;
+function show(index,scroll=true){
+  current=index;
+  steps.forEach((b,i)=>{sections[i].hidden=i!==index; if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  byId('prev').hidden=index===0;
+  byId('progress').textContent='0'+(index+1)+' / 04';
+  byId('next').textContent=['準備專案 →','產生提示 →','驗收交付 →','回到第一步 ↑'][index];
+  if(scroll)document.querySelector('nav').scrollIntoView({block:'start'});
+}
+steps.forEach((b,i)=>b.onclick=()=>show(i));
+byId('next').onclick=()=>show((current+1)%4);
+byId('prev').onclick=()=>show(current-1);
+function choose(i){
+  mode=i;
+  modes.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
+  field.value=drafts[i];byId('modeInfo').textContent=hints[i];byId('guidance').innerHTML=notes[i];byId('notice').textContent='';
+}
+modes.forEach((b,i)=>b.onclick=()=>choose(i));
+field.oninput=()=>{drafts[mode]=field.value;byId('notice').textContent=''};
+byId('reset').onclick=()=>{drafts[mode]=samples[mode];choose(mode)};
+async function copy(text,el,b){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}
+  catch{
+    if(el===field){field.focus();field.select()}
+    else{const range=document.createRange();range.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(range)}
+    try{ok=document.execCommand('copy')}catch{}
+  }
+  const label=ok?'已複製':'請手動複製';
+  if(b){b.textContent=label;setTimeout(()=>b.textContent='複製',1800)}
+  else byId('notice').textContent=label;
+}
+byId('copy').onclick=()=>copy(field.value,field);
+document.querySelectorAll('pre').forEach(pre=>{
+  const code=pre.querySelector('code'),b=document.createElement('button');
+  b.textContent='複製';b.onclick=()=>copy(code.textContent.trim(),code,b);pre.append(b);
+});
+choose(0);show(0,false);
+</script>
+</html>
