@@ -63,9 +63,9 @@ openspec --version
 </section>
 <section hidden><h2>驗收與交付</h2>
 <ol>
-<li><strong>看實作證據。</strong> Coordinator 管理功能分支和工作樹，逐項交給 Implementer 測試、實作與提交。派工前會先確認代理有暫存及提交權限。</li>
+<li><strong>看實作證據。</strong> Coordinator 管理功能分支和工作樹，逐項交給 Implementer 測試、實作與提交。派工前須確認暫存與提交權限。只有核准的任務明定不變更版本庫且免提交時，才可略過這兩項權限檢查，並須記錄驗證前後的完整 HEAD SHA 與工作樹狀態。</li>
 <li><strong>看整體結果。</strong> Reviewer 以唯讀方式審查。貓咪範例要看 Play Mode 操作或錄影，確認移動方向和動畫切換。若仍缺人工驗收，補足證據再交付。</li>
-<li><strong>確認交付目標。</strong> 驗收通過後，Coordinator 歸檔變更並執行 Deliver。沒有遠端時可在 Assisted 中回覆「同意將此功能分支合併到本機 main」，請換成實際基底分支。有遠端時，預設 <code>push = false</code>、<code>request = "off"</code>、<code>merge = false</code>，需要遠端交付時先確認設定、授權與平台工具。整合確認後才清理工作樹。</li>
+<li><strong>確認交付目標。</strong> 驗收與終審通過後，Coordinator 提交規劃與進度，讓變更維持進行中，先由 Deliver 執行初次檢查。通過後才同步規格並歸檔，將規格同步與歸檔合為一筆獨立提交。在最終版本重跑相關檢查後，再由 Deliver 完成整合。沒有遠端時可在 Assisted 中回覆「同意將此功能分支合併到本機 main」，請換成實際基底分支。有遠端時，預設 <code>push = false</code>、<code>request = "off"</code>、<code>merge = false</code>，需要遠端交付時先確認設定、授權與平台工具。整合確認後才清理工作樹。</li>
 </ol>
 <details><summary>卡住時怎麼辦？</summary>
 <ul>

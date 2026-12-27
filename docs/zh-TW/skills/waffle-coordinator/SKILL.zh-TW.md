@@ -9,7 +9,7 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 
 ## 設定與選案
 
-從本 SKILL.md 解析 [設定腳本](../../scripts/config.py) 的絕對路徑。僅在選案前需要判定模式且 Owner 未指定時，在目標專案執行 `uv run --quiet "<腳本>" preview --mode-only`。基底設定若有未提交變更，先釐清來源。任何設定指令失敗或無法執行都須停止並回報。
+以已安裝的英文版 SKILL.md 為基準，解析[設定腳本](../../../../plugins/waffle-flow/scripts/config.py) 的絕對路徑。僅在選案前需要判定模式且 Owner 未指定時，在目標專案執行 `uv run --quiet "<腳本>" preview --mode-only`。基底設定若有未提交變更，先釐清來源。任何設定指令失敗或無法執行都須停止並回報。
 
 - Owner 明示選項優先於專案根目錄的 `.waffle-flow.toml`。`mode` 可選 `assisted`（預設）、`autonomous`、`full-auto`。設定不擴張授權，不得跳過設定驗證。
 - `[roles.coordinator]`、`[roles.implementer]`、`[roles.reviewer]` 必填 `model` 和 `reasoning`，`inherit` 沿用宿主。啟動時依宿主能力套用，核對可見的角色、模型與推理強度。只回報差異，明確不符就停止該派工。
@@ -36,7 +36,7 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
    - 新變更先處理一次 `lifecycle.before`，依設定的 schema 執行 `openspec new change <id>`（僅在明確指定時加上 `--schema <name>`），成功後在撰寫產物前處理一次 `lifecycle.completed`。若有 `lifecycle.handling` 就依其規定辦理。全程遵守暫停要求與授權範圍。失敗時保留進度並回報。
    - 建立後或續辦時，以及每份產物寫完後執行 `openspec status --change <id> --json`。確認 `changeRoot` 符合本工作樹內未經符號連結的 `openspec/changes/<id>`。依 `requires` 的相依順序處理所有 schema 產物，即使 `applyRequires` 已顯示完成，也要檢查所有間接相依產物。
    - 每份產物寫入前執行 `openspec instructions <artifact-id> --change <id> --json`。從磁碟重讀相依產物並檢視相關專案檔案。在 `context` 與 `rules` 約束下遵循 `instruction` 和 `template`。只寫入符合 `resolvedOutputPath` 且解析後位於該變更內的路徑。不得建立標記為略過的產物。派工 Hook 要求列出的每份產物均為 `done` 且檔案非空。若 schema、路徑或授權限制不相容，停止並回報。
-   - 唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計。
+   - 唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.zh-TW.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計。
 4. 核對 OpenSpec 進度與任務清單一致。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。需求變動或發現情境缺口時，針對受影響範圍重新設計情境並更新對應。核准前與 Owner 釐清待決的產品問題。
 
 ## 派工與驗收
@@ -57,7 +57,7 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 
 記錄通過終審的完整 SHA。每次交給 Deliver 前，將它與候選版本 HEAD 比對。若不同，檢視從受審 SHA 到 HEAD 的完整差異。只有成果、驗收條件和驗收證據都不受影響時，才可沿用終審結果。若有影響，重驗受影響的項目並複審。無法判斷影響時就停止。交給 Deliver 時提供受審與候選版本的 SHA，跨版本沿用終審結果時說明理由。
 
-1. **送審。** 驗收與內部複審通過後，提交規劃與進度，保持 change 為 active。依 verification-before-completion 在此 SHA 驗證，執行 [waffle-deliver](../waffle-deliver/SKILL.md) 初次交付。若需整合基底，在功能分支整合、重驗並複審後再送審。
+1. **送審。** 驗收與內部複審通過後，提交規劃與進度，保持 change 為 active。依 verification-before-completion 在此 SHA 驗證，執行 [waffle-deliver](../waffle-deliver/SKILL.zh-TW.md) 初次交付。若需整合基底，在功能分支整合、重驗並複審後再送審。
 2. **合併前歸檔。** 等 Deliver 確認此 SHA 的初次 CI、必要審查及驗收均通過，無遠端時則確認本機整合條件已滿足。確認 HEAD 仍符合該 SHA 且工作樹乾淨。用 openspec-archive-change 同步規格並歸檔。檢查差異，只將本次 change 的規格同步與歸檔合為一筆獨立提交，記錄其 SHA。在最終 SHA 重跑相關檢查，再接續 Deliver，於原 PR/MR 或本機分支完成整合。
 
 ### 交付期間的修正
