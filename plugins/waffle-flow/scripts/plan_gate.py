@@ -1,0 +1,181 @@
+"""Bind a Codex session on init and validate its live plan before implementation."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def run(root, *args):
+    result = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=20)
+    require(not result.returncode, result.stderr.strip() or f"{args[0]} failed")
+    return result.stdout.rstrip("\n")
+
+
+def check_tree(state):
+    root = Path(state["worktree"])
+    require(root.is_absolute() and root.resolve() == root and
+            Path(run(root, "git", "rev-parse", "--show-toplevel")).resolve() == root,
+            "Worktree moved or missing")
+    require(state["branch"] == run(root, "git", "symbolic-ref", "--short", "HEAD"),
+            "Feature branch changed")
+    require(re.fullmatch(r"[a-f0-9]{40,64}", state["base"]), "Invalid base")
+    run(root, "git", "merge-base", "--is-ancestor", state["base"], "HEAD")
+    return root
+
+
+def changes(root, base):
+    prefix = "openspec/changes"
+    tracked = run(root, "git", "diff", "--no-renames", "--name-only", "-z", base, "--", prefix)
+    new = run(root, "git", "ls-files", "-z", "--others", "--exclude-standard", "--", prefix)
+    return {parts[2] for path in (tracked + new).split("\0")
+            if len(parts := path.split("/")) >= 4 and parts[2] != "archive"}
+
+
+def content(path):
+    require(path.resolve() == path and path.is_file(), f"Missing or linked file: {path}")
+    text = path.read_text(encoding="utf-8")
+    require(text.strip(), f"Empty file: {path}")
+    return text
+
+
+def check_mapping(tasks, scenarios):
+    # Examples inside fenced code blocks must not satisfy the gate.
+    tasks, scenarios = (re.sub(r"(?ms)^ *(`{3,}|~{3,})[^\n]*\n.*?(?:^ *\1 *$|\Z)", "", doc)
+                        for doc in (tasks, scenarios))
+    sections = re.split(r"(?m)^### (TS-[0-9]{3,})[ \t]+[^\n]+$", scenarios)
+    ids = sections[1::2]
+    require(ids and len(ids) == len(set(ids)), "Missing or duplicate TS headings")
+    require(all(body.strip() for body in sections[2::2]), "Empty scenario")
+    used = set()
+    count = 0
+    pending = None
+    for line in tasks.expandtabs().splitlines():
+        task = re.match(r"^( *)[-*+] \[[ xX]\](?:\s|$)", line)
+        mapping = re.match(r"^( *)- Tests:\s*(.*)$", line)
+        if task:
+            require(pending is None, "Task missing Tests mapping")
+            pending = len(task[1])
+            count += 1
+        elif mapping:
+            require(pending is not None and len(mapping[1]) > pending, "Misplaced Tests mapping")
+            refs = {item.strip() for item in mapping[2].split(",")}
+            require(refs <= set(ids), f"Unknown Tests references: {refs.difference(ids)}")
+            used.update(refs)
+            pending = None
+    require(count and pending is None, "Missing tasks or Tests mapping")
+    require(used == set(ids), f"Unmapped scenarios: {set(ids) - used}")
+
+
+def check_plan(root, change):
+    plan = root / "openspec/changes" / change
+    require(plan.is_dir() and plan.resolve() == plan, "Missing or linked change directory")
+    status = json.loads(run(root, "openspec", "status", "--change", change, "--json"))
+    require(status["changeName"] == change and Path(status["changeRoot"]) == plan,
+            "OpenSpec selected another change")
+    require(status["artifacts"], "Missing schema artifacts")
+    for artifact in status["artifacts"]:
+        name = artifact["id"]
+        paths = status["artifactPaths"][name]["existingOutputPaths"]
+        require(artifact["status"] == "done" and paths, f"Missing OpenSpec artifact: {name}")
+        for path in map(Path, paths):
+            require(plan in path.parents, "Artifact outside change")
+            content(path)
+    check_mapping(content(plan / "tasks.md"), content(plan / "test-scenarios.md"))
+
+
+def save(path, state):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as output:
+        json.dump(state, output)
+    os.replace(output.name, path)
+
+
+def handle(event):
+    post = event["hook_event_name"] == "PostToolUse"
+    args = event["tool_input"]
+    if post:
+        command = args["command"]
+        removing = "worktree remove" in command
+        if not removing:
+            if "config.py" not in command or "--base" not in command:
+                return
+            words = shlex.split(command)
+            if (words[:3] != ["uv", "run", "--quiet"] or len(words) < 7
+                    or Path(words[3]).resolve() != Path(__file__).resolve().with_name("config.py")
+                    or words[4:6] != ["init", "--base"]):
+                return
+    elif args.get("agent_type") != "waffle-implementer":
+        return
+
+    session = event["session_id"]
+    require(session, "Missing session ID")
+    key = hashlib.sha256(session.encode()).hexdigest()
+    path = Path(os.environ["PLUGIN_DATA"]) / "sessions" / (key + ".json")
+    state = json.loads(path.read_text()) if path.exists() else None
+    if post:
+        if removing:
+            if state and not Path(state["worktree"]).exists():
+                path.unlink()
+            return
+        # A failed reinitialization must not leave the previous plan eligible.
+        if state:
+            save(path, dict(state, blocked=True))
+        response = event["tool_response"]
+        if isinstance(response, dict):
+            response = response.get("output", response.get("stdout", ""))
+        data = json.loads(response)
+        require(data["waffle_init"] == 1, "Expected config.py init output")
+        require(words[6] == data["base"] and words[7:] == (
+            ["--change", data["change"]] if data["change"] else []), "Unexpected init arguments")
+        root = check_tree(data)
+        if state:
+            require(all(data[k] == state[k] for k in ("worktree", "branch", "base")),
+                    "Session already bound to another worktree, branch or base")
+            if state["change"]:
+                require(data["change"] in (None, state["change"]), "Session change conflict")
+                data["change"] = state["change"]
+        if data["change"]:
+            validate_id(data["change"])
+            require((root / "openspec/changes" / data["change"]).is_dir(), "Unknown resume change")
+        save(path, data)
+        return
+
+    require(state, "No session binding. Run config.py init --base <base-sha> first")
+    require(not state.get("blocked"), "Repeat init with the original worktree and base")
+    root = check_tree(state)
+    candidates = changes(root, state["base"])
+    change = state["change"]
+    if not change:
+        require(len(candidates) == 1, "Expected exactly one changed OpenSpec plan")
+        change, = candidates
+    require(not candidates or candidates == {change}, "Conflicting OpenSpec changes")
+    validate_id(change)
+    prefix = change.replace("-", "_") + "__"
+    require(args.get("task_name", "").startswith(prefix), f"Expected task_name prefix {prefix}")
+    check_plan(root, change)
+    if not state["change"]:
+        state["change"] = change
+        save(path, state)
+
+
+def validate_id(change):
+    require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", change) and change != "archive",
+            "Invalid OpenSpec change ID")
+
+
+if __name__ == "__main__":
+    try:
+        handle(json.load(sys.stdin))
+    except Exception as error:
+        print(f"Waffle Flow plan gate: {error}", file=sys.stderr)
+        sys.exit(2)

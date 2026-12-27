@@ -1,6 +1,6 @@
 # Waffle Flow
 
-Codex Plugin 0.4.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
+Codex Plugin 0.5.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
 
 **釐清需求 → OpenSpec 規劃 → 逐項製作與驗證 → 整體審查 → Git 交付**
 
@@ -21,7 +21,15 @@ codex plugin add waffle-flow@waffle-local
 
 > 使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。
 
-五個 Skill 由 Codex 執行。模型選擇、唯讀權限與 Full-auto 建立新對話依賴宿主能力。遠端交付需要相應平台工具與授權。新版不包含舊版 Hook 或常駐程序。
+五個 Skill 由 Codex 執行。模型選擇、唯讀權限與 Full-auto 建立新對話依賴宿主能力。遠端交付需要相應平台工具與授權。派工檢查由 Codex Hook 執行，不需要常駐程序。
+
+## 實作前的規劃檢查
+
+安裝或更新後，在 Codex CLI 的 `/hooks` 或桌面版 Settings → Hooks 審閱並信任 [兩個 Hook](plugins/waffle-flow/hooks/hooks.json)。Hook 需要 PATH 中的 `python3`、Git 和 OpenSpec CLI（已測試 2.4.2，需支援 `status --json` 的 `changeRoot` 和 `artifactPaths`）。若宿主未載入 Hook，請先停止派工。此檢查只攔截 `waffle-implementer` 的啟動，無法阻擋其他角色直接寫檔。
+
+1. Coordinator 在功能工作樹單獨執行 `uv run --quiet "<config.py 絕對路徑>" init --base <原始基底完整 SHA>`。PostToolUse 讀取成功輸出的 JSON，將工作樹、分支與基底寫到 Plugin 資料目錄的 `sessions/`，以 Session ID 的雜湊分檔。續辦既有計畫可在同一指令末尾加 `--change <id>`。
+2. 首次派發時，PreToolUse 比較基底與目前檔案，包含已提交、暫存、未暫存和未追蹤的變更，排除 archive。未指定既有計畫時必須恰有一個候選。使用 change ID 將連字號換成底線並接上雙底線作為派工名稱開頭，例如 `add-title` 對應 `add_title__task1`。候選衝突或名稱不符時停止，核對工作樹與計畫，不要刪除其他工作來通過檢查。
+3. 每次派發重新確認分支、基底、OpenSpec schema 所列文件、非空的 `tasks.md` 與 `test-scenarios.md`。每個任務須有縮排的 `- Tests:`，情境編號須唯一、存在且全部有對應。Hook 檢查結構，情境品質與核准仍由原流程負責。通過後綁定該 change，交付移除工作樹後由 PostToolUse 清除綁定。
 
 ## Skill 語言與打包
 
@@ -120,7 +128,7 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 - `mode` 支援 `assisted`、`autonomous`、`full-auto`。`remote.request` 支援 `off`、`draft`、`ready`。`push`、`merge`、`sync_base` 必須是布林值。
 - `roles` 下的 `coordinator`、`implementer`、`reviewer` 都要有非空白的 `model` 和 `reasoning`。`inherit` 表示沿用宿主。實際支援情況由宿主在啟動角色時核對，明確不符就停止派工。Reviewer 必須能唯讀檢視必要成果。
 - 既有值與註解會保留。語法錯誤、未知欄位、型別或選項錯誤、符號連結都會中止流程，原檔不變。Owner 當次指令優先，設定不擴張授權。
-- `init` 和 `check` 成功時無輸出，失敗時將原因寫入 stderr 並回傳非零退出碼。若要涵蓋繞過 Skill 的提交，在專案 CI 執行 `check --committed` 並設為必要檢查。Plugin 不會安裝 Git Hook。
+- 未帶 `--base` 的 `init` 和 `check` 成功時無輸出，失敗時將原因寫入 stderr 並回傳非零退出碼。若要涵蓋繞過 Skill 的提交，在專案 CI 執行 `check --committed` 並設為必要檢查。Plugin 不會安裝 Git Hook。
 
 在本倉庫執行 `uv run --with tomlkit==0.13.3 python -B -m unittest discover -s tests` 可測試設定流程與 Skill 同步規則。
 
@@ -128,7 +136,9 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 
 在倉庫根目錄執行 `~/.pyenv/shims/python3 -B evals/run.py`，也可換成已安裝 PyYAML 的 Python。需有 Git、uv、已登入的 Codex CLI 和 Codex 內建的 `skill-creator/scripts/quick_validate.py`。
 
-先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫八次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀審查找出未定義的 TS、缺少人工驗收時不合併。
+另可用 `python3 -B evals/plan_gate.py` 在暫存 Git 工作樹執行 Hook Evals。使用真實 OpenSpec CLI 與模擬的 Codex 事件，涵蓋拒絕、修復、重查、續辦、Session 隔離與清理，不使用模型額度。
+
+原有測試先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫八次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀審查找出未定義的 TS、缺少人工驗收時不合併。
 
 另有兩案驗證 `waffle-test-designer`。建立情境時檢查長度邊界、需求來源和未決問題。修訂時檢查既有編號保留、過時情境移除、受影響的任務引用回報及錯誤回歸情境。兩案都只允許修改 `test-scenarios.md`，不得暫存或提交。
 

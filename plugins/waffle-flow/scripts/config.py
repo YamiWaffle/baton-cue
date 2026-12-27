@@ -4,6 +4,7 @@
 # ///
 """Initialize or check the current Git worktree's Waffle Flow settings."""
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -79,7 +80,13 @@ def main():
     parser.add_argument("action", choices=["init", "check", "preview"])
     parser.add_argument("--committed", action="store_true", help="require settings in HEAD")
     parser.add_argument("--mode-only", action="store_true", help="preview only the project mode")
+    parser.add_argument("--base", help="emit worktree metadata for the planning hook at this base commit")
+    parser.add_argument("--change", help="resume a specific existing change")
     args = parser.parse_args()
+    if args.change and not args.base:
+        parser.error("--change requires --base")
+    if args.base and args.action != "init":
+        parser.error("--base requires init")
     if args.mode_only and args.action != "preview":
         parser.error("--mode-only can only be used with preview")
     if args.committed and args.action != "check":
@@ -116,6 +123,12 @@ def main():
     if args.action == "preview":
         print(original.decode(), end="")
         return
+    if args.base:
+        base = git("rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").strip()
+        git("merge-base", "--is-ancestor", base, "HEAD")
+        print(json.dumps({"waffle_init": 1, "worktree": str(path.parent.resolve()),
+                          "branch": git("symbolic-ref", "--short", "HEAD").strip(),
+                          "base": base, "change": args.change}))
     if args.committed:
         if git("-C", str(path.parent), "show", f"HEAD:{NAME}") != original.decode().replace("\r\n", "\n"):
             raise ValueError("The worktree settings differ from HEAD.")

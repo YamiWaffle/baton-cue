@@ -20,7 +20,7 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 ## 工作樹與規劃
 
 1. 執行 `git status --short --branch`、`git worktree list --porcelain`、`git remote -v`。記下基底 SHA，執行 `git worktree add -b <type>/<id>-<short-name> <新路徑> <基底>`。依工作類型、穩定的 Feature ID 與簡短名稱命名，使用小寫與連字號，如 `feat/fnd-01-bootstrap`。按 ID 判斷占用，不接管既有工作樹。開工前若發現占用衝突，自動選案時各模式都重選，Owner 指定項目時則回報並停止。續作只復用本對話的工作樹。限定實作路徑並保留無關變更。
-2. 在新建或復用的功能工作樹執行 `uv run --quiet "<腳本>" init`，一次完成補齊與驗證。成功後讀取一次 `.waffle-flow.toml`，核對選案模式與授權。將本次設定變更單獨納入功能分支提交，記下該版本，不混入他人變更。
+2. 在新建或復用的功能工作樹以原始基底 SHA 單獨執行 `uv run --quiet "<腳本>" init --base <base-sha>`，補齊設定、驗證並透過已信任的 Plugin Hook 綁定 Session。續辦既有計畫時附加 `--change <id>`。若 Hook 無法使用或綁定失敗，請停止。成功後讀取一次 `.waffle-flow.toml`，核對選案模式與授權。將本次設定變更單獨納入功能分支提交，記下該版本，不混入他人變更。
 3. 新變更用 openspec-propose，既有變更先讀現況。依專案 schema 規劃，唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計，提供 Coordinator 設定、工作樹與 Change 路徑、需求及驗收參考。
 4. 每個任務核取方塊下縮排加 `- Tests: TS-001, TS-002`。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。需求變動或發現情境缺口時，針對受影響範圍重新設計情境並更新對應。核准前與 Owner 釐清待決的產品問題。
 
@@ -31,7 +31,7 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 用宿主原生工具依 Superpowers subagent-driven-development 逐項派工，每次使用全新上下文（支援時 `fork_turns="none"`），禁止巢狀派工。所有 waffle-reviewer 審查須由宿主限制為唯讀，提供原始需求、驗收參考與 Change 路徑。缺必要隔離或權限控制就停止該步。
 
 1. 跨系統或高風險計畫先派 waffle-reviewer，修訂後複審。Assisted 等 Owner 核准計畫，其他模式在需求明確且無人工關卡時自動核准。範圍改變須重核授權。
-2. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。派工前確認 waffle-implementer 能在目標工作樹暫存並提交變更，否則停止派工並回報權限缺口。派工時提供工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
+2. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。派工前確認 waffle-implementer 能在目標工作樹暫存並提交變更，否則停止派工並回報權限缺口。使用 `agent_type="waffle-implementer"`，每次使用唯一的 `task_name`，開頭為 OpenSpec change ID（將連字號換成底線）加上 `__`，例如 `add_login__task1`。若 Hook 拒絕派工，先解決回報的計畫或綁定問題再重試。不得改用其他角色繞過關卡。派工時提供工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
 3. 核對 commit、差異及實測證據，符合任務要求才勾選並自動接續。整合時實測跨任務情境，執行 openspec-verify-change，確認設定已提交且與啟動時驗證的版本一致，若有變更須先執行 `uv run --quiet "<腳本>" check --committed` 並重讀設定。確認通過才派 waffle-reviewer 終審，附基底與待審 SHA、證據位置。
 4. 測試、審查或 CI 失敗就回派修正、重測並複審。同一根因跨派工最多自動修正兩次。仍失敗、缺必要工具或權限、待人工判定或高風險操作未授權時，保留現場並回報。
 
@@ -43,4 +43,4 @@ Assisted 和 Autonomous 交付一個 Feature 後就停止，即使是自動選�
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: 55f8a25bbfe3d98f30565c55485b8b1b72c5df88652a4cd494178a67ed7f8b8e -->
+<!-- source-sha256: 35d42ef7c8577ff6a699e85ba27df1ae840f272fe8db9e0c08f18e98f48be26c -->
