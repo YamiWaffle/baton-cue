@@ -170,6 +170,43 @@ class Gate(unittest.TestCase):
             "- **THEN** Sunrise appears above the sun.\n")
         return plan
 
+    def test_new_change_from_schema_instructions(self):
+        self.init()
+        (self.work / "openspec").mkdir()
+        (self.work / "openspec/config.yaml").write_text("schema: spec-driven\n")
+        for args in [("list",), ("instructions", "create")]:
+            result = json.loads(self.call("openspec", *args, "--json"))
+            self.assertEqual(Path(result["root"]["path"]), self.work)
+
+        self.call("openspec", "new", "change", "add-title")
+        outputs = {"proposal": "proposal.md", "design": "design.md",
+                   "specs": "specs/title/spec.md", "tasks": "tasks.md"}
+        complete = set()
+        while True:
+            status = json.loads(self.call("openspec", "status", "--change", "add-title", "--json"))
+            self.assertEqual(Path(status["changeRoot"]), self.plan)
+            artifacts = status["artifacts"]
+            self.assertEqual({a["id"] for a in artifacts if a["status"] == "done"}, complete)
+            if len(complete) == len(artifacts):
+                break
+            ready = [a for a in artifacts if a["status"] == "ready"]
+            self.assertTrue(ready, status)
+            artifact = ready[0]
+            self.assertTrue(set(artifact["requires"]) <= complete)
+            name = artifact["id"]
+            info = json.loads(self.call("openspec", "instructions", name,
+                                        "--change", "add-title", "--json"))
+            self.assertTrue(info["instruction"] and info["template"])
+            path = self.plan / outputs[name]
+            self.assertTrue(path.match(info["resolvedOutputPath"]))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if name == "tasks":
+                (self.plan / "test-scenarios.md").write_text(SCENARIO)
+            path.write_text(TASK if name == "tasks" else "Display Sunrise.\n")
+            complete.add(name)
+        self.assertEqual(complete, set(outputs))
+        self.spawn()
+
     def test_openspec_progress(self):
         self.init()
         self.plan_files()
