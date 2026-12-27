@@ -16,7 +16,7 @@ description: 在 Root Chat 用 Waffle Workflow 協調功能開發、修錯、資
 
 ## 工作樹與規劃
 
-1. 執行 `git status --short --branch`、`git worktree list --porcelain`、`git remote -v`。記下基底 SHA，以穩定的 Change ID 執行 `git worktree add -b codex/<id> <新路徑> <基底>`。遇占用不接管，Full-auto 重選，單項回報。續作只復用本對話的工作樹。限定實作路徑並保留無關變更。
+1. 執行 `git status --short --branch`、`git worktree list --porcelain`、`git remote -v`。記下基底 SHA，執行 `git worktree add -b <type>/<id>-<short-name> <新路徑> <基底>`。依工作類型、穩定的 Feature ID 與簡短名稱命名，使用小寫與連字號，如 `feat/fnd-01-bootstrap`。按 ID 判斷占用，不接管既有工作樹，Full-auto 重選，單項回報。續作只復用本對話的工作樹。限定實作路徑並保留無關變更。
 2. 新變更用 openspec-propose，既有變更先讀現況。依專案 schema 規劃，唯一計畫為 `openspec/changes/<id>/tasks.md`。在同目錄的 `test-scenarios.md` 以 `### TS-001 標題` 定義情境。按需用 Given/When/Then 涵蓋正常、異常、邊界與復原。修錯必含回歸情境，非程式成果列參考、品質標準與檢視方式。
 3. 每個任務核取方塊下縮排加 `- Tests: TS-001, TS-002`。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。
 

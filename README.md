@@ -32,7 +32,7 @@ codex plugin add waffle-workflow@waffle-local
 
 ## 一個 Feature 怎麼跑
 
-1. **接案**　核對授權、既有 Change、Branch 和 Worktree。用穩定的 Feature ID 建立 `codex/<id>` 分支與 Worktree，已被占用就跳過。需求有歧義才用 Grill Me，只有涉及產品取捨才詢問 Owner。
+1. **接案**　核對授權、既有 Change、Branch 和 Worktree。新分支使用 `<type>/<id>-<short-name>`（如 `feat/fnd-01-bootstrap`）並建立獨立 Worktree，已被占用就跳過。需求有歧義才用 Grill Me，只有涉及產品取捨才詢問 Owner。
 2. **規劃**　用 OpenSpec Propose 依專案 schema 產生文件。以 `tasks.md` 為唯一實作計畫，只加一份 `test-scenarios.md`。跨系統或高風險變更先做 Planning Review，再依模式核准。
 3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。程式一律用 Superpowers TDD，依序 RED、GREEN、Refactor。非程式成果按驗收條件製作。遇到異常用 systematic-debugging 查根因。提交前實跑驗證，回報 commit、TS、結果和證據位置。Coordinator 確認該項工作完成才勾選，跨 Task 的整合驗收保留到整體審查。
 4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。問題交回 Implementer 修正、重測並重新審查。必要項目未驗證或仍待人工判定時不得交付。
