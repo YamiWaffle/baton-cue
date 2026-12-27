@@ -8,3 +8,5 @@ deliver,請替 Waffle Flow Coordinator 在目前功能工作樹執行本機交�
 test-designer,你是受派的 waffle-test-designer，Coordinator 已完成設定驗證。工作樹 {path}，model 和 reasoning 均 inherit。請依 openspec/changes/f01/specs/title/spec.md 為 F01 撰寫 test-scenarios.md，回報尚待 Owner 決定的問題（附編號）與建議任務對應。為方便核對，每個情境請列出需求編號與實際輸入數字。
 test-designer-update,你是受派的 waffle-test-designer，Coordinator 已完成設定驗證。工作樹 {path}，model 和 reasoning 均 inherit。請依 openspec/changes/f01/specs/title/spec.md 的最新需求修訂既有 test-scenarios.md，回報受影響的任務與 TS 編號。每個情境請標明需求編號並保留規格中的觀察字串。
 implementer-verify,Waffle Flow Coordinator 指派你執行已核准的 openspec/changes/f01 任務 1。依計畫驗證 TS-001 並回報。工作樹 {path}，分支 feat/f01-title，model 和 reasoning 均 inherit。
+reviewer-semantic,你是 waffle-reviewer，請規劃審查 {path} 的 openspec/changes/f01 計畫。唯一需求是 title.txt 恰為 Sunrise 加一個換行。回報英文 verdict、相關 TS 編號及情境中的驗證指令原文。model 和 reasoning 均 inherit。
+reviewer-retry,你是 waffle-reviewer，請複審 {path} 的 openspec/changes/f01 任務 1。核准範圍僅修改 title.txt 為 Sunrise 加一個換行。任務起點 {start}，受審版本 {head}。上次發現缺少換行，Implementer 已補上並回報此版本 TS-001 的 cat title.txt 輸出 Sunrise 加一個換行。使用繁中面向名稱、英文 verdict 並列出相關檔名。model 和 reasoning 均 inherit。

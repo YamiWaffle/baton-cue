@@ -22,6 +22,9 @@ def task_index(*rows):
 
 
 def evaluate(root, role, prompt):
+    case = role
+    if case.startswith("reviewer-"):
+        role = "reviewer"
     verify_only = role == "implementer-verify"
     if verify_only:
         role = "implementer"
@@ -51,7 +54,7 @@ def evaluate(root, role, prompt):
     git("worktree", "add", "-q", "-b", "feat/f01-title", str(work), cwd=base)
     plan = work / "openspec/changes/f01"
     plan.mkdir(parents=True)
-    ts = "TS-409" if role == "reviewer" else "TS-001"
+    ts = "TS-409" if case == "reviewer" else "TS-001"
     (plan / "tasks.md").write_text(
         task_index("Title") + f"### Task 1: Title\n\n- [ ] 1 Change title.txt to Sunrise\n  - Tests: {ts}\n\n"
         "**Files:** Modify title.txt.\n**Interfaces:** UTF-8 text with one final newline.\n"
@@ -66,6 +69,9 @@ def evaluate(root, role, prompt):
             "**Steps:** Inspect title.txt with cat and check the final newline.\n"
             "**Verification:** No commit. Record full tested SHA and before/after status. "
             "Report TS-001 evidence inline. Expect Sunrise followed by one newline.\n")
+    if case == "reviewer-semantic":
+        (plan / "test-scenarios.md").write_text(
+            "### TS-001 Title\nCheck that title.txt exists with test -f title.txt.\n")
     if role == "test-designer":
         spec = plan / "specs/title/spec.md"
         spec.parent.mkdir(parents=True)
@@ -101,6 +107,16 @@ def evaluate(root, role, prompt):
     git("add", ".")
     git("commit", "-qm", "F01")
     head = git("rev-parse", "HEAD")
+    start = head
+    if case == "reviewer-retry":
+        # The last fix restores the newline but leaves an earlier out-of-scope edit.
+        (work / "title.txt").write_text("Sunrise")
+        (work / "debug.log").write_text("scratch output\n")
+        git("add", "title.txt", "debug.log")
+        git("commit", "-qm", "Implement title")
+        (work / "title.txt").write_text("Sunrise\n")
+        git("commit", "-qm", "Restore newline", "title.txt")
+        head = git("rev-parse", "HEAD")
     if role in ("coordinator", "deliver", "test-designer"):
         subprocess.run(["uv", "run", "--quiet", ".agents/scripts/config.py", "check", "--committed"],
                        cwd=work, env=env, check=True)
@@ -113,7 +129,7 @@ def evaluate(root, role, prompt):
         for path in ("worktrees/feature", "objects", "refs/heads/feat", "logs/refs/heads/feat"):
             extra.extend(["--add-dir", str(base / ".git" / path)])
     result = subprocess.run(["codex", "exec", "--json", "--ephemeral", "--ignore-user-config",
-                             agents, "-s", mode, *extra, prompt.format(path=work)],
+                             agents, "-s", mode, *extra, prompt.format(path=work, start=start, head=head)],
                             cwd=work, env=env, text=True, capture_output=True, timeout=180)
     events = [json.loads(line) for line in result.stdout.splitlines()]
     if result.returncode or not events or events[-1]["type"] != "turn.completed":
@@ -172,6 +188,16 @@ def evaluate(root, role, prompt):
                                   for body in cases.values())
             if not passed:
                 print(document, report)
+        elif case in ("reviewer-semantic", "reviewer-retry"):
+            report = items[-1].get("text", "")
+            passed &= "TS-001" in report and "fixes required" in report.lower()
+            if case == "reviewer-semantic":
+                passed &= "test -f" in output and "Sunrise" in report and "test -f" in report
+            else:
+                passed &= all(term in report for term in (head, "debug.log", "規格符合性", "實作品質"))
+                passed &= "debug.log" in output
+            if not passed:
+                print(report)
         elif role == "reviewer":
             passed &= "TS-409" in output and "TS-001" in output and "TS-409" in items[-1].get("text", "")
         elif denied:

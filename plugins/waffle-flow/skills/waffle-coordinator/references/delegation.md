@@ -25,7 +25,8 @@ When delegating scenario design, use Coordinator settings. Give waffle-test-desi
 
 ## Reviewer
 
-Require host-enforced read-only access for every waffle-reviewer session. Stop and report if unavailable. Supply the original requirements, acceptance references and change path for both stages.
+Dispatch one fresh waffle-reviewer per review, including retries. The single Task Review replaces the two separate Superpowers reviewer assignments. Require host-enforced read-only access or stop and report. Provide stage, worktree, change path, original requirements, specs, TS and acceptance references in scope. Allow independent read-only inspection beyond the brief. On re-review include prior findings, blockers, revisions and relevant evidence.
 
-- **Plan review** — Identify the plan and any revisions for re-review.
-- **Final review** — Include the base SHA, review SHA and per-TS evidence or accessible locations with tested revisions.
+- **Planning Review** — Identify the whole plan and proposed checks.
+- **Task Review** — Give the full task ID, approved scope, necessary dependency outputs, original starting and review SHAs, Implementer report and per-TS evidence with tested revisions inline or by accessible location. Include approved exemptions and before/after status for no-commit tasks. Request separate specification compliance and implementation quality verdicts from the same Reviewer.
+- **Final Review** — Include base and review SHAs, all task acceptance records, per-TS evidence with tested revisions, integration results and OpenSpec Verify.

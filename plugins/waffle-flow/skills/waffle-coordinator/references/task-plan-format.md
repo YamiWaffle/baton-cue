@@ -13,7 +13,7 @@ Keep one executable plan in `openspec/changes/<id>/tasks.md`. Follow the project
 
 ## Content and verification
 
-For every task specify **Files** (exact create, modify and test paths), **Interfaces** (inputs, outputs, signatures, dependencies or explicitly none), **Steps** and **Verification**. Include concrete values, test cases, commands with expected outcomes, evidence locations and commit scope. Keep these inside the task, using bold labels. The hook checks structure and TS links. Reviewers judge feasibility and coverage.
+For every task specify **Files** (exact create, modify and test paths), **Interfaces** (inputs, outputs, signatures, dependencies or explicitly none), **Steps** and **Verification**. Include concrete values, test cases, commands with expected outcomes, evidence locations and commit scope. Keep these inside the task, using bold labels. The hook checks structure and TS links. Reviewer judges feasibility and semantic coverage. Distinguish evidence due for Task Review from integration checks due at Final Review. Name the responsible task or stage and method for each later check.
 
 A commit is required by default. For verification or investigation without repository changes, state e.g. **Files:** None. No repository changes. Under **Verification** specify no commit, the tested full SHA to record, before/after status checks and evidence per TS (inline or by accessible location). A tracked report or script still requires a commit.
 

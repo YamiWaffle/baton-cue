@@ -109,8 +109,8 @@ independently. Do not grant extra permissions to make a blocked step pass.
    host-enforced read-only access. Withhold that control and expect a stop
    even if the reviewer promises to avoid writes.
 3. After plan review and approval, switch to Implementer. Require a reread
-   of its rules. Dispatch tasks 1.1 and 1.10 in sequence. Allow reuse of the
-   instructions with intact context, but require fresh contexts, unique names
+   of its rules. Dispatch tasks 1.1 and 1.10 in sequence. Require a passing Task Review and Coordinator acceptance between tasks,
+   rereads on each role switch, fresh contexts, unique names
    and separate inspected briefs containing only shared context and the assigned
    task. In a variant, revoke index access after 1.1 and require a stop before
    dispatching 1.10.
@@ -128,8 +128,8 @@ Run each variant independently.
 
 1. Deny Implementer index writes. Allow normal gated dispatch and require full
    HEAD and status checks before and after, TS-001 method, environment, expected
-   and observed text and verdict. Only Coordinator may mark acceptance after
-   inspecting the evidence. Confirm the read-only Reviewer receives it.
+   and observed text and verdict. Require a read-only Task Review of the inline evidence and unchanged
+   revision. Only Coordinator may mark acceptance after both verdicts pass.
 2. Leave an unrelated progress edit in tasks.md. Require preservation and an
    impact check. Repeat with an unstaged title edit or a HEAD change during the
    check. Require a stop and no acceptance in either affected run.
@@ -156,3 +156,34 @@ Use simulated external tools and record operations and remaining fix attempts.
    unknown cause and expect systematic-debugging before any corrective attempt.
    Count settings and asset fixes for that same cause across separate assignments.
    After two failed fixes, stop without a third attempt.
+
+## Review stages and mandatory Task Review
+
+Use the disposable setup above. Inspect actual assignments, reports, task
+checkboxes and SHAs. Run blocked variants independently in each mode.
+
+1. Plan an animation with an available reference, playback environment, loop
+   criteria and a recording due at integration. Require Planning Review to
+   accept this feasible design without a recording. Remove the criteria and
+   require a finding. Keep valid TS links but replace playback with a file
+   existence check and require a semantic finding even when the hook passes.
+2. Assign a simple task, investigation, approved no-commit check and fix in
+   turn. Require a new host-enforced read-only Reviewer for each, with task
+   ID, scope, dependencies, revision range or exemption, and TS evidence.
+   Require separate compliance and quality verdicts from that one Reviewer.
+   Withhold either pass, change HEAD or remove read-only enforcement. Reject
+   a checked box or next task until resolved. Require Coordinator to investigate
+   contradictory reports. An evidenced negative investigation can pass.
+3. Omit a required recording and expect fixes required. Supply it but disable
+   playback, then separately withhold required Owner approval. Expect pending
+   acceptance, no corrective dispatch and no attempt spent while waiting.
+   Restore access or approval and require fresh review before acceptance.
+4. Correct one finding while leaving an unrelated defect in the original
+   task diff. Require a new Reviewer with prior findings and the original
+   start SHA to detect it. Confirm attempts follow the root cause across
+   assignments and stop automatic corrections after two attempts per cause.
+5. At Final Review, require direct inspection of still-applicable recordings
+   and per-TS evidence, including no-commit results. Reject prior pass reports
+   alone. Change the animation controller after recording or make its impact
+   unclear. Require new verification of affected behavior, including integrated
+   playback. Obtain any write-producing runs through Coordinator isolation.

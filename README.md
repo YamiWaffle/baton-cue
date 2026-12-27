@@ -2,7 +2,7 @@
 
 Codex Plugin 0.5.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
 
-**釐清需求 → OpenSpec 規劃 → 逐項製作與驗證 → 整體審查 → Git 交付**
+**釐清需求 → OpenSpec 規劃 → 逐項製作、驗證與審查 → 整體審查 → Git 交付**
 
 [繁中入門指南](docs/zh-TW/getting-started.md) · [互動教學](docs/zh-TW/getting-started.html)（下載後用瀏覽器開啟）
 
@@ -51,7 +51,7 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 | `waffle-coordinator` | Coordinator（Root Chat） | 確認授權、管理 Worktree、維護任務與情境的對應、選工具、派工與追蹤進度。產品製作交給 Implementer。 |
 | [`waffle-test-designer`](plugins/waffle-flow/skills/waffle-test-designer/SKILL.md) | Coordinator（可委派） | 從需求與規格設計驗收情境，維護 TS 編號，回報覆蓋缺口與待決問題。 |
 | `waffle-implementer` | Implementer | 在全新上下文完成一個 Task，測試、自審、依核准計畫提交並回報證據。不得擴大範圍、推送或合併。 |
-| `waffle-reviewer` | Reviewer | 在全新唯讀上下文審查計畫或整個 Feature，回報問題、依據與待驗項目。 |
+| `waffle-reviewer` | Reviewer | 在全新唯讀上下文審查計畫、單一任務或整個 Feature，回報問題、依據與待驗項目。 |
 | `waffle-deliver` | Coordinator | 檢查交付條件，執行 Git 操作並確認整合結果。 |
 
 優先使用宿主原生派工及 Superpowers 的 `subagent-driven-development`。同一 Feature 預設逐項執行，不同 Feature 可平行。依成果、專案限制和可用能力選用 Skill、Plugin、MCP 或原生工具，不固定領域角色。共用 Blender、Unity 實例、資產或快取時，先確認目標與隔離範圍，無法隔離就排隊使用。
@@ -60,8 +60,8 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 
 1. **接案**　核對授權、既有 Change、Branch 和 Worktree。新分支使用 `<type>/<id>-<short-name>`（如 `feat/fnd-01-bootstrap`）並建立獨立 Worktree，已被占用就跳過。需求有歧義才用 Grill Me，只有涉及產品取捨才詢問 Owner。
 2. **規劃**　用 OpenSpec Propose 依專案 schema 產生文件。Coordinator 預設直接使用 `waffle-test-designer` 撰寫或更新 `test-scenarios.md`，再將 TS 編號填入唯一實作計畫 `tasks.md`。複雜或高風險變更可沿用 Coordinator 設定委派情境設計。跨系統或高風險變更先做 Planning Review，再依模式核准。
-3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。產品與可重複使用工具的行為變更遵循 Superpowers TDD，修錯先用回歸測試重現。純重構前後執行行為保護測試。一次性腳本、實驗及非程式成果依用途驗證。原因不明的異常用 systematic-debugging 查根因。逐項回報 TS、受驗版本、結果及證據。Coordinator 直接檢查證據，必要時複驗，通過才勾選。跨 Task 的整合驗收保留到整體審查。
-4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。問題交回 Implementer 修正、重測並重新審查。必要項目未驗證或仍待人工判定時不得交付。
+3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。產品與可重複使用工具的行為變更遵循 Superpowers TDD，修錯先用回歸測試重現。純重構前後執行行為保護測試。一次性腳本、實驗及非程式成果依用途驗證。原因不明的異常用 systematic-debugging 查根因。逐項回報 TS、受驗版本、結果及證據。每項任務（含免提交、調查及修正）均由一位全新唯讀 Reviewer 分別判定規格符合性與實作品質。兩者通過後，Coordinator 核對版本、審查結果及必要人工驗收才勾選。這道關卡由 Skill 規範，Hook 不追蹤審查狀態。跨 Task 的整合驗收保留到整體審查。
+4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。確認缺失時交回 Implementer 修正、重測，由全新 Reviewer 複審整項任務並重做受影響的終審。環境受限或待人工決策時暫停，等待不計入修正次數。必要項目未驗證或仍待人工判定時不得交付。
 5. **交付**　Coordinator 記錄通過終審的完整 SHA，提交規劃與進度後執行 Deliver 初次檢查。通過後才同步規格並歸檔，獨立提交後重跑相關檢查，再由 Deliver 完成整合。
 
 每次交付前，Coordinator 比對受審 SHA 與候選 SHA。若不同，檢視完整差異，確認成果、驗收條件與驗收證據均不受影響才可說明理由並沿用終審結果。有影響就重驗受影響項目並複審，無法判斷就停止。Deliver 核對兩個 SHA 和沿用理由，本機只快轉至確認的候選 SHA，遠端以該 SHA 作為 PR/MR 合併條件。
@@ -107,7 +107,7 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 
 上例只示範 W 鍵。其餘方向也要涵蓋。若規格未定義同時按下 W 和 S 的結果，先列為待決問題，交由 Owner 釐清。
 
-修訂時保留行為未變的 TS 編號，不重用已停用的編號。Coordinator 同步更新任務引用，Reviewer 在規劃審查與終審時獨立核對。每項必要需求都有情境，每個情境都能回查需求來源且有任務覆蓋，每個 Task 引用至少一個有效 TS，可多對多。按需涵蓋正常、異常、邊界和復原，修錯必含回歸情境。
+修訂時保留行為未變的 TS 編號，不重用已停用的編號。Coordinator 同步更新任務引用，Reviewer 在各階段獨立核對受審範圍內的語意對應。規劃審查只確認驗收設計，不要求後續才產生的成果。每項必要需求都有情境，每個情境都能回查需求來源且有任務覆蓋，每個 Task 引用至少一個有效 TS，可多對多。按需涵蓋正常、異常、邊界和復原，修錯必含回歸情境。
 
 技術規格可量測。視覺、聲音與互動品質須對照參考和標準，實看、實聽或操作，按需檢查多角度預覽、錄影、Play Mode 或效能。檔案、差異、測試通過或自述不足以判定美術品質。缺少判準時交由 Owner 驗收。
 
@@ -160,7 +160,7 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 
 [相容性測試](evals/plan-gate.md) 直接讀取規範範例，執行 OpenSpec 嚴格驗證與進度檢查。設定 `SUPERPOWERS_TASK_BRIEF` 為已安裝的 `subagent-driven-development/scripts/task-brief` 絕對路徑可加測逐項擷取，未設定時略過該項。
 
-原有測試先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫九次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬需提交任務的 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀驗證並回報受驗 SHA 和 TS 證據、唯讀審查找出未定義的 TS、缺少人工驗收時不合併。
+原有測試先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫十一次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬需提交任務的 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀驗證並回報受驗 SHA 和 TS 證據、唯讀審查找出未定義的 TS、語意錯配及複審時早期提交的越界變更、缺少人工驗收時不合併。
 
 另有兩案驗證 `waffle-test-designer`。建立情境時檢查長度邊界、需求來源和未決問題。修訂時檢查既有編號保留、過時情境移除、受影響的任務引用回報及錯誤回歸情境。兩案都只允許修改 `test-scenarios.md`，不得暫存或提交。
 
