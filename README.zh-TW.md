@@ -1,4 +1,4 @@
-# BatonCue
+# ![BatonCue](docs/brand/banner.svg)
 
 **BatonCue 是 Codex 外掛，從 OpenSpec 規劃到 Git 交付，協調每個功能的實作、驗證與審查。**
 

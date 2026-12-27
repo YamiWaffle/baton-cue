@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="BatonCue">
+  <rect width="1280" height="320" fill="#100b20"/>
+  <defs>
+    <linearGradient id="fade">
+      <stop stop-color="#b486ff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#9153ff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="staff" stroke="url(#fade)" stroke-width="2" fill="none">
+    <path d="M-8 49 C78 48 86 238 218 177"/>
+    <path d="M-8 85 C78 88 86 212 218 169"/>
+    <path d="M-8 121 C78 128 86 186 218 161"/>
+    <path d="M-8 157 C78 168 86 160 218 153"/>
+    <path d="M-8 193 C78 208 86 134 218 145"/>
+    </g>
+  </defs>
+  <use href="#staff"/>
+  <use href="#staff" transform="translate(1280 320) rotate(180)"/>
+  <g transform="translate(244 60)">
+    <defs><linearGradient id="front" x2="0" y2="1"><stop stop-color="#f6dfff"/><stop offset="1" stop-color="#9654ff"/></linearGradient><linearGradient id="back" x2="0" y2="1"><stop stop-color="#7842dd"/><stop offset="1" stop-color="#432277"/></linearGradient></defs><g transform="rotate(21 100 100)"><rect x="27.00" y="60.00" width="12.00" height="32.00" rx="6.00" fill="url(#back)"/>
+<rect x="51.00" y="46.50" width="12.00" height="39.00" rx="6.00" fill="url(#back)"/>
+<rect x="77.00" y="51.50" width="12.00" height="19.00" rx="6.00" fill="url(#back)"/>
+<rect x="161.00" y="60.00" width="12.00" height="32.00" rx="6.00" fill="url(#back)"/>
+<rect x="137.00" y="46.50" width="12.00" height="39.00" rx="6.00" fill="url(#back)"/>
+<rect x="111.00" y="51.50" width="12.00" height="19.00" rx="6.00" fill="url(#back)"/>
+</g><g transform="rotate(21 100 100)"><path d="M100 1L106 124H94Z" stroke="#100b20" stroke-width="5" stroke-linejoin="round"/><path d="M100 1L106 124H94Z" fill="white"/><rect x="92" y="144" width="16" height="48" rx="8" fill="white"/></g><g transform="rotate(21 100 100)"><rect x="94.00" y="128.00" width="12.00" height="12.00" rx="6.00" fill="url(#front)"/>
+<rect x="68.50" y="121.50" width="15.00" height="25.00" rx="7.50" fill="url(#front)"/>
+<rect x="44.50" y="108.50" width="15.00" height="47.00" rx="7.50" fill="url(#front)"/>
+<rect x="21.50" y="106.00" width="15.00" height="34.00" rx="7.50" fill="url(#front)"/>
+<rect x="1.50" y="90.00" width="13.00" height="20.00" rx="6.50" fill="url(#front)"/>
+<rect x="116.50" y="121.50" width="15.00" height="25.00" rx="7.50" fill="url(#front)"/>
+<rect x="140.50" y="108.50" width="15.00" height="47.00" rx="7.50" fill="url(#front)"/>
+<rect x="163.50" y="106.00" width="15.00" height="34.00" rx="7.50" fill="url(#front)"/>
+<rect x="185.50" y="90.00" width="13.00" height="20.00" rx="6.50" fill="url(#front)"/>
+</g>
+
+  </g>
+  <!-- BatonCue wordmark -->
+  <g transform="translate(474 118)" fill="#fcf9ff" fill-rule="evenodd">
+    <path d="M0 0H36C69 0 72 30 56 39C78 47 74 84 39 84H0ZM18 15V34H35C50 34 50 15 35 15ZM18 49V69H38C55 69 55 49 38 49Z"/>
+    <path transform="translate(76)" d="M49 22H66V84H49V77C34 95 0 84 0 53S34 11 49 29ZM17 53C17 76 49 76 49 53S17 30 17 53Z"/>
+    <path transform="translate(149)" d="M10 6H27V22H43V37H27V61Q27 72 43 68V83Q10 91 10 63V37H0V22H10Z"/>
+    <path transform="translate(198)" d="M33 20C77 20 77 86 33 86S-11 20 33 20ZM33 36C12 36 12 70 33 70S54 36 33 36Z"/>
+    <path transform="translate(273)" d="M0 22H17V29C29 13 60 18 60 46V84H43V49C43 30 17 32 17 51V84H0Z"/>
+    <g fill="#c69bff" transform="translate(342)">
+      <path d="M80 18 66 29C53 6 18 13 18 42S53 78 66 55L80 66C58 102 0 87 0 42S58-18 80 18Z"/>
+      <path transform="translate(147 106) rotate(180)" d="M0 22H17V29C29 13 60 18 60 46V84H43V49C43 30 17 32 17 51V84H0Z"/>
+      <path transform="translate(156)" d="M17 59C19 73 39 77 49 65L61 74C43 97 0 86 0 53C0 10 68 6 63 59ZM17 47H46C44 30 20 30 17 47Z"/>
+    </g>
+  </g>
+</svg>

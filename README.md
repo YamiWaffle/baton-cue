@@ -1,4 +1,4 @@
-# BatonCue
+# ![BatonCue](docs/brand/banner.svg)
 
 **A Codex plugin that takes a feature from an OpenSpec plan to a reviewed Git commit.**
 
