@@ -55,9 +55,19 @@ Before approving, look for a task in `tasks.md` that references a scenario in `t
 
 Remote pushes, PR/MR creation and merges are off by default. [Configure delivery and roles](docs/en/configuration.md).
 
-## Evaluation
+## Evaluation · 0.6.2
 
-In one [23-case comparison](evals/reports/slice-checks/comparison.md) (Traditional Chinese), the development build scored **91/92 with skills** and **83/92 without**. These are rubric points from that run. The results did not establish an overall improvement over 0.6.1. [Evaluation methods and reports](evals/README.md) (Traditional Chinese).
+BatonCue completed both [local end-to-end scenarios](evals/reports/0.6.2/end-to-end.md) on the first attempt. It created a station board from scratch and repaired an existing one. During repair, the coordinator paused when test evidence was withheld and resumed after it was restored.
+
+| Rubric points | Without skills | With skills |
+| --- | ---: | ---: |
+| 23 standard cases | 80/92 | 91/92 |
+| 8 shop and library cases | 26/32 | 27/32 |
+| **31 cases overall** | **106/124 (85.5%)** | **118/124 (95.2%)** |
+
+Each case ran once per group with four criteria. The skills scored higher in 13 cases, tied in 16 and scored lower in 2. Across the paired runs, using skills took 28% more cumulative time.
+
+[Scores and analysis](evals/reports/0.6.2/comparison.md) · [Methods and past runs](evals/README.md) (reports in Traditional Chinese)
 
 ## Documentation
 

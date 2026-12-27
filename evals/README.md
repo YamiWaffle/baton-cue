@@ -10,6 +10,12 @@
 | `reports/<版本>/` | [0.6.1 與 0.6.0 同題比較](reports/0.6.1/comparison.md)、[0.6.0 第二輪](reports/0.6.0-forward/comparison.md)、[0.6.0](reports/0.6.0/comparison.md)、[0.5.0](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
 | `results/` | 本機 JSON、日誌和試跑產物 | 忽略 |
 
+## BatonCue 0.6.2
+
+[五個 Skill 的 31 組對照](reports/0.6.2/comparison.md)包含 23 題標準案例與 8 題商店、借閱專項。另見[新建及修復端到端實跑](reports/0.6.2/end-to-end.md)。
+
+在倉庫根目錄執行 `python3 -B evals/comparison/summarize.py evals/reports/0.6.2` 可離線重算標準題。專項分開保存在 [probes.csv](reports/0.6.2/probes.csv) 與 [probe-metrics.csv](reports/0.6.2/probe-metrics.csv)，重跑時使用 `vertical.py --rules`。
+
 ## 每個切片的業務規則
 
 [和 0.6.1 的同題對照](reports/slice-checks/comparison.md)及[多角色端到端評測](reports/slice-checks/end-to-end.md)採用本輪的工作區版本和提交 `23dcd04`。依下方方式另跑既有 23 題。執行商店和借閱 8 題時加上 `--rules`，以同一份題庫比較兩版。兩組指令合計執行 32 次模型測試，最後一行只產生遮蔽資料。
