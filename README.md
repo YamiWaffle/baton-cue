@@ -38,11 +38,19 @@ Before approving, look for a task in `tasks.md` that references a scenario in `t
 
 ## Choose a mode
 
-| Mode | Plan approval | After delivery |
-| --- | --- | --- |
-| Assisted (default) | You approve the plan and confirm each delivery action. | Stop. |
-| Autonomous | Automatic for clear, authorized work with no human gates. | Stop. |
-| Full-auto | Same as Autonomous. | Start the next eligible item in a new chat if the host supports it. |
+| Step | Assisted (default) | Autonomous | Full-auto |
+| --- | --- | --- | --- |
+| Start the next item when you haven't named one | Auto-select | Auto-select | Auto-select |
+| Draft the plan and run required planning reviews | Automatic | Automatic | Automatic |
+| Approve the plan and start implementation | **Wait for your approval** | Automatic | Automatic |
+| Implement, test and review each task | Automatic | Automatic | Automatic |
+| Obtain required human acceptance for a task or result | **Wait for sign-off** | **Wait for sign-off** | **Wait for sign-off** |
+| Run final review, delivery checks and archiving | Automatic | Automatic | Automatic |
+| Merge locally without a remote | **Wait for confirmation** | Automatic | Automatic |
+| Push, open a PR/MR and merge with a remote | **Confirm each action** | Automatic if enabled | Automatic if enabled |
+| Start another item after delivery | Stop | Stop | Automatic in a new chat |
+
+Automatic steps proceed without further confirmation when requirements are clear, work is authorized and required checks pass. For planning-only requests, all modes stop after presenting the plan. Enable each remote action separately. Full-auto continues only after integration and worktree cleanup, with another eligible item and a host that can open a new chat and transfer authorization.
 
 Remote pushes, PR/MR creation and merges are off by default. [Configure delivery and roles](docs/en/configuration.md).
 

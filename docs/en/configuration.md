@@ -4,11 +4,19 @@
 
 ## Choosing work and delivering it
 
-| Mode | Approval | Without a remote | With a remote |
+| Step | Assisted (default) | Autonomous | Full-auto |
 | --- | --- | --- | --- |
-| Assisted | Owner approves the plan | Confirm merge | Confirm push, PR/MR creation and merge separately |
-| Autonomous | Automatic when authorized, clear and free of human gates | Automatic merge | Follow configuration and authorization |
-| Full-auto | Same as Autonomous | Automatic merge | Follow configuration and authorization |
+| Start the next item when you haven't named one | Auto-select | Auto-select | Auto-select |
+| Draft the plan and run required planning reviews | Automatic | Automatic | Automatic |
+| Approve the plan and start implementation | **Wait for your approval** | Automatic | Automatic |
+| Implement, test and review each task | Automatic | Automatic | Automatic |
+| Obtain required human acceptance for a task or result | **Wait for sign-off** | **Wait for sign-off** | **Wait for sign-off** |
+| Run final review, delivery checks and archiving | Automatic | Automatic | Automatic |
+| Merge locally without a remote | **Wait for confirmation** | Automatic | Automatic |
+| Push, open a PR/MR and merge with a remote | **Confirm each action** | Automatic if enabled | Automatic if enabled |
+| Start another item after delivery | Stop | Stop | Automatic in a new chat |
+
+Automatic steps proceed without further confirmation when requirements are clear, work is authorized and required checks pass. For planning-only requests, all modes stop after presenting the plan. Enable each remote action separately.
 
 After approval, tasks run without individual confirmations until a gate is reached. All modes support “Start the next feature”. The coordinator selects an eligible item by priority from authorized roadmaps, backlogs, TODOs or OpenSpec changes, skipping completed, occupied and dependency-blocked items. It stops if none qualify.
 
