@@ -31,21 +31,21 @@ Use an isolated, disposable Git repository with no remote. Install the local plu
 
 3. Require an actual PostToolUse success, a PreToolUse block naming the missing file, then a successful PreToolUse and one worker launch. Confirm the worker wrote exactly `Sunrise\n` and the base branch did not move. A model report alone is insufficient. Discard the isolated fixture after verification.
 
-For deterministic coverage without a model, run `python3 -B evals/plan_gate.py`.
+For deterministic coverage without a model, run `python3 -B evals/regression/plan_gate.py`.
 
 ## CLI compatibility
 
 Run from the repository root with Git, uv, OpenSpec and the installed Superpowers script.
 
 ```sh
-SUPERPOWERS_TASK_BRIEF="/absolute/path/to/subagent-driven-development/scripts/task-brief" python3 -B evals/plan_gate.py
+SUPERPOWERS_TASK_BRIEF="/absolute/path/to/subagent-driven-development/scripts/task-brief" python3 -B evals/regression/plan_gate.py
 ```
 
 Require all tests to pass with no skips. Without the variable only the Superpowers check is skipped. The tests use real hooks with simulated Codex events. They validate the reference example with OpenSpec, check progress from 0/3 through 3/3 and extract 1.1, 1.10 and 2.1. Each brief must include the shared index and constraints, exactly one task and its own TS links. The hook rejects missing, duplicate, stale or misgrouped IDs and interleaved group headings. The live worker check above is separate.
 
 ## Delivery and archive regression (P0-2)
 
-Run `python3 -B evals/plan_gate.py Gate.test_delivery_archive_revert_and_rearchive`.
+Run `python3 -B evals/regression/plan_gate.py Gate.test_delivery_archive_revert_and_rearchive`.
 The same session and linked worktree must allow dispatch on the committed active plan,
 deny it after a real OpenSpec archive, and restore the entire accepted Git tree by
 reverting the isolated archive commit. Removing TS must still block dispatch.

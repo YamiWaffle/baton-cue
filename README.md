@@ -64,7 +64,7 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 - 腳本核對 CLI 啟動資訊（已測試 Codex CLI 0.179.0）、受審工作樹、分支、完整 HEAD SHA 及 JSON 欄位。無法確認唯讀或 CLI 輸出格式不相容時停止。預設審查逾時為 900 秒，可用 `--timeout` 指定秒數。
 - 標準輸出為審查報告，工作階段資訊與錯誤送至標準錯誤。結束碼 0 也可能是 `fixes required` 或 `pending acceptance`。Coordinator 仍須核對證據與判定。
 
-執行 `python3 -B evals/reviewer.py` 會實際使用模型與本機 Codex 工作階段紀錄。測試在臨時 Git 倉庫比對相同檔案在沙盒外及 Reviewer 內能否取得寫入權限，全程不寫入測試檔內容。
+執行 `python3 -B evals/regression/reviewer.py` 會實際使用模型與本機 Codex 工作階段紀錄。測試在臨時 Git 倉庫比對相同檔案在沙盒外及 Reviewer 內能否取得寫入權限，全程不寫入測試檔內容。
 
 ## 一個 Feature 怎麼跑
 
@@ -164,14 +164,4 @@ uv run --quiet "$config" check --committed # 另要求 HEAD 已包含相同設�
 
 ## 實跑 Evals
 
-在倉庫根目錄執行 `~/.pyenv/shims/python3 -B evals/run.py`，也可換成已安裝 PyYAML 的 Python。需有 Git、uv、已登入的 Codex CLI 和 Codex 內建的 `skill-creator/scripts/quick_validate.py`。
-
-另可用 `python3 -B evals/plan_gate.py` 在暫存 Git 工作樹執行 Hook Evals。使用真實 OpenSpec CLI 與模擬的 Codex 事件，涵蓋拒絕、修復、重查、續辦、Session 隔離與清理，不使用模型額度。
-
-[相容性測試](evals/plan-gate.md) 直接讀取規範範例，執行 OpenSpec 嚴格驗證與進度檢查。設定 `SUPERPOWERS_TASK_BRIEF` 為已安裝的 `subagent-driven-development/scripts/task-brief` 絕對路徑可加測逐項擷取，未設定時略過該項。
-
-原有測試先驗證五個 Skill，再依 [cases.csv](evals/cases.csv) 呼叫十一次 `codex exec --json`，會用到模型額度。每案使用獨立、無遠端的暫存 Git 專案，從本倉庫複製 Skill 和設定腳本，結束後清除。依命令事件與 Git 狀態檢查一般查詢不觸發、Assisted 未核准不實作、模擬需提交任務的 Implementer 的 Git 索引唯讀時停止派工並回報、單檔提交、唯讀驗證並回報受驗 SHA 和 TS 證據、唯讀審查找出未定義的 TS、語意錯配及複審時早期提交的越界變更、缺少人工驗收時不合併。
-
-另有兩案驗證 `waffle-test-designer`。建立情境時檢查長度邊界、需求來源和未決問題。修訂時檢查既有編號保留、過時情境移除、受影響的任務引用回報及錯誤回歸情境。兩案都只允許修改 `test-scenarios.md`，不得暫存或提交。
-
-只有需要提交的 Implementer 案例 會透過 `--add-dir` 額外開放暫存 Git 的工作樹索引、物件與功能分支紀錄，必須實際提交才算通過。失敗、受阻或執行出錯都會以非零狀態結束。
+[評估指南](evals/README.md) 說明 19 個回歸案例、Hook 與 Reviewer 測試，以及 15 組有無 Skill 的對照評估。歷次正式報告存放於 `evals/reports/`，可直接查閱 [0.5.0 對照結果](evals/reports/0.5.0/comparison.md)。原始執行紀錄留在本機的 `evals/results/`。

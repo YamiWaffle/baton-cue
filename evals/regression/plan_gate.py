@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-PLUGIN = Path(__file__).resolve().parents[1] / "plugins/waffle-flow"
+PLUGIN = Path(__file__).resolve().parents[2] / "plugins/waffle-flow"
 # Load the same declared entry point as Codex. A loose hooks.json is insufficient.
 MANIFEST = json.loads((PLUGIN / "plugin.json").read_text())
 HOOKS = json.loads((PLUGIN / MANIFEST["extensions"]["com.openai"]["hooks"]).read_text())["hooks"]
