@@ -1,6 +1,6 @@
 ---
-name: waffle-implement
-description: 實作、驗證並提交 Waffle Coordinator 指派的單一 Task 或審查修正。
+name: waffle-implementer
+description: 實作、驗證並提交 Waffle Flow Coordinator 指派的單一 Task 或審查修正。
 ---
 
 # 實作

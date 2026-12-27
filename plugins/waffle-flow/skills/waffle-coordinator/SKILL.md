@@ -1,6 +1,6 @@
 ---
 name: waffle-coordinator
-description: 在 Root Chat 用 Waffle Workflow 協調功能開發、修錯、資產製作與交付，或以 Full-auto 接續授權清單。
+description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產製作與交付，或以 Full-auto 接續授權清單。
 ---
 
 # 每個 Feature 一個 Root Chat
@@ -9,7 +9,7 @@ description: 在 Root Chat 用 Waffle Workflow 協調功能開發、修錯、資
 
 ## 設定與選案
 
-- Owner 明示選項優先於專案根目錄的 `.waffle-workflow.toml`。`mode` 可選 `assisted`（預設）、`autonomous`、`full-auto`。設定不擴張授權，無效時先釐清受影響的操作。
+- Owner 明示選項優先於專案根目錄的 `.waffle-flow.toml`。`mode` 可選 `assisted`（預設）、`autonomous`、`full-auto`。設定不擴張授權，無效時先釐清受影響的操作。
 - `[roles.coordinator]`、`[roles.implementer]`、`[roles.reviewer]` 可指定 `model` 和 `reasoning`，預設沿用宿主。啟動時依宿主能力套用，核對可見的角色、模型與推理強度。只回報差異，明確不符就停止該派工。
 - Full-auto 從授權的 Roadmap、Backlog、TODO 或 OpenSpec Changes 依優先序選相依已滿足的項目。查整合紀錄、PR/MR、分支與工作樹，略過已完成或占用者。無候選即停止。
 - 查專案文件，確認授權範圍、驗收參考、基底分支與交付目標。需求仍有歧義才用 grilling（Grill Me），產品取捨交 Owner。
@@ -22,11 +22,11 @@ description: 在 Root Chat 用 Waffle Workflow 協調功能開發、修錯、資
 
 ## 派工與驗收
 
-用宿主原生工具依 Superpowers subagent-driven-development 逐項派工，每次使用全新上下文（支援時 `fork_turns="none"`），禁止巢狀派工。所有 waffle-review 審查須由宿主限制為唯讀，提供原始需求、驗收參考與 Change 路徑。缺必要隔離或權限控制就停止該步。
+用宿主原生工具依 Superpowers subagent-driven-development 逐項派工，每次使用全新上下文（支援時 `fork_turns="none"`），禁止巢狀派工。所有 waffle-reviewer 審查須由宿主限制為唯讀，提供原始需求、驗收參考與 Change 路徑。缺必要隔離或權限控制就停止該步。
 
-1. 跨系統或高風險計畫先派 waffle-review，修訂後複審。Assisted 等 Owner 核准計畫，其他模式在需求明確且無人工關卡時自動核准。範圍改變須重核授權。
-2. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。派 waffle-implement，提供工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
-3. 核對 commit、差異及實測證據，符合任務要求才勾選並自動接續。整合時實測跨任務情境，執行 openspec-verify-change，再派 waffle-review 終審，附基底與待審 SHA、證據位置。
+1. 跨系統或高風險計畫先派 waffle-reviewer，修訂後複審。Assisted 等 Owner 核准計畫，其他模式在需求明確且無人工關卡時自動核准。範圍改變須重核授權。
+2. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。派 waffle-implementer，提供工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
+3. 核對 commit、差異及實測證據，符合任務要求才勾選並自動接續。整合時實測跨任務情境，執行 openspec-verify-change，再派 waffle-reviewer 終審，附基底與待審 SHA、證據位置。
 4. 測試、審查或 CI 失敗就回派修正、重測並複審。同一根因跨派工最多自動修正兩次。仍失敗、缺必要工具或權限、待人工判定或高風險操作未授權時，保留現場並回報。
 
 ## 交付與接續

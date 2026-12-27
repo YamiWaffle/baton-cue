@@ -1,4 +1,4 @@
-# Waffle Development Workflow
+# Waffle Flow
 
 Codex Plugin 0.3.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Git Worktree 和 Branch 完成交付。
 
@@ -10,12 +10,12 @@ Codex Plugin 0.3.0。每個 Feature 由一個 Root Chat 協調，在獨立的 Gi
 
 ```sh
 codex plugin marketplace add "$PWD"
-codex plugin add waffle-workflow@waffle-local
+codex plugin add waffle-flow@waffle-local
 ```
 
 在已初始化 Git 和 OpenSpec 的目標專案開新對話，確認可用 OpenSpec、Superpowers 與獨立唯讀審查代理。試用時輸入
 
-> 使用 Waffle Workflow，以 Assisted 規劃登入功能，包含錯誤密碼和登入成功的驗收情境。計畫核准後實作並建立 Draft PR。
+> 使用 Waffle Flow，以 Assisted 規劃登入功能，包含錯誤密碼和登入成功的驗收情境。計畫核准後實作並建立 Draft PR。
 
 四個 Skill 由 Codex 執行。模型選擇、唯讀權限與 Full-auto 建立新對話依賴宿主能力。遠端交付需要相應平台工具與授權。新版不包含舊版 Hook 或常駐程序。
 
@@ -24,8 +24,8 @@ codex plugin add waffle-workflow@waffle-local
 | Skill | 執行者 | 職責 |
 | --- | --- | --- |
 | `waffle-coordinator` | Coordinator（Root Chat） | 確認授權、管理 Worktree、規劃驗收、選工具、派工與追蹤進度。產品製作交給 Implementer。 |
-| `waffle-implement` | Implementer | 在全新上下文完成一個 Task，測試、自審、提交並回報證據。不得擴大範圍、推送或合併。 |
-| `waffle-review` | Reviewer | 在全新唯讀上下文審查計畫或整個 Feature，回報問題、依據與待驗項目。 |
+| `waffle-implementer` | Implementer | 在全新上下文完成一個 Task，測試、自審、提交並回報證據。不得擴大範圍、推送或合併。 |
+| `waffle-reviewer` | Reviewer | 在全新唯讀上下文審查計畫或整個 Feature，回報問題、依據與待驗項目。 |
 | `waffle-deliver` | Coordinator | 檢查交付條件，執行 Git 操作並確認整合結果。 |
 
 優先使用宿主原生派工及 Superpowers 的 `subagent-driven-development`。同一 Feature 預設逐項執行，不同 Feature 可平行。依成果、專案限制和可用能力選用 Skill、Plugin、MCP 或原生工具，不固定領域角色。共用 Blender、Unity 實例、資產或快取時，先確認目標與隔離範圍，無法隔離就排隊使用。
@@ -76,7 +76,7 @@ Full-auto 從 Owner 授權的 Roadmap、Backlog、TODO 或 OpenSpec Changes 按�
 
 ## 唯一專案設定
 
-`.waffle-workflow.toml` 可只寫第一行。以下為建議預設值，註解中的角色欄位可按需加入。
+`.waffle-flow.toml` 可只寫第一行。以下為建議預設值，註解中的角色欄位可按需加入。
 
 ```toml
 mode = "assisted"        # assisted | autonomous | full-auto

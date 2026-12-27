@@ -1,13 +1,13 @@
 ---
 name: waffle-deliver
-description: 供 Waffle Coordinator 在終審後執行或接續 Git 交付，含本機合併、PR/MR 與工作樹釋放。
+description: 供 Waffle Flow Coordinator 在終審後執行或接續 Git 交付，含本機合併、PR/MR 與工作樹釋放。
 ---
 
 # 交付
 
 依 verification-before-completion 核對工作樹、分支、基底、最終 SHA，以及終審、必要 TS、人工驗收、規格同步、歸檔差異與最終驗證證據。缺項、版本不符或有未處理變更時交回 Coordinator。
 
-Owner 明示選項優先於專案 `.waffle-workflow.toml`。Assisted（預設）逐項確認推送、開 PR/MR 和合併，已核准的操作不重問。Autonomous 和 Full-auto 在授權內自動執行。
+Owner 明示選項優先於專案 `.waffle-flow.toml`。Assisted（預設）逐項確認推送、開 PR/MR 和合併，已核准的操作不重問。Autonomous 和 Full-auto 在授權內自動執行。
 
 ## 依 `git remote -v` 選擇流程
 

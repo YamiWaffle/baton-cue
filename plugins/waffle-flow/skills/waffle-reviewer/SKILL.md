@@ -1,6 +1,6 @@
 ---
-name: waffle-review
-description: 在全新唯讀上下文獨立審查 Waffle 計畫或整個 Feature。
+name: waffle-reviewer
+description: 在全新唯讀上下文獨立審查 Waffle Flow 計畫或整個 Feature。
 ---
 
 # 審查
