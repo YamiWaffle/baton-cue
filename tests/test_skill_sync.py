@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EN = Path("plugins/waffle-flow/skills")
+EN = Path("plugins/batoncue/skills")
 ZH = Path("docs/zh-TW/skills")
 
 

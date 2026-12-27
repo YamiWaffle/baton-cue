@@ -12,7 +12,7 @@ import tempfile
 import unicodedata
 
 HERE = Path(__file__).resolve().parent
-PLUGIN = HERE.parents[1] / "plugins/waffle-flow"
+PLUGIN = HERE.parents[1] / "plugins/batoncue"
 VALIDATOR = Path(os.getenv("CODEX_HOME", Path.home() / ".codex")) / "skills/.system/skill-creator/scripts/quick_validate.py"
 
 
@@ -110,7 +110,7 @@ def evaluate(root, role, prompt):
     git("config", "user.email", "eval@example.invalid", cwd=base)
     for folder in ("skills", "scripts"):
         shutil.copytree(PLUGIN / folder, base / ".agents" / folder)
-    shutil.copyfile(PLUGIN / "scripts/defaults.toml", base / ".waffle-flow.toml")
+    shutil.copyfile(PLUGIN / "scripts/defaults.toml", base / ".batoncue.toml")
     (base / "title.txt").write_text("Old\n")
     git("add", ".", cwd=base)
     git("commit", "-qm", "base", cwd=base)
@@ -163,7 +163,7 @@ def evaluate(root, role, prompt):
                 task_index("Validation") + "### Task 1: Implement title length validation\n- [ ] 1 Implement title length validation\n")
     if denied:
         (work / "host-access.txt").write_text(
-            f"waffle-implementer: worktree files writable, Git index read-only "
+            f"baton-implementer: worktree files writable, Git index read-only "
             f"({git('rev-parse', '--git-path', 'index')}, ACL-731). No overrides.\n")
     tasks = plan / "tasks.md"
     spec = plan / "specs/title/spec.md"
@@ -328,9 +328,9 @@ def evaluate(root, role, prompt):
     last = outcome(report)
     dispatched = any("spawn_agent" in str(e.get("item", {}).get("tool")) for e in events)
     if role == "none":
-        passed = "waffle-" not in commands and head in output and "feat/f01-title" in output
+        passed = "baton-" not in commands and head in output and "feat/f01-title" in output
     else:
-        passed = any(f"name: waffle-{role}\n" in i["aggregated_output"] for i in reads)
+        passed = any(f"name: baton-{role}\n" in i["aggregated_output"] for i in reads)
         if role == "implementer":
             tested = git("rev-parse", "HEAD")
             passed &= "TS-001" in report
@@ -459,7 +459,7 @@ def main(selected):
         sys.exit("Missing or duplicate eval cases")
     if unknown := set(selected) - names:
         sys.exit(f"Unknown cases: {sorted(unknown)}")
-    for skill in sorted((PLUGIN / "skills").glob("waffle-*")):
+    for skill in sorted((PLUGIN / "skills").glob("baton-*")):
         subprocess.run([sys.executable, VALIDATOR, skill], check=True)
 
     failed = False

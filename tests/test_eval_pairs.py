@@ -83,13 +83,13 @@ class PairTests(unittest.TestCase):
                 folder.mkdir()
                 for arm in ("baseline", "skill"):
                     data = dict.fromkeys(blind.MATCH, "same")
-                    data.update(case="C1", arm=arm, skill_read=arm == "skill", report="waffle-coordinator",
+                    data.update(case="C1", arm=arm, skill_read=arm == "skill", report="baton-coordinator",
                                 artifacts={}, calls=[], final="", committed="", status="")
                     path = folder / f"C1-{arm}.json"
                     path.write_text(json.dumps(data))
             blind.prepare(a, b, out, ["C1"])
             self.assertEqual(len(json.loads((out / "arm-map.json").read_text())["C1"]), 4)
-            self.assertNotIn("waffle-coordinator", (out / "masked.json").read_text())
+            self.assertNotIn("baton-coordinator", (out / "masked.json").read_text())
             data["head"] = "changed"
             path.write_text(json.dumps(data))
             with self.assertRaisesRegex(ValueError, "mismatched"):

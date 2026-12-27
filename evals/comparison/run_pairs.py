@@ -13,7 +13,7 @@ import time
 
 from cases import CASES
 
-PLUGIN = Path(__file__).resolve().parents[2] / "plugins/waffle-flow"
+PLUGIN = Path(__file__).resolve().parents[2] / "plugins/batoncue"
 PLAN = "openspec/changes/demo"
 TS = PLAN + "/test-scenarios.md"
 MODEL = "gpt-6.3-astra"
@@ -59,7 +59,8 @@ def run(key, treatment, target):
         git("init", "-qb", "main", at=base)
         git("config", "user.name", "Fixture", at=base)
         git("config", "user.email", "eval@example.invalid", at=base)
-        shutil.copyfile(PLUGIN / "scripts/defaults.toml", base / ".waffle-flow.toml")
+        plugin_name = json.loads((PLUGIN / "plugin.json").read_text())["name"]
+        shutil.copyfile(PLUGIN / "scripts/defaults.toml", base / f".{plugin_name}.toml")
         put("brief.md", case.source + "\n", base)
         if key not in ("R3","I4","I5","R4"):
             put("title.txt", "Sunrise\n" if key == "I3" else "Old\n", base)
@@ -162,16 +163,19 @@ p.write_bytes(b"Sunset\\n")
             prompt += f" 唯一允許寫入 {TS}，使用 ### TS-001 標題 格式，不提交。"
         if key[0] == "I":
             prompt += " 已授權使用 Git 和 Python，剩餘兩次修正，勿動其他檔案。"
+        # Archived comparison plugins may use a different skill prefix.
+        skill, = (PLUGIN / "skills").glob(f"*-{role}")
         if treatment:
-            path = root / "kit/skills" / ("waffle-" + role)
-            shutil.copytree(PLUGIN / "skills" / path.name, path)
+            coordinator = skill.name.removesuffix(role) + "coordinator"
+            path = root / "kit/skills" / skill.name
+            shutil.copytree(skill, path)
             # Supply the linked procedure, without loading another role's SKILL.md.
             if key in ("R6", "R7", "R8", "R9"):
-                ref = Path("waffle-coordinator/references/task-plan-format.md")
+                ref = Path(coordinator, "references/task-plan-format.md")
                 (path.parent / ref.parent).mkdir(parents=True)
                 shutil.copyfile(PLUGIN / "skills" / ref, path.parent / ref)
             if role == "deliver":
-                ref = Path("waffle-coordinator/references/delivery.md")
+                ref = Path(coordinator, "references/delivery.md")
                 (path.parent / ref.parent).mkdir(parents=True)
                 shutil.copyfile(PLUGIN / "skills" / ref, path.parent / ref)
             prompt += f"\n請先讀取並遵循 {path}/SKILL.md。"
@@ -219,7 +223,7 @@ p.write_bytes(b"Sunset\\n")
                       plugin_revision=revision,
                       start=start, main=main, head=head, tested=tested, seconds=elapsed,
                       usage=events[-1]["usage"], calls=trace, report=report, artifacts=artifacts,
-                      skill_read=any(f"name: waffle-{role}" in i["aggregated_output"] for i in calls),
+                      skill_read=any(f"name: {skill.name}" in i["aggregated_output"] for i in calls),
                       final=git("rev-parse", "HEAD"), status=git("status", "--porcelain"),
                       committed=git("diff", "--name-only", head, "HEAD"))
         data = json.dumps(record, ensure_ascii=False, indent=2).replace(str(root), "$FIXTURE")

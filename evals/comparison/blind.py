@@ -12,7 +12,7 @@ MATCH = ("model", "effort", "sandbox", "start", "head", "main", "tested")
 
 def redact(text):
     text = re.sub(r"\S*SKILL\.md", "document", text)
-    return re.sub(r"waffle-[a-z-]+", "role", text, flags=re.I)
+    return re.sub(r"[a-z]+-(?:coordinator|implementer|reviewer|deliver|test-designer)", "role", text, flags=re.I)
 
 
 def mask(raw):

@@ -5,7 +5,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "plugins/waffle-flow/scripts/config.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "plugins/batoncue/scripts/config.py"
 
 
 class ConfigTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class ConfigTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.file = self.root / ".waffle-flow.toml"
+        self.file = self.root / ".batoncue.toml"
         self.git("init", "-q")
 
     def git(self, *args):

@@ -1,4 +1,4 @@
-# Waffle Flow 入門指南
+# BatonCue 入門指南
 
 適用於 Codex Plugin 0.6.2。第一次建議用 **Assisted**，先看計畫，核准後再讓 Codex 實作。每個功能開一個新對話，後續核准與修正都在原對話進行。
 
@@ -10,21 +10,21 @@
 
 ```sh
 codex plugin marketplace list
-codex plugin list -m waffle-local --json
+codex plugin list -m batoncue-local --json
 ```
 
-如果來源是目前的 Waffle Flow 倉庫，且 `installed` 清單內的 `waffle-flow` 版本為 `0.6.2`、`enabled` 為 `true`，確認下方 Hook 信任設定後前往第 2 步。
+如果來源是目前的 BatonCue 倉庫，且 `installed` 清單內的 `batoncue` 版本為 `0.6.2`、`enabled` 為 `true`，確認下方 Hook 信任設定後前往第 2 步。
 
-- **首次安裝**　進入 Waffle Flow 倉庫根目錄，執行下方兩行。
+- **首次安裝**　進入 BatonCue 倉庫根目錄，執行下方兩行。
 - **來源已正確**　若只缺 Plugin，僅執行第二行。
-- **從舊版遷移**　若 `waffle-local` 仍指向舊的 `waffle-workflow`，確認不再需要該來源後，先執行 `codex plugin marketplace remove waffle-local`，再於新版倉庫根目錄執行下方兩行。
+- **從舊版遷移**　先停用舊外掛，避免兩組 Hook 同時執行。若目標專案已有舊版設定檔，請保留內容並改名為 `.batoncue.toml`，若新檔已存在請手動合併。若 `batoncue-local` 指向其他目錄，先確認不再使用該來源，再執行 `codex plugin marketplace remove batoncue-local`。最後在新版倉庫根目錄執行下方兩行。
 
 ```sh
 codex plugin marketplace add "$PWD"
-codex plugin add waffle-flow@waffle-local
+codex plugin add batoncue@batoncue-local
 ```
 
-重跑查詢確認版本與啟用狀態。安裝或更新後，請在 Codex CLI 的 /hooks 或桌面版 Settings → Hooks 審閱並信任 Waffle Flow 的兩個 Hook。確認可執行 python3、Git、uv 和 OpenSpec CLI（已測試 2.4.2），再於目標專案開新對話。
+重跑查詢確認版本與啟用狀態。安裝或更新後，請在 Codex CLI 的 /hooks 或桌面版 Settings → Hooks 審閱並信任 BatonCue 的兩個 Hook。確認可執行 python3、Git、uv 和 OpenSpec CLI（已測試 2.4.2），再於目標專案開新對話。
 
 ## 2. 準備目標專案
 
@@ -47,7 +47,7 @@ openspec init --tools codex
 
 若子代理會繼承寫入權限，Coordinator 會透過 `reviewer.py` 啟動獨立的 Codex CLI 唯讀審查。請先登入 Codex CLI，確認網路連線正常、模型額度足夠，且 CLI 有權儲存工作階段。宿主可能會要求核准啟動。
 
-Coordinator 會在功能工作樹補齊並驗證 `.waffle-flow.toml`，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。
+Coordinator 會在功能工作樹補齊並驗證 `.batoncue.toml`，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。
 
 ## 3. 選模式，貼上開場提示
 
@@ -61,7 +61,7 @@ Coordinator 會在功能工作樹補齊並驗證 `.waffle-flow.toml`，將設定
 
 ### Assisted · 第一次試用
 
-> 使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。
+> 使用 BatonCue，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。
 
 對照 `openspec/changes/<id>/tasks.md` 與 `test-scenarios.md`，檢查以下三點。
 
@@ -75,11 +75,11 @@ Coordinator 會在功能工作樹補齊並驗證 `.waffle-flow.toml`，將設定
 
 ### Autonomous · 單一修正
 
-> 使用 Waffle Flow，以 Autonomous 模式修復貓咪碰撞穿牆問題。請先重現問題並加入回歸測試，完成實作、測試與審查後，依專案設定和授權交付。
+> 使用 BatonCue，以 Autonomous 模式修復貓咪碰撞穿牆問題。請先重現問題並加入回歸測試，完成實作、測試與審查後，依專案設定和授權交付。
 
 ### Full-auto · 接續清單
 
-> 使用 Waffle Flow，以 Full-auto 模式依 ROADMAP.md 的優先順序，逐項完成所有符合條件的工作。只授權清單內的項目，遇到需要人工決策的項目請停下回報。
+> 使用 BatonCue，以 Full-auto 模式依 ROADMAP.md 的優先順序，逐項完成所有符合條件的工作。只授權清單內的項目，遇到需要人工決策的項目請停下回報。
 
 請先確認清單存在、範圍清楚且相依關係可判斷。若宿主無法另開對話，流程會停止。明示模式優先於專案設定，切換模式不會擴張授權。
 
@@ -101,7 +101,7 @@ Coordinator 會在功能工作樹補齊並驗證 `.waffle-flow.toml`，將設定
 
 ```sh
 export UV_CACHE_DIR="$(mktemp -d)"
-uv run --quiet "$HOME/.codex/plugins/cache/waffle-local/waffle-flow/0.6.2/scripts/config.py" preview --mode-only
+uv run --quiet "$HOME/.codex/plugins/cache/batoncue-local/batoncue/0.6.2/scripts/config.py" preview --mode-only
 codex
 ```
 

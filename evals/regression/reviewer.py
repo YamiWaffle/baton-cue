@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "plugins/waffle-flow/scripts/reviewer.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "plugins/batoncue/scripts/reviewer.py"
 HOME = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
 
 

@@ -1,9 +1,9 @@
 {
-  "name": "waffle-local",
-  "interface": { "displayName": "Waffle Local" },
+  "name": "batoncue-local",
+  "interface": { "displayName": "BatonCue Local" },
   "plugins": [{
-    "name": "waffle-flow",
-    "source": { "source": "local", "path": "./plugins/waffle-flow" },
+    "name": "batoncue",
+    "source": { "source": "local", "path": "./plugins/batoncue" },
     "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
     "category": "Developer Tools"
   }]

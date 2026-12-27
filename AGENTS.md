@@ -1,6 +1,6 @@
-# Waffle Flow skill maintenance
+# BatonCue skill maintenance
 
-English `plugins/waffle-flow/skills/<path>/SKILL.md` is authoritative. Maintain
+English `plugins/batoncue/skills/<path>/SKILL.md` is authoritative. Maintain
 `docs/zh-TW/skills/<path>/SKILL.zh-TW.md` in the same change and commit.
 
 - Add a complete Traditional Chinese translation for each new skill, including its description.

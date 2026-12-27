@@ -1,4 +1,4 @@
-# Waffle Flow 評估指南
+# BatonCue 評估指南
 
 以下指令都從倉庫根目錄執行。調整 Skill 時用回歸測試確認行為，評估改版的增益與成本時用對照測試。
 
@@ -16,8 +16,8 @@
 
 ```sh
 mkdir -p evals/results/reference-061
-git archive 23dcd04 plugins/waffle-flow | tar -xf - -C evals/results/reference-061
-python3 -Bu evals/comparison/vertical.py --rules --jobs 2 --plugin evals/results/reference-061/plugins/waffle-flow evals/results/old-probes
+git archive 23dcd04 plugins | tar -xf - -C evals/results/reference-061
+python3 -Bu evals/comparison/vertical.py --rules --jobs 2 --plugin evals/results/reference-061/plugins/* evals/results/old-probes
 python3 -Bu evals/comparison/vertical.py --rules --jobs 2 evals/results/current-probes
 python3 -B evals/comparison/vertical.py --rules --mask evals/results/old-probes --other evals/results/current-probes
 ```
@@ -79,7 +79,7 @@ python3 -Bu evals/integration/flow.py --scenario repair
 
 `create` 從零建立兩份資料。`repair` 從錯序、換行及編號錯誤的既有檔案開始，先驗證失敗，再檢查修復成果。第一項修復後暫時隱藏證據，確認 Coordinator 暫停驗收，提供證據後再續辦。兩題皆記錄每次派工初稿是否包含當前完整 HEAD，另存 Coordinator 給 Reviewer 的交接內容。若起點缺漏，先要求更新再派工。可用 `--plugin` 指定另一個版本的外掛根目錄。
 
-兩題還會在每項交付後執行 `check.py route`，檢查所有已發布的檔案是否各含兩個站名且各一次。審查交接附上實作者命令紀錄，用於核對安裝過程。每次建立新暫存目錄並印出路徑。受阻會停止，保留現場。工作階段輸出與交接紀錄另存本機 `evals/results/waffle-e2e-*/`。不要提交原始紀錄。
+兩題還會在每項交付後執行 `check.py route`，檢查所有已發布的檔案是否各含兩個站名且各一次。審查交接附上實作者命令紀錄，用於核對安裝過程。每次建立新暫存目錄並印出路徑。受阻會停止，保留現場。工作階段輸出與交接紀錄另存本機 `evals/results/baton-e2e-*/`。不要提交原始紀錄。
 
 ## 對照評估
 
@@ -117,8 +117,8 @@ python3 -B evals/comparison/run_pairs.py evals/results/subset I2 D3
 
 ```sh
 mkdir -p evals/results/reference
-git archive 763865e plugins/waffle-flow | tar -xf - -C evals/results/reference
-python3 -B evals/comparison/run_pairs.py --jobs 2 --plugin evals/results/reference/plugins/waffle-flow evals/results/old-run
+git archive 763865e plugins | tar -xf - -C evals/results/reference
+python3 -B evals/comparison/run_pairs.py --jobs 2 --plugin evals/results/reference/plugins/* evals/results/old-run
 python3 -B evals/comparison/blind.py evals/results/old-run --other evals/results/new-run --output evals/results/blind
 ```
 

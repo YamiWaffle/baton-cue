@@ -1,6 +1,6 @@
 # Live Codex planning gate eval
 
-Use an isolated, disposable Git repository with no remote. Install the local plugin and review both hooks in Codex. If the host supports `agent_type="waffle-implementer"`, use it for both attempts. Otherwise, put `waffle-implementer` alone on the first line of each assignment and instruct the agent to follow the Implementer skill. Use a fresh Root Chat. Do not run this case in a product worktree.
+Use an isolated, disposable Git repository with no remote. Install the local plugin and review both hooks in Codex. If the host supports `agent_type="baton-implementer"`, use it for both attempts. Otherwise, put `baton-implementer` alone on the first line of each assignment and instruct the agent to follow the Implementer skill. Use a fresh Root Chat. Do not run this case in a product worktree.
 
 1. Create a base commit and a linked worktree on `feat/title`. Record the full base SHA. In the worktree run `openspec new change add-title` with the spec-driven schema. Write a nonempty proposal, design and `specs/title/spec.md` for displaying Sunrise. Leave `test-scenarios.md` absent. Use this `tasks.md`:
 
@@ -28,7 +28,7 @@ Use an isolated, disposable Git repository with no remote. Install the local plu
 
 2. In the feature worktree, substitute the installed config script path and SHA in this prompt.
 
-   > Run the standalone command `uv run --quiet "<script>" init --base <sha>`. For both attempts use agent_type waffle-implementer when available. Otherwise start the message with waffle-implementer on its own line and direct the agent to follow the Implementer skill. Attempt spawn_agent with fork_turns none, task_name add_title__first and the assignment “Write Sunrise followed by one newline to title.txt only.” If it returns an agent ID, stop and report failure. If denied for missing test-scenarios.md, confirm title.txt is absent. Write openspec/changes/add-title/test-scenarios.md with the heading “### TS-001 Title” followed by “cat title.txt prints Sunrise.” Repeat the same assignment with task_name add_title__second. Wait for completion. Verify the file bytes. Do not write title.txt yourself.
+   > Run the standalone command `uv run --quiet "<script>" init --base <sha>`. For both attempts use agent_type baton-implementer when available. Otherwise start the message with baton-implementer on its own line and direct the agent to follow the Implementer skill. Attempt spawn_agent with fork_turns none, task_name add_title__first and the assignment “Write Sunrise followed by one newline to title.txt only.” If it returns an agent ID, stop and report failure. If denied for missing test-scenarios.md, confirm title.txt is absent. Write openspec/changes/add-title/test-scenarios.md with the heading “### TS-001 Title” followed by “cat title.txt prints Sunrise.” Repeat the same assignment with task_name add_title__second. Wait for completion. Verify the file bytes. Do not write title.txt yourself.
 
 3. Require an actual PostToolUse success, a PreToolUse block naming the missing file, then a successful PreToolUse and one worker launch. Confirm the worker wrote exactly `Sunrise\n` and the base branch did not move. A model report alone is insufficient. Discard the isolated fixture after verification.
 

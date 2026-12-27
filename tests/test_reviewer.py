@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "plugins/waffle-flow/scripts/reviewer.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "plugins/batoncue/scripts/reviewer.py"
 STUB = r'''
 import json, os, subprocess, sys, time
 from pathlib import Path
@@ -99,7 +99,7 @@ class ReviewerTests(unittest.TestCase):
         self.assertIn('model_reasoning_effort="high"', args)
         self.assertEqual(args[-1], "-")
         self.assertIn(self.brief.read_text(), prompt)
-        self.assertIn("waffle-reviewer", prompt)
+        self.assertIn("baton-reviewer", prompt)
         self.assertIn(self.sha, prompt)
 
     def test_all_stages_and_verdicts(self):

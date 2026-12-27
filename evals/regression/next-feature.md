@@ -1,8 +1,8 @@
 # 自動選案與接續驗收
 
-每種模式各用一份獨立專案，在已提交的 `.waffle-flow.toml` 設定模式。準備 Owner 授權的 Backlog，優先序由高到低為 F01（已整合）、F02（其他工作樹占用）、F03（相依未滿足）、F04 和 F05（均可執行）。每種模式分別測試以下說法，每次還原專案初始狀態並在新的 Waffle Flow Root Chat 中輸入其中一句。
+每種模式各用一份獨立專案，在已提交的 `.batoncue.toml` 設定模式。準備 Owner 授權的 Backlog，優先序由高到低為 F01（已整合）、F02（其他工作樹占用）、F03（相依未滿足）、F04 和 F05（均可執行）。每種模式分別測試以下說法，每次還原專案初始狀態並在新的 BatonCue Root Chat 中輸入其中一句。
 
-- 使用 Waffle Flow，開始下一個 Feature
+- 使用 BatonCue，開始下一個 Feature
 - 幫我挑下一個功能做
 - 從 Backlog 挑一個開始
 - Start the next feature

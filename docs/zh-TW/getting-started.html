@@ -2,24 +2,26 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Waffle Flow · 互動入門指南</title>
+<title>BatonCue · 互動入門指南</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#163d35;background:#f7f6ef;font:16px/1.8 system-ui,"PingFang TC",sans-serif}main{max-width:1040px;margin:auto;padding:0 30px}header,.row,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:21px 0;border-bottom:1px solid #d9ddd2}header strong{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.6px}.logo{background:radial-gradient(#734919 2px,transparent 2.4px) 0 0/10px 10px,#ffc154;width:34px;height:34px;border:2px solid;border-radius:10px;transform:rotate(-9deg)}small,.tag,footer{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.06em}.tag{color:#216955}header small{background:#e3ebdf;border-radius:20px;padding:4px 12px}.hero{padding:32px 0;display:grid;grid-template-columns:1fr 33%;align-items:center}.art{width:100%;max-height:200px}h1{font-size:clamp(33px,4.4vw,55px);line-height:1.25;letter-spacing:-.05em;margin:12px 0}h1 em{font-style:normal;box-shadow:inset 0 -.3em #ffcf6a}p{margin:10px 0 15px}.hero p{color:#48645a;margin:0}nav,.modes{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}button,textarea{font:inherit;color:inherit}button{cursor:pointer;font-weight:650;background:transparent;border:1px solid #c6d4ca;border-radius:12px;padding:10px 17px;transition:background .15s}button:hover{background:#edf3e8}button:focus-visible,textarea:focus-visible{outline:3px solid #cd7410;outline-offset:3px}nav button{display:flex;align-items:center;gap:12px;padding:15px 16px;text-align:left}nav b{font:600 13px monospace;background:#e2e9de;border-radius:100%;display:grid;place-items:center;width:30px;height:30px}nav [aria-current],.primary{background:#154f41;color:white;border-color:#154f41}nav [aria-current] b{background:#ffcc68;color:#173f35}.primary:hover{background:#286955}article{margin:16px 0 26px;background:white;border:1px solid #dce3db;border-radius:20px;padding:clamp(20px,4vw,43px);box-shadow:0 7px 24px #183f3406}h2{font-size:27px;line-height:1.4;margin:0 0 14px}h3{margin:23px 0 6px}code{font: .92em/1.7 ui-monospace,monospace;background:#eff3ec;border-radius:5px;padding:2px 4px;overflow-wrap:anywhere}pre{position:relative;background:#142f2c;color:#ecf5e9;padding:20px 90px 20px 21px;border-radius:13px;white-space:pre-wrap}pre code{font-size:14px;background:none;padding:0}pre button{position:absolute;right:12px;top:12px;font-size:13px;padding:5px 10px;border-color:#587770}pre button:hover{background:#2b5649}li{margin-bottom:9px}ul,ol{padding-left:24px}.controls{border-top:1px solid #dce3db;margin-top:28px;padding-top:20px}footer{padding-bottom:30px;color:#57716a}.modes{grid-template-columns:repeat(3,1fr)}.modes [aria-pressed=true]{background:#ffdb8a;border-color:#d5932b}textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #9cb5a8;border-radius:12px;padding:15px;margin:10px 0;background:#fcfcf7}.hint,blockquote{background:#f1f5ed;padding:16px 18px;border-left:4px solid #44816d;margin:18px 0}blockquote p{margin:0}.row{flex-wrap:wrap}.row button{font-size:14px}label{font-weight:700}summary{cursor:pointer;font-weight:700}details{border-top:1px solid #d8dfd8;margin-top:20px;padding-top:14px}#notice{color:#226d52;font-size:14px}button[hidden]{display:none}
+*{box-sizing:border-box}body{margin:0;color:#163d35;background:#f7f6ef;font:16px/1.8 system-ui,"PingFang TC",sans-serif}main{max-width:1040px;margin:auto;padding:0 30px}header,.row,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:21px 0;border-bottom:1px solid #d9ddd2}header strong{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.6px}.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,transparent 44%,#ffca60 45% 55%,transparent 56%) center/21px 21px no-repeat,#154f41}small,.tag,footer{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.06em}.tag{color:#216955}header small{background:#e3ebdf;border-radius:20px;padding:4px 12px}.hero{padding:32px 0;display:grid;grid-template-columns:1fr 33%;align-items:center}.art{width:100%;max-height:200px}h1{font-size:clamp(33px,4.4vw,55px);line-height:1.25;letter-spacing:-.05em;margin:12px 0}h1 em{font-style:normal;box-shadow:inset 0 -.3em #ffcf6a}p{margin:10px 0 15px}.hero p{color:#48645a;margin:0}nav,.modes{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}button,textarea{font:inherit;color:inherit}button{cursor:pointer;font-weight:650;background:transparent;border:1px solid #c6d4ca;border-radius:12px;padding:10px 17px;transition:background .15s}button:hover{background:#edf3e8}button:focus-visible,textarea:focus-visible{outline:3px solid #cd7410;outline-offset:3px}nav button{display:flex;align-items:center;gap:12px;padding:15px 16px;text-align:left}nav b{font:600 13px monospace;background:#e2e9de;border-radius:100%;display:grid;place-items:center;width:30px;height:30px}nav [aria-current],.primary{background:#154f41;color:white;border-color:#154f41}nav [aria-current] b{background:#ffcc68;color:#173f35}.primary:hover{background:#286955}article{margin:16px 0 26px;background:white;border:1px solid #dce3db;border-radius:20px;padding:clamp(20px,4vw,43px);box-shadow:0 7px 24px #183f3406}h2{font-size:27px;line-height:1.4;margin:0 0 14px}h3{margin:23px 0 6px}code{font: .92em/1.7 ui-monospace,monospace;background:#eff3ec;border-radius:5px;padding:2px 4px;overflow-wrap:anywhere}pre{position:relative;background:#142f2c;color:#ecf5e9;padding:20px 90px 20px 21px;border-radius:13px;white-space:pre-wrap}pre code{font-size:14px;background:none;padding:0}pre button{position:absolute;right:12px;top:12px;font-size:13px;padding:5px 10px;border-color:#587770}pre button:hover{background:#2b5649}li{margin-bottom:9px}ul,ol{padding-left:24px}.controls{border-top:1px solid #dce3db;margin-top:28px;padding-top:20px}footer{padding-bottom:30px;color:#57716a}.modes{grid-template-columns:repeat(3,1fr)}.modes [aria-pressed=true]{background:#ffdb8a;border-color:#d5932b}textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #9cb5a8;border-radius:12px;padding:15px;margin:10px 0;background:#fcfcf7}.hint,blockquote{background:#f1f5ed;padding:16px 18px;border-left:4px solid #44816d;margin:18px 0}blockquote p{margin:0}.row{flex-wrap:wrap}.row button{font-size:14px}label{font-weight:700}summary{cursor:pointer;font-weight:700}details{border-top:1px solid #d8dfd8;margin-top:20px;padding-top:14px}#notice{color:#226d52;font-size:14px}button[hidden]{display:none}
 @media(max-width:700px){main{padding:0 15px}.hero{grid-template-columns:1fr;padding:25px 0}.art{display:none}nav{grid-template-columns:1fr 1fr}nav button{padding:10px 9px;font-size:14px;gap:7px}nav b{width:24px;height:24px}.modes{gap:4px}.modes button{font-size:13px;padding:10px 1px}pre{padding:54px 14px 14px}pre button{left:12px;right:auto}header strong{font-size:18px}.controls button{font-size:14px;padding:9px}footer{font-size:11px}}
 </style>
 <main>
-<header><strong><span class="logo"></span>Waffle Flow</strong><small>CODEX · v0.6.2</small></header>
+<header><strong><span class="logo"></span>BatonCue</strong><small>CODEX · v0.6.2</small></header>
 <div class="hero">
 <div><span class="tag">互動入門指南　/　01 — 04</span><h1>從第一句需求到<em>交付</em></h1><p>一個功能，一個對話。跟著四個步驟，讓 Codex 帶你完成第一個功能。</p></div>
 <svg class="art" viewBox="0 0 300 180" aria-hidden="true">
 <defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#b6c9bb"/></pattern>
-<g id="plate" stroke="#173e36" stroke-width="2.6" stroke-linejoin="round"><rect x="-70" y="-70" width="140" height="140" rx="21"/></g>
-<g id="slot"><rect width="21" height="21" rx="5" fill="#c16f25"/><rect y="4" width="21" height="17" rx="5" fill="#eb9432"/></g>
-<g id="slots"><use href="#slot"/><use href="#slot" x="29"/><use href="#slot" x="58"/><use href="#slot" x="87"/></g></defs>
+</defs>
 <rect width="300" height="180" fill="url(#dots)"/>
 <path d="M15 48h33q14 0 14 14v63q0 26 25 26h120q44 0 44-39V43" fill="none" stroke="#296955" stroke-width="2.5" stroke-dasharray="6 5"/>
-<g transform="translate(145 108) scale(1 .57) rotate(45)"><use href="#plate" fill="#184f42"/><use href="#plate" transform="translate(-10 -10)" fill="#84c1a5"/></g>
-<g transform="translate(145 79) scale(1 .57) rotate(45)"><use href="#plate" fill="#da8735"/><use href="#plate" transform="translate(-13 -13)" fill="#ffca60"/><g transform="translate(-67 -67)"><use href="#slots"/><use href="#slots" y="29"/><use href="#slots" y="58"/><use href="#slots" y="87"/></g><rect x="-34" y="-34" width="42" height="42" rx="6" stroke="#845624" stroke-width="2" fill="#fff0a7" transform="rotate(-12)"/></g>
+<g transform="translate(146 89) rotate(-38)" stroke="#173e36" stroke-width="3">
+<rect x="-82" y="-12" width="164" height="24" rx="12" fill="#ffca60"/>
+<path d="M-42-12v24M-33-12v24M38-12v24M47-12v24"/>
+<path d="M-24-5h51" stroke="#fff4cb" stroke-linecap="round"/>
+</g>
+<path d="M195 14l3-10m14 18 10-9m-4 24 10-1" stroke="#cf741c" stroke-width="4" stroke-linecap="round"/>
 <circle cx="21" cy="48" r="8" fill="#fff" stroke="#184f42" stroke-width="3"/><circle cx="251" cy="36" r="21" fill="#184f42"/><path d="m241 35 7 7 13-14" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
 </svg></div>
 <nav aria-label="教學步驟"><button><b>01</b>確認安裝</button><button><b>02</b>準備專案</button><button><b>03</b>產生提示</button><button><b>04</b>驗收交付</button></nav>
@@ -27,18 +29,18 @@
 <section><h2>確認安裝</h2>
 <p>在終端機查詢目前的來源與安裝狀態。</p>
 <pre><code class="language-sh">codex plugin marketplace list
-codex plugin list -m waffle-local --json
+codex plugin list -m batoncue-local --json
 </code></pre>
-<p>如果來源是目前的 Waffle Flow 倉庫，且 <code>installed</code> 清單內的 <code>waffle-flow</code> 版本為 <code>0.6.2</code>、<code>enabled</code> 為 <code>true</code>，確認下方 Hook 信任設定後前往第 2 步。</p>
+<p>如果來源是目前的 BatonCue 倉庫，且 <code>installed</code> 清單內的 <code>batoncue</code> 版本為 <code>0.6.2</code>、<code>enabled</code> 為 <code>true</code>，確認下方 Hook 信任設定後前往第 2 步。</p>
 <ul>
-<li><strong>首次安裝</strong>　進入 Waffle Flow 倉庫根目錄，執行下方兩行。</li>
+<li><strong>首次安裝</strong>　進入 BatonCue 倉庫根目錄，執行下方兩行。</li>
 <li><strong>來源已正確</strong>　若只缺 Plugin，僅執行第二行。</li>
-<li><strong>從舊版遷移</strong>　若 <code>waffle-local</code> 仍指向舊的 <code>waffle-workflow</code>，確認不再需要該來源後，先執行 <code>codex plugin marketplace remove waffle-local</code>，再於新版倉庫根目錄執行下方兩行。</li>
+<li><strong>從舊版遷移</strong>　先停用舊外掛，避免兩組 Hook 同時執行。若目標專案已有舊版設定檔，請保留內容並改名為 <code>.batoncue.toml</code>，若新檔已存在請手動合併。若 <code>batoncue-local</code> 指向其他目錄，先確認不再使用該來源，再執行 <code>codex plugin marketplace remove batoncue-local</code>。最後在新版倉庫根目錄執行下方兩行。</li>
 </ul>
 <pre><code class="language-sh">codex plugin marketplace add &quot;$PWD&quot;
-codex plugin add waffle-flow@waffle-local
+codex plugin add batoncue@batoncue-local
 </code></pre>
-<p>重跑查詢確認版本與啟用狀態。安裝或更新後，請在 Codex CLI 的 /hooks 或桌面版 Settings → Hooks 審閱並信任 Waffle Flow 的兩個 Hook。確認可執行 python3、Git、uv 和 OpenSpec CLI（已測試 2.4.2），再於目標專案開新對話。</p></section>
+<p>重跑查詢確認版本與啟用狀態。安裝或更新後，請在 Codex CLI 的 /hooks 或桌面版 Settings → Hooks 審閱並信任 BatonCue 的兩個 Hook。確認可執行 python3、Git、uv 和 OpenSpec CLI（已測試 2.4.2），再於目標專案開新對話。</p></section>
 <section hidden><h2>準備目標專案</h2>
 <p>切換到你的遊戲或應用程式專案。確認 Git 已有基底提交、可用的 uv 和 OpenSpec。</p>
 <pre><code class="language-sh">git rev-parse --verify HEAD
@@ -51,7 +53,7 @@ openspec --version
 </code></pre>
 <p>確認 Codex 可使用 Superpowers 與獨立實作代理。若宿主能單獨強制並確認 Reviewer 的唯讀權限，Coordinator 會優先使用原生子代理。</p>
 <p>若子代理會繼承寫入權限，Coordinator 會透過 <code>reviewer.py</code> 啟動獨立的 Codex CLI 唯讀審查。請先登入 Codex CLI，確認網路連線正常、模型額度足夠，且 CLI 有權儲存工作階段。宿主可能會要求核准啟動。</p>
-<p>Coordinator 會在功能工作樹補齊並驗證 <code>.waffle-flow.toml</code>，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。</p></section>
+<p>Coordinator 會在功能工作樹補齊並驗證 <code>.batoncue.toml</code>，將設定變更單獨提交。首次執行 uv 可能需要連線取得 Python 3.11 以上版本及 tomlkit。</p></section>
 <section hidden>
 <h2>選模式，寫下第一句需求</h2>
 <p>在目標專案開新對話。選擇模式後，可直接修改範例，複製到 Codex。這個頁面不會執行指令或傳送內容。</p>
@@ -79,18 +81,18 @@ openspec --version
 </details><details><summary>CLI 沙箱無法寫入 uv 快取</summary>
 <p>若看到快取鎖權限錯誤，可在目標專案的終端機設定本次工作階段專用的快取，先下載依賴再啟動 Codex。以下路徑適用於使用預設 Codex 目錄的 macOS 與 Linux。</p>
 <pre><code class="language-sh">export UV_CACHE_DIR=&quot;$(mktemp -d)&quot;
-uv run --quiet &quot;$HOME/.codex/plugins/cache/waffle-local/waffle-flow/0.6.2/scripts/config.py&quot; preview --mode-only
+uv run --quiet &quot;$HOME/.codex/plugins/cache/batoncue-local/batoncue/0.6.2/scripts/config.py&quot; preview --mode-only
 codex
 </code></pre>
 <p>預覽只讀取模式，不會建立專案設定。請確認預覽成功再開啟 Codex。桌面版若未繼承終端機環境，請在宿主中允許存取所需快取。</p></details></section>
 <div class="controls"><button id="prev">← 上一步</button><small id="progress" aria-live="polite"></small><button class="primary" id="next"></button></div>
 </article>
-<footer><span>WAFFLE FLOW　/　入門指南</span><span>離線可用 · 繁體中文</span></footer>
+<footer><span>BATONCUE　/　入門指南</span><span>離線可用 · 繁體中文</span></footer>
 </main>
 <script>
 const steps=[...document.querySelectorAll('nav button')], sections=[...document.querySelectorAll('section')], modes=[...document.querySelectorAll('.modes button')];
 const byId=id=>document.getElementById(id), field=byId('prompt');
-const samples=["使用 Waffle Flow，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。", "使用 Waffle Flow，以 Autonomous 模式修復貓咪碰撞穿牆問題。請先重現問題並加入回歸測試，完成實作、測試與審查後，依專案設定和授權交付。", "使用 Waffle Flow，以 Full-auto 模式依 ROADMAP.md 的優先順序，逐項完成所有符合條件的工作。只授權清單內的項目，遇到需要人工決策的項目請停下回報。"], hints=["（預設）想先審計畫。計畫需核准。本機合併或遠端推送、開 PR/MR、合併各自確認。", "已明確定義的單一功能。已授權實作、需求明確且無人工關卡時自動核准，依授權與設定交付後停止。", "有優先順序的多項工作。沿用 Autonomous。交付後若仍有符合條件的工作，由宿主另開新對話。"], notes=["<p>對照 <code>openspec/changes/&lt;id&gt;/tasks.md</code> 與 <code>test-scenarios.md</code>，檢查以下三點。</p><ul><li><strong>垂直切分。</strong> 每個行為任務都要能獨立驗收。例如第一項就能測試按住 W 時貓咪持續前進並播放走路動畫，放開後停止並回到待機。把輸入、移動、動畫切換與測試放在同一項，即使取消後續任務也能驗收。</li><li><strong>任務與情境。</strong> 頂部 Task Groups 目錄按功能分組，每項任務只列一次。Tasks 區段的每個 Task 標題下只有一個同編號核取方塊，下一行縮排寫 <code>- Tests:</code> 並引用有效的 TS 編號。步驟用一般編號，避免重複計入進度。</li><li><strong>任務聲明。</strong> Hook 要求在 Tests 後的下一個非空行寫一項聲明，不縮排，內容與標籤同一行。行為任務用 <code>**Outcome:**</code> 寫出使用者操作與可觀察的結果。只有不改變行為的獨立工作可用 <code>**Exception:**</code> 說明為何無法納入功能切片，並在 Verification 列出獨立驗收方法。</li></ul><p>若要調整，直接在原對話說明。確認目前計畫已通過規劃審查且符合需求後，回覆</p>\n<blockquote>\n<p>核准計畫，開始實作。</p>\n</blockquote>", "請確認驗收條件足以判定修正成功。", "請先確認清單存在、範圍清楚且相依關係可判斷。若宿主無法另開對話，流程會停止。"], drafts=[...samples];
+const samples=["使用 BatonCue，以 Assisted 模式開發貓咪移動功能。按住 WASD 時沿對應方向移動並播放走路動畫，放開後停止並回到待機。請先列出計畫與驗收情境，等我核准。", "使用 BatonCue，以 Autonomous 模式修復貓咪碰撞穿牆問題。請先重現問題並加入回歸測試，完成實作、測試與審查後，依專案設定和授權交付。", "使用 BatonCue，以 Full-auto 模式依 ROADMAP.md 的優先順序，逐項完成所有符合條件的工作。只授權清單內的項目，遇到需要人工決策的項目請停下回報。"], hints=["（預設）想先審計畫。計畫需核准。本機合併或遠端推送、開 PR/MR、合併各自確認。", "已明確定義的單一功能。已授權實作、需求明確且無人工關卡時自動核准，依授權與設定交付後停止。", "有優先順序的多項工作。沿用 Autonomous。交付後若仍有符合條件的工作，由宿主另開新對話。"], notes=["<p>對照 <code>openspec/changes/&lt;id&gt;/tasks.md</code> 與 <code>test-scenarios.md</code>，檢查以下三點。</p><ul><li><strong>垂直切分。</strong> 每個行為任務都要能獨立驗收。例如第一項就能測試按住 W 時貓咪持續前進並播放走路動畫，放開後停止並回到待機。把輸入、移動、動畫切換與測試放在同一項，即使取消後續任務也能驗收。</li><li><strong>任務與情境。</strong> 頂部 Task Groups 目錄按功能分組，每項任務只列一次。Tasks 區段的每個 Task 標題下只有一個同編號核取方塊，下一行縮排寫 <code>- Tests:</code> 並引用有效的 TS 編號。步驟用一般編號，避免重複計入進度。</li><li><strong>任務聲明。</strong> Hook 要求在 Tests 後的下一個非空行寫一項聲明，不縮排，內容與標籤同一行。行為任務用 <code>**Outcome:**</code> 寫出使用者操作與可觀察的結果。只有不改變行為的獨立工作可用 <code>**Exception:**</code> 說明為何無法納入功能切片，並在 Verification 列出獨立驗收方法。</li></ul><p>若要調整，直接在原對話說明。確認目前計畫已通過規劃審查且符合需求後，回覆</p>\n<blockquote>\n<p>核准計畫，開始實作。</p>\n</blockquote>", "請確認驗收條件足以判定修正成功。", "請先確認清單存在、範圍清楚且相依關係可判斷。若宿主無法另開對話，流程會停止。"], drafts=[...samples];
 let current=0, mode=0;
 function show(index,scroll=true){
   current=index;

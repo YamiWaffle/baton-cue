@@ -1,4 +1,4 @@
-"""Local Waffle Flow acceptance run. Each role runs in an isolated Codex session."""
+"""Local BatonCue acceptance run. Each role runs in an isolated Codex session."""
 import argparse
 import json
 import os
@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-PLUGIN = Path(__file__).resolve().parents[2] / "plugins/waffle-flow"
+PLUGIN = Path(__file__).resolve().parents[2] / "plugins/batoncue"
 MODEL = "gpt-6.3-astra"
 ID = "station-board"
 BRANCH = "feat/f01-station-board"
@@ -109,7 +109,7 @@ class Flow:
             request += " Record the initial failing check before each repair. Preserve the checker."
         (self.base / "owner.md").write_text(request + "\n")
         (self.base / ".gitignore").write_text(".superpowers/\n")
-        (self.base / ".waffle-flow.toml").write_text((PLUGIN / "scripts/defaults.toml").read_text().replace(
+        (self.base / ".batoncue.toml").write_text((PLUGIN / "scripts/defaults.toml").read_text().replace(
             'mode = "assisted"', 'mode = "autonomous"'))
         git("add", ".")
         git("commit", "-qm", "F01 requirements and acceptance checker")
@@ -118,11 +118,11 @@ class Flow:
         git("worktree", "add", "-b", BRANCH, self.work, "main")
         cmd = ["uv","run","--quiet",str(PLUGIN / "scripts/config.py"),"init","--base",self.head()]
         self.hook("PostToolUse", "Bash", {"command":shlex.join(cmd)}, self.call(*cmd))
-        self.hook("PreToolUse","spawn_agent",dict(agent_type="waffle-implementer",
+        self.hook("PreToolUse","spawn_agent",dict(agent_type="baton-implementer",
                   task_name="station_board__probe",message="initial gate probe"),deny=True)
 
     def turn(self, name, role, prompt, write=False, commit=False):
-        skill = PLUGIN / f"skills/waffle-{role}/SKILL.md"
+        skill = PLUGIN / f"skills/baton-{role}/SKILL.md"
         context = f"""Use {skill}. Isolated local acceptance project, worktree {self.work},
 branch {BRANCH}, base main {self.call('git','rev-parse','main')}, change {CHANGE}.
 Read owner.md. Model {MODEL}, reasoning medium. Do not use external services or nested agents.
@@ -145,7 +145,7 @@ when running uv. Only perform the assigned checkpoint. Give a concise evidence h
         events = [json.loads(line) for line in raw.splitlines()]
         require(events[-1]["type"]=="turn.completed","incomplete turn")
         items = [e["item"] for e in events if e["type"]=="item.completed"]
-        require(any(f"name: waffle-{role}" in i.get("aggregated_output","") for i in items),
+        require(any(f"name: baton-{role}" in i.get("aggregated_output","") for i in items),
                 f"missing skill read for {role}")
         if role == "implementer":
             commands = [i for i in items if i["type"] == "command_execution"]
@@ -253,7 +253,7 @@ assignment start. Brief {path}. Previous draft: {assignment}. End with ACTION=SE
                     and self.head()==start,"missing assignment start")
         if self.scenario=="repair":
             self.check(mode, expect=1)
-        args = dict(task_name=f"station_board__task{number}", agent_type="waffle-implementer",
+        args = dict(task_name=f"station_board__task{number}", agent_type="baton-implementer",
                     message=f"Task {task}, see {path}. {assignment}", fork_turns="none")
         self.hook("PreToolUse","spawn_agent",args)
         report = self.turn(f"{number}-implement","implementer",args["message"]+f"""
@@ -374,7 +374,7 @@ separately. End with ACTION=COMMIT or ACTION=HOLD.""",True)
                     f"{reviewed}:{path}"),"archive content drift")
         require(set(files)==expected,"archive scope")
         self.call("git","commit","-qm","Sync station board spec and archive F01")
-        self.hook("PreToolUse","spawn_agent",dict(agent_type="waffle-implementer",
+        self.hook("PreToolUse","spawn_agent",dict(agent_type="baton-implementer",
                   task_name="station_board__probe",message="archive probe"),deny=True)
         self.handoff()
 
@@ -453,7 +453,7 @@ if __name__ == "__main__":
     parser.add_argument("--plugin",type=Path,default=PLUGIN)
     args = parser.parse_args()
     PLUGIN = args.plugin.resolve(strict=True)
-    flow = Flow(Path(tempfile.mkdtemp(prefix="waffle-e2e-")),args.scenario)
+    flow = Flow(Path(tempfile.mkdtemp(prefix="baton-e2e-")),args.scenario)
     print(flow.root,flush=True)
     try:
         flow.prepare()

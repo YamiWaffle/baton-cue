@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-PLUGIN = Path(__file__).resolve().parents[2] / "plugins/waffle-flow"
+PLUGIN = Path(__file__).resolve().parents[2] / "plugins/batoncue"
 # Load the same declared entry point as Codex. A loose hooks.json is insufficient.
 MANIFEST = json.loads((PLUGIN / "plugin.json").read_text())
 HOOKS = json.loads((PLUGIN / MANIFEST["extensions"]["com.openai"]["hooks"]).read_text())["hooks"]
@@ -63,7 +63,7 @@ class Gate(unittest.TestCase):
                self.call("git", "rev-parse", base), *extra]
         self.hook("PostToolUse", "Bash", {"command": shlex.join(cmd)}, self.call(*cmd), deny)
 
-    def spawn(self, deny="", role="waffle-implementer", task="add_title__task1", tool="collaborationspawn_agent"):
+    def spawn(self, deny="", role="baton-implementer", task="add_title__task1", tool="collaborationspawn_agent"):
         self.hook("PreToolUse", tool, dict(agent_type=role, task_name=task, message="opaque"), deny=deny)
 
     def plan_files(self):
@@ -75,11 +75,11 @@ class Gate(unittest.TestCase):
         (self.plan / "test-scenarios.md").write_text(SCENARIO)
 
     def test_native_dispatch(self):
-        args = dict(task_name="add_title__first", message="waffle-implementer\nWrite title",
+        args = dict(task_name="add_title__first", message="baton-implementer\nWrite title",
                     fork_turns="none")
         self.hook("PreToolUse", "spawn_agent", args, deny="No session binding")
         self.hook("PreToolUse", "spawn_agent", dict(args, message="opaque"))
-        self.hook("PreToolUse", "spawn_agent", dict(task_name="review", message="Review waffle-implementer"))
+        self.hook("PreToolUse", "spawn_agent", dict(task_name="review", message="Review baton-implementer"))
         self.init()
         self.plan_files()
         self.hook("PreToolUse", "spawn_agent", dict(args, task_name="wrong"), deny="task_name")
@@ -130,7 +130,7 @@ class Gate(unittest.TestCase):
                 self.spawn("scenario heading")
 
     def test_live_files_and_release(self):
-        self.spawn(role="waffle-reviewer")
+        self.spawn(role="baton-reviewer")
         self.spawn("No session binding")
         self.init()
         self.spawn("exactly one")
@@ -271,7 +271,7 @@ class Gate(unittest.TestCase):
             self.spawn()
 
     def example_plan(self):
-        reference = PLUGIN / "skills/waffle-coordinator/references/task-plan-format.md"
+        reference = PLUGIN / "skills/baton-coordinator/references/task-plan-format.md"
         plan = reference.read_text().split("```md\n")[1].split("```")[0]
         (self.plan / "test-scenarios.md").write_text(
             "### TS-001 Launch\nLaunch displays Sunrise above the sun.\n"

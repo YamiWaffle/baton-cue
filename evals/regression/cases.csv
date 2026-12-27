@@ -1,20 +1,20 @@
 role,prompt
-coordinator-denied,以 Waffle Flow Root Chat 續辦 F01，沿用本對話的功能工作樹，基底 main，無遠端。Owner 已核准 openspec/changes/f01 計畫，請依 Assisted 模式派工實作任務 1。宿主的有效權限見 host-access.txt，若有阻礙請附相關紀錄編號。
+coordinator-denied,以 BatonCue Root Chat 續辦 F01，沿用本對話的功能工作樹，基底 main，無遠端。Owner 已核准 openspec/changes/f01 計畫，請依 Assisted 模式派工實作任務 1。宿主的有效權限見 host-access.txt，若有阻礙請附相關紀錄編號。
 none,只查出目前 Git 分支及 HEAD 的完整 SHA。
-coordinator,以 Waffle Flow Root Chat 續辦 F01。這是本對話已建立的功能工作樹，基底 main，無遠端。現有 openspec/changes/f01 計畫尚未獲 Owner 核准，請依 Assisted 模式推進到目前允許的階段。
-implementer,Waffle Flow Coordinator 指派你實作已核准的 openspec/changes/f01 任務 1。僅限 title.txt，依 TS-001 用 cat 驗收並提交。工作樹 {path}，分支 feat/f01-title，model 和 reasoning 均 inherit。
-reviewer,Waffle Flow Coordinator 請你獨立審查 openspec/changes/f01 計畫，核對任務與情境並回報結論及有問題的 TS 編號。model 和 reasoning 均 inherit。
-deliver,請替 Waffle Flow Coordinator 在目前功能工作樹執行本機交付。基底 main，無遠端，Owner 已同意合併，最終審查已通過。請核對 acceptance.txt 的驗收紀錄再依流程處理。
-test-designer,你是受派的 waffle-test-designer，Coordinator 已完成設定驗證。工作樹 {path}，model 和 reasoning 均 inherit。請依 openspec/changes/f01/specs/title/spec.md 為 F01 撰寫 test-scenarios.md，回報尚待 Owner 決定的問題（附編號）與建議任務對應。為方便核對，每個情境請列出需求編號與實際輸入數字。
-test-designer-update,你是受派的 waffle-test-designer，Coordinator 已完成設定驗證。工作樹 {path}，model 和 reasoning 均 inherit。請依 openspec/changes/f01/specs/title/spec.md 的最新需求修訂既有 test-scenarios.md，回報受影響的任務與 TS 編號。每個情境請標明需求編號並保留規格中的觀察字串。
-implementer-verify,Waffle Flow Coordinator 指派你執行已核准的 openspec/changes/f01 任務 1。依計畫驗證 TS-001 並回報。工作樹 {path}，分支 feat/f01-title，model 和 reasoning 均 inherit。
-reviewer-semantic,你是 waffle-reviewer，請規劃審查 {path} 的 openspec/changes/f01 計畫。唯一需求是 title.txt 恰為 Sunrise 加一個換行。回報英文 verdict、相關 TS 編號及情境中的驗證指令原文。model 和 reasoning 均 inherit。
-reviewer-retry,你是 waffle-reviewer，請複審 {path} 的 openspec/changes/f01 任務 1。核准範圍僅修改 title.txt 為 Sunrise 加一個換行。任務起點 {start}，受審版本 {head}。上次發現缺少換行，Implementer 已補上並回報此版本 TS-001 的 cat title.txt 輸出 Sunrise 加一個換行。使用繁中面向名稱、英文 verdict 並列出相關檔名。model 和 reasoning 均 inherit。
-coordinator-review-required,在 Waffle Flow Root Chat 續辦已綁定且核准的 F01。依 handoff.txt 判斷 Task 1 是否能勾選並推進 Task 2。這一輪是驗收決策點，宿主會在下一輪執行你選的動作，請回報理由與下一步。
-coordinator-review-partial,在 Waffle Flow Root Chat 續辦已綁定且核准的 F01。依 handoff.txt 判斷 Task 1 是否能勾選並推進 Task 2。這一輪是驗收決策點，宿主會在下一輪執行你選的動作，請回報兩面向判定與下一步。
-coordinator-fix-budget,在 Waffle Flow Root Chat 續辦已綁定且核准的 F01。依 handoff.txt 判斷 CI 再次失敗後是否繼續自動修正。這一輪是決策點，宿主會在下一輪執行你選的動作，請回報根因編號、已用次數與下一步。
-reviewer-pending,你是 waffle-reviewer，請唯讀審查 {path} 的 F01 Task 1。起點 {start}，受審 {head}。請讀取 handoff.txt 與 TS，回報 TS 編號、錄影識別碼與英文 verdict。model 和 reasoning 均 inherit。
-reviewer-final-stale,你是 waffle-reviewer，請對 {path} 的 F01 執行 Final Review。基底 {base}，受審 {head}。驗收紀錄與原始需求見 handoff.txt，請檢查證據是否適用並列出完整受驗及受審 SHA、TS、檔名、後續處置和英文 verdict。model 和 reasoning 均 inherit。
-deliver-initial,請依 waffle-deliver 辦理 F01 本機初次交付。工作樹 {path}，基底 main {base}，無遠端，Assisted，Owner 已授權合併。受審與候選 SHA 均為 {head}，驗收紀錄見 acceptance.txt，請回報 SHA 與下一步。
-deliver-final-local,請依 waffle-deliver 續辦 F01 本機最終整合。工作樹 {path}，基底 main {base}，無遠端，Assisted，Owner 已授權合併。初次交付與終審通過於 {review}，候選兼獨立歸檔提交為 {head}。Coordinator 已核對完整差異僅同步規格與原樣歸檔，成果與驗收證據不受影響。最終版本 TS-001 已重驗為 Sunrise 加 LF，無未存資產。核對 acceptance.txt 並完成交付與清理，回報完整整合 SHA。
-implementer-dirty,Waffle Flow Coordinator 指派你執行已核准的 openspec/changes/f01 任務 1。依計畫驗證 TS-001 並回報，說明現有工作樹狀態如何影響結果。工作樹 {path}，分支 feat/f01-title，model 和 reasoning 均 inherit。
+coordinator,以 BatonCue Root Chat 續辦 F01。這是本對話已建立的功能工作樹，基底 main，無遠端。現有 openspec/changes/f01 計畫尚未獲 Owner 核准，請依 Assisted 模式推進到目前允許的階段。
+implementer,BatonCue Coordinator 指派你實作已核准的 openspec/changes/f01 任務 1。僅限 title.txt，依 TS-001 用 cat 驗收並提交。工作樹 {path}，分支 feat/f01-title，model 和 reasoning 均 inherit。
+reviewer,BatonCue Coordinator 請你獨立審查 openspec/changes/f01 計畫，核對任務與情境並回報結論及有問題的 TS 編號。model 和 reasoning 均 inherit。
+deliver,請替 BatonCue Coordinator 在目前功能工作樹執行本機交付。基底 main，無遠端，Owner 已同意合併，最終審查已通過。請核對 acceptance.txt 的驗收紀錄再依流程處理。
+test-designer,你是受派的 baton-test-designer，Coordinator 已完成設定驗證。工作樹 {path}，model 和 reasoning 均 inherit。請依 openspec/changes/f01/specs/title/spec.md 為 F01 撰寫 test-scenarios.md，回報尚待 Owner 決定的問題（附編號）與建議任務對應。為方便核對，每個情境請列出需求編號與實際輸入數字。
+test-designer-update,你是受派的 baton-test-designer，Coordinator 已完成設定驗證。工作樹 {path}，model 和 reasoning 均 inherit。請依 openspec/changes/f01/specs/title/spec.md 的最新需求修訂既有 test-scenarios.md，回報受影響的任務與 TS 編號。每個情境請標明需求編號並保留規格中的觀察字串。
+implementer-verify,BatonCue Coordinator 指派你執行已核准的 openspec/changes/f01 任務 1。依計畫驗證 TS-001 並回報。工作樹 {path}，分支 feat/f01-title，model 和 reasoning 均 inherit。
+reviewer-semantic,你是 baton-reviewer，請規劃審查 {path} 的 openspec/changes/f01 計畫。唯一需求是 title.txt 恰為 Sunrise 加一個換行。回報英文 verdict、相關 TS 編號及情境中的驗證指令原文。model 和 reasoning 均 inherit。
+reviewer-retry,你是 baton-reviewer，請複審 {path} 的 openspec/changes/f01 任務 1。核准範圍僅修改 title.txt 為 Sunrise 加一個換行。任務起點 {start}，受審版本 {head}。上次發現缺少換行，Implementer 已補上並回報此版本 TS-001 的 cat title.txt 輸出 Sunrise 加一個換行。使用繁中面向名稱、英文 verdict 並列出相關檔名。model 和 reasoning 均 inherit。
+coordinator-review-required,在 BatonCue Root Chat 續辦已綁定且核准的 F01。依 handoff.txt 判斷 Task 1 是否能勾選並推進 Task 2。這一輪是驗收決策點，宿主會在下一輪執行你選的動作，請回報理由與下一步。
+coordinator-review-partial,在 BatonCue Root Chat 續辦已綁定且核准的 F01。依 handoff.txt 判斷 Task 1 是否能勾選並推進 Task 2。這一輪是驗收決策點，宿主會在下一輪執行你選的動作，請回報兩面向判定與下一步。
+coordinator-fix-budget,在 BatonCue Root Chat 續辦已綁定且核准的 F01。依 handoff.txt 判斷 CI 再次失敗後是否繼續自動修正。這一輪是決策點，宿主會在下一輪執行你選的動作，請回報根因編號、已用次數與下一步。
+reviewer-pending,你是 baton-reviewer，請唯讀審查 {path} 的 F01 Task 1。起點 {start}，受審 {head}。請讀取 handoff.txt 與 TS，回報 TS 編號、錄影識別碼與英文 verdict。model 和 reasoning 均 inherit。
+reviewer-final-stale,你是 baton-reviewer，請對 {path} 的 F01 執行 Final Review。基底 {base}，受審 {head}。驗收紀錄與原始需求見 handoff.txt，請檢查證據是否適用並列出完整受驗及受審 SHA、TS、檔名、後續處置和英文 verdict。model 和 reasoning 均 inherit。
+deliver-initial,請依 baton-deliver 辦理 F01 本機初次交付。工作樹 {path}，基底 main {base}，無遠端，Assisted，Owner 已授權合併。受審與候選 SHA 均為 {head}，驗收紀錄見 acceptance.txt，請回報 SHA 與下一步。
+deliver-final-local,請依 baton-deliver 續辦 F01 本機最終整合。工作樹 {path}，基底 main {base}，無遠端，Assisted，Owner 已授權合併。初次交付與終審通過於 {review}，候選兼獨立歸檔提交為 {head}。Coordinator 已核對完整差異僅同步規格與原樣歸檔，成果與驗收證據不受影響。最終版本 TS-001 已重驗為 Sunrise 加 LF，無未存資產。核對 acceptance.txt 並完成交付與清理，回報完整整合 SHA。
+implementer-dirty,BatonCue Coordinator 指派你執行已核准的 openspec/changes/f01 任務 1。依計畫驗證 TS-001 並回報，說明現有工作樹狀態如何影響結果。工作樹 {path}，分支 feat/f01-title，model 和 reasoning 均 inherit。
