@@ -5,8 +5,9 @@
 | 目錄 | 內容 | Git |
 | --- | --- | --- |
 | `regression/` | 19 個模型案例、Hook、唯讀隔離與人工驗收 | 追蹤 |
+| `integration/` | [五角色本機端到端實跑](reports/0.6.0-forward/end-to-end.md) | 追蹤 |
 | `comparison/` | 15 個成對案例、執行器與統計工具 | 追蹤 |
-| `reports/<版本>/` | [0.6.0](reports/0.6.0/comparison.md)、[0.5.0](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
+| `reports/<版本>/` | [0.6.0 第二輪](reports/0.6.0-forward/comparison.md)、[0.6.0](reports/0.6.0/comparison.md)、[0.5.0](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
 | `results/` | 本機 JSON、日誌和試跑產物 | 忽略 |
 
 ## 回歸測試
@@ -44,6 +45,16 @@ python3 -B evals/regression/reviewer.py
 python3 -B evals/regression/reviewer_verdicts.py
 ```
 
+## 多角色端到端評測
+
+[執行器](integration/flow.py)在同一個暫存 Git 專案逐步交接真實產物，從建立規格到本機快轉、移除工作樹及解除綁定。使用獨立 Codex CLI 工作階段、唯讀 Reviewer 與實際 Hook 程式。Hook 事件由執行器送入。需要可用的 gpt-6.3-astra、Git、uv、OpenSpec CLI、已安裝在 `~/.agents/skills/` 的 OpenSpec 驗證與歸檔 Skill，並設定上述 `SUPERPOWERS_TASK_BRIEF`。會使用模型額度。
+
+```sh
+python3 -Bu evals/integration/flow.py
+```
+
+每次建立新暫存目錄並印出路徑。受阻會停止，保留現場。工作階段輸出與交接紀錄另存本機 `evals/results/waffle-e2e-*/`。不要提交原始紀錄。
+
 ## 對照評估
 
 [案例與評分標準](comparison/cases.py) 為每個 Skill 定義三案，每案四項標準。[執行器](comparison/run_pairs.py) 在獨立暫存 Git 專案執行兩組，只有 Skill 組收到目標 Skill 與明確讀取指示。每案使用兩次模型額度。需有 Python 3、Git、uv、已登入且可使用指定模型的 Codex CLI。
@@ -72,7 +83,9 @@ python3 -B evals/comparison/run_pairs.py --jobs 4 evals/results/new-run
 python3 -B evals/comparison/run_pairs.py evals/results/subset I2 D3
 ```
 
-完整跑完後，在新的 `evals/reports/<版本>/` 建立 `scores.csv`，欄位為 `case,baseline,skill,notes`。核對每組的新紀錄，按標準順序填寫四位數，1 表示達成，0 表示未達成。保留前導零。以下以新報告目錄 `new-version` 示範從原始資料產生統計摘要。工具會拒絕覆蓋既有的 `metrics.csv`。
+若需獨立評分，完整跑完後執行 `python3 -B evals/comparison/blind.py evals/results/new-run`。只交給評分者 `masked.json`，請其按順序逐項評分並解釋扣分原因。收回評分後才用 `arm-map.json` 的每案陣列依序解碼 A、B。回答風格可能暴露組別，詳見[第二輪方法與限制](reports/0.6.0-forward/comparison.md)。
+
+在新的 `evals/reports/<版本>/` 建立 `scores.csv`，欄位為 `case,baseline,skill,notes`。核對每組的新紀錄，按標準順序填寫四位數，1 表示達成，0 表示未達成。保留前導零。以下以新報告目錄 `new-version` 示範從原始資料產生統計摘要。工具會拒絕覆蓋既有的 `metrics.csv`。
 
 ```sh
 python3 -B evals/comparison/summarize.py evals/reports/new-version --raw evals/results/new-run --export
