@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="306" viewBox="0 0 1280 306" role="img" aria-labelledby="title">
+  <title id="title">BatonCue workflow</title>
+  <defs>
+    <linearGradient id="violet" x2="0" y2="1">
+      <stop stop-color="#f6dfff"/>
+      <stop offset="1" stop-color="#9654ff"/>
+    </linearGradient>
+    <linearGradient id="disc" x2="0" y2="1">
+      <stop stop-color="#432277"/>
+      <stop offset="1" stop-color="#1c1035"/>
+    </linearGradient>
+    <g id="stage">
+      <circle r="53" fill="#100b20"/>
+      <circle r="46" fill="url(#disc)" stroke="url(#violet)" stroke-width="3"/>
+    </g>
+    <path id="arrow" d="M54 0H140M130 -9L140 0L130 9"/>
+    <linearGradient id="fade">
+      <stop stop-color="#b486ff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#9153ff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="wave" fill="url(#violet)" transform="rotate(21)">
+      <rect x="-22" y="-6" width="7" height="12" rx="3.5"/>
+      <rect x="-10" y="-16" width="7" height="32" rx="3.5"/>
+      <rect x="2" y="-11" width="7" height="22" rx="3.5"/>
+      <rect x="14" y="-5" width="7" height="10" rx="3.5"/>
+    </g>
+    <g id="staff" fill="none" stroke="url(#fade)" stroke-width="2">
+      <path d="M-5 21Q126 25 212 138T460 157"/>
+      <path d="M-5 51Q126 48 212 143T460 157"/>
+      <path d="M-5 81Q126 71 212 148T460 157"/>
+      <path d="M-5 111Q126 94 212 153T460 157"/>
+      <path d="M-5 141Q126 117 212 158T460 157"/>
+    </g>
+  </defs>
+  <rect width="1280" height="306" fill="#100b20"/>
+  <use href="#wave" x="520" y="37"/>
+  <use href="#wave" x="760" y="37"/>
+  <use href="#staff"/>
+  <use href="#staff" transform="translate(1280 0) scale(-1 1)"/>
+  <g transform="translate(0 157)">
+    <use href="#stage" x="110"/>
+    <use href="#stage" x="310"/>
+    <use href="#stage" x="530"/>
+    <use href="#stage" x="750"/>
+    <use href="#stage" x="970"/>
+    <use href="#stage" x="1170"/>
+    <g fill="none" stroke="#bb8aff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#arrow" x="110"/>
+      <use href="#arrow" x="970"/>
+      <path d="M364 0H470M460 -9L470 0L460 9M584 0H690M680 -9L690 0L680 9M804 0H910M900 -9L910 0L900 9"/>
+      <path d="M750 -54V-63Q750 -91 722 -91H558Q530 -91 530 -63V-58M521 -68L530 -58L539 -68"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Plan and plan review -->
+      <g transform="translate(110 0)">
+        <rect x="-18" y="-23" width="36" height="46" rx="5"/>
+        <path d="M-8 -10H8M-8 0H8M-8 10H1" stroke="#d6aeff"/>
+      </g>
+      <g transform="translate(310 0)">
+        <circle cx="-5" cy="-5" r="17"/>
+        <path d="M8 8L22 22"/>
+        <path d="M-12 -5L-7 0L2 -10" stroke="#d6aeff"/>
+      </g>
+      <!-- Implementation and task review -->
+      <g transform="translate(530 0)">
+        <path d="M-14 -12L-26 0L-14 12M14 -12L26 0L14 12"/>
+        <path d="M7 -19L-7 19" stroke="#d6aeff" stroke-width="6"/>
+      </g>
+      <g transform="translate(750 0)">
+        <path d="M1 -12H21M1 10H21"/>
+        <path d="M-23 -12L-18 -7L-9 -18M-23 10L-18 15L-9 4" stroke="#d6aeff"/>
+      </g>
+      <!-- Feature verification and Git delivery -->
+      <g transform="translate(970 0)">
+        <path d="M0 -24L20 -16V-3Q20 15 0 25Q-20 15 -20 -3V-16Z"/>
+        <path d="M-9 -1L-2 6L10 -8" stroke="#d6aeff"/>
+      </g>
+      <g transform="translate(1170 0)">
+        <path d="M-13 -13V13M-13 8C-13 -6 14 6 14 -13"/>
+        <circle cx="-13" cy="-18" r="6"/>
+        <circle cx="-13" cy="18" r="6"/>
+        <circle cx="14" cy="-18" r="6" stroke="#d6aeff"/>
+      </g>
+    </g>
+  </g>
+  <g text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="bold" fill="#faf5ff">
+    <text x="110" y="257">Plan</text>
+    <text x="310" y="257">Review plan</text>
+    <text x="530" y="257">Implement &amp; test</text>
+    <text x="750" y="257">Review task</text>
+    <text x="970" y="257">Verify feature</text>
+    <text x="1170" y="257">Git delivery</text>
+    <g font-size="22" fill="#d6aeff">
+      <text x="640" y="45">Fix or next task</text>
+      <text x="860" y="132">All passed</text>
+    </g>
+  </g>
+</svg>

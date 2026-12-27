@@ -10,16 +10,7 @@ How do you know a feature works when every task is checked off? BatonCue connect
 
 One Codex conversation coordinates one feature in its own Git worktree. You can work on separate features in parallel while the coordinator handles tasks in order.
 
-```mermaid
-flowchart LR
-    A[Plan] --> B[Review plan]
-    B --> C[Implement & test]
-    C --> D[Review task]
-    D -->|Fix| C
-    D -->|Next task| C
-    D -->|All passed| E[Verify feature]
-    E --> F[Git delivery]
-```
+![Plan → Review plan → Implement and test → Review task. Return to implementation for fixes or the next task. When all tasks pass, verify the feature and deliver via Git.](docs/brand/workflow.svg)
 
 - **Plan around observable behavior.** For a shop, the first purchase task must cover both a successful purchase and a rejected overdraft. You can test it even if later tasks are cancelled.
 - **Catch gaps before implementation.** Codex hooks check the OpenSpec files and task-to-scenario links before dispatch. Reviewers assess whether the scenarios actually cover the requirements.
