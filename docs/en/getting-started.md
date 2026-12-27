@@ -41,7 +41,23 @@ Enable Superpowers and independent implementation agents. If your host cannot en
 
 The coordinator initializes and validates [project settings](configuration.md) in the feature worktree and commits configuration changes separately. On first use, uv may download Python 3.11 or later and tomlkit.
 
-## 3. Ask for a plan
+## 3. Choose a mode and ask for a plan
+
+| Step | Assisted (default) | Autonomous | Full-auto |
+| --- | --- | --- | --- |
+| Start the next item when you haven't named one | Auto-select | Auto-select | Auto-select |
+| Draft the plan and run required planning reviews | Automatic | Automatic | Automatic |
+| Approve the plan and start implementation | **Wait for your approval** | Automatic | Automatic |
+| Implement, test and review each task | Automatic | Automatic | Automatic |
+| Obtain required human acceptance for a task or result | **Wait for sign-off** | **Wait for sign-off** | **Wait for sign-off** |
+| Run final review, delivery checks and archiving | Automatic | Automatic | Automatic |
+| Merge locally without a remote | **Wait for confirmation** | Automatic | Automatic |
+| Push, open a PR/MR and merge with a remote | **Confirm each action** | Automatic if enabled | Automatic if enabled |
+| Start another item after delivery | Stop | Stop | Automatic in a new chat |
+
+Automatic steps proceed without further confirmation when requirements are clear, work is authorized and required checks pass. For planning-only requests, all modes stop after presenting the plan. Enable each remote action separately. Full-auto continues only after integration and worktree cleanup, with another eligible item and a host that can open a new chat and transfer authorization.
+
+### Try Assisted
 
 Open a fresh chat in the game project.
 
