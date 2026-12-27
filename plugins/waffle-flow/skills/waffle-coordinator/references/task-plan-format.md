@@ -24,7 +24,7 @@ Simple tasks may use one line per field. When relevant, use **Depends On** for f
 
 For code changes affecting behavior, specify the failing test and reason, minimal implementation, green run, refactor and suite rerun. For assets or other non-code work, name the reference, inspection environment, actions, observable criteria and evidence. Flag required human acceptance.
 
-From the feature worktree run `openspec instructions apply --change <id> --json`. Compare task descriptions, totals and completion states with the checkboxes. Use the heading ID, not the CLI list position, in `bash "<absolute-path-to-subagent-driven-development>/scripts/task-brief" "openspec/changes/<id>/tasks.md" 1.1`. Inspect the generated brief before dispatch. Regenerate it after edits. Briefs are disposable extracts.
+From the feature worktree run `openspec instructions apply --change <id> --json`. Compare task descriptions, totals and completion states with the checkboxes. Superpowers identifies a task by its full heading ID, which may differ from its CLI list position. See [Delegation](delegation.md) for the Coordinator’s brief procedure.
 
 ## Example with code and asset tasks
 

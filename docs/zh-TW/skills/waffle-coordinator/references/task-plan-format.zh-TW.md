@@ -24,7 +24,7 @@
 
 程式任務若涉及行為變更，列出失敗測試及原因、最小實作、測試轉綠、重構與重跑測試套件。資產等非程式任務列出參考、檢視環境、操作、可觀察判準及證據。標明必要的人工驗收。
 
-在功能工作樹執行 `openspec instructions apply --change <id> --json`，對照核取方塊核對任務說明、總數與完成狀態。執行 `bash "<absolute-path-to-subagent-driven-development>/scripts/task-brief" "openspec/changes/<id>/tasks.md" 1.1` 時使用標題編號，勿使用 CLI 清單序號。派工前檢查產生的摘要，修訂後重新擷取。摘要僅為可隨時重建的摘錄。
+在功能工作樹執行 `openspec instructions apply --change <id> --json`，對照核取方塊核對任務說明、總數與完成狀態。Superpowers 依完整任務標題編號擷取摘要，CLI 清單序號可能不同。Coordinator 的摘要操作見[派工程序](delegation.zh-TW.md)。
 
 ## 程式與資產任務範例
 

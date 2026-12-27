@@ -1,0 +1,31 @@
+# 派工程序
+
+## 每次派工
+
+- 用宿主原生工具依 Superpowers subagent-driven-development 逐項派工，每次使用全新上下文（支援時 `fork_turns="none"`）。禁止巢狀派工。缺少必要隔離或權限控制時，停止並回報。
+- 除了任務內容，只傳該角色的有效設定與必要限制。不附整份 TOML，不要求子代理重讀或重驗。啟動時依宿主能力套用設定，核對可見的角色、模型與推理強度。只回報差異，明確不符就停止該派工。
+
+## Test Designer
+
+委派情境設計時使用 Coordinator 設定，提供 waffle-test-designer 工作樹與 Change 路徑、需求及驗收參考。Coordinator 直接使用此技能時無須派工。
+
+## Implementer
+
+1. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。
+2. 確認 waffle-implementer 能在目標工作樹暫存並提交變更，否則停止派工並回報權限缺口。
+3. 在功能工作樹重新產生 Superpowers 任務摘要。將下例中的 Change ID 與任務標題完整編號換成實際值，不得使用 CLI 清單序號。
+
+   ```sh
+   bash "<absolute-path-to-subagent-driven-development>/scripts/task-brief" "openspec/changes/<id>/tasks.md" 1.1
+   ```
+
+   派工前檢查摘要，確認只包含目標任務與共用背景（含群組目錄）。若擷取失敗或內容有誤，先修正計畫並重新擷取。修訂後捨棄舊摘要，重新檢查新摘要。
+4. 使用 `agent_type="waffle-implementer"`，每次使用唯一的 `task_name`，開頭為 OpenSpec change ID（將連字號換成底線）加上 `__`，例如 `add_login__task1`。提供摘要檔路徑、工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
+5. 若 Hook 拒絕派工，先解決回報的計畫或綁定問題再重試。不得改用其他角色或重新初始化來繞過 Hook。
+
+## Reviewer
+
+每次 waffle-reviewer 審查都須由宿主強制唯讀，無法落實時停止並回報。兩個階段都提供原始需求、驗收參考與 Change 路徑。
+
+- **計畫審查** — 指明待審計畫，複審時說明修訂內容。
+- **最終審查** — 附上基底 SHA、待審 SHA 與證據位置。

@@ -17,6 +17,16 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 - Full-auto 接續清單時也套用相同的自動選案規則。維持目前模式與核准關卡。從授權的 Roadmap、Backlog、TODO 或 OpenSpec Changes 依優先序選相依已滿足的項目。查整合紀錄、PR/MR、分支與工作樹，略過已完成或占用者。無候選即停止。
 - 查專案文件，確認授權範圍、驗收參考、基底分支與交付目標。需求仍有歧義才用 grilling（Grill Me），產品取捨交 Owner。
 
+## 派工規則
+
+首次委派任何角色前，讀取[派工程序](references/delegation.zh-TW.md)。連續派工時，只有上下文完整才可沿用已讀規則。切換角色時重讀對應章節。上下文壓縮、恢復工作、相關設定或規則變更，或無法確認規則完整時，重讀全文。設定變更時先暫停派工，重新驗證並更新受影響的派工。
+
+每次派工（含重試及交付修正）都須執行共通及該角色的所有適用檢查。
+
+- 禁止巢狀派工。缺少必要隔離或權限控制時，停止該步並回報。
+- 每次 waffle-reviewer 審查都須由宿主強制唯讀。
+- 派工前確認 waffle-implementer 能在目標工作樹暫存並提交變更。不得繞過 Hook。
+
 ## 工作樹與規劃
 
 1. 執行 `git status --short --branch`、`git worktree list --porcelain`、`git remote -v`。記下基底 SHA，執行 `git worktree add -b <type>/<id>-<short-name> <新路徑> <基底>`。依工作類型、穩定的 Feature ID 與簡短名稱命名，使用小寫與連字號，如 `feat/fnd-01-bootstrap`。按 ID 判斷占用，不接管既有工作樹。開工前若發現占用衝突，自動選案時各模式都重選，Owner 指定項目時則回報並停止。續作只復用本對話的工作樹。限定實作路徑並保留無關變更。
@@ -26,18 +36,14 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
    - 新變更先處理一次 `lifecycle.before`，依設定的 schema 執行 `openspec new change <id>`（僅在明確指定時加上 `--schema <name>`），成功後在撰寫產物前處理一次 `lifecycle.completed`。若有 `lifecycle.handling` 就依其規定辦理。全程遵守暫停要求與授權範圍。失敗時保留進度並回報。
    - 建立後或續辦時，以及每份產物寫完後執行 `openspec status --change <id> --json`。確認 `changeRoot` 符合本工作樹內未經符號連結的 `openspec/changes/<id>`。依 `requires` 的相依順序處理所有 schema 產物，即使 `applyRequires` 已顯示完成，也要檢查所有間接相依產物。
    - 每份產物寫入前執行 `openspec instructions <artifact-id> --change <id> --json`。從磁碟重讀相依產物並檢視相關專案檔案。在 `context` 與 `rules` 約束下遵循 `instruction` 和 `template`。只寫入符合 `resolvedOutputPath` 且解析後位於該變更內的路徑。不得建立標記為略過的產物。派工 Hook 要求列出的每份產物均為 `done` 且檔案非空。若 schema、路徑或授權限制不相容，停止並回報。
-   - 唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計，提供 Coordinator 設定、工作樹與 Change 路徑、需求及驗收參考。
+   - 唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計。
 4. 核對 OpenSpec 進度與任務清單一致。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。需求變動或發現情境缺口時，針對受影響範圍重新設計情境並更新對應。核准前與 Owner 釐清待決的產品問題。
 
 ## 派工與驗收
 
-每次派工只傳該角色的有效設定與必要限制，不附整份 TOML，不要求子代理重讀或重驗。設定若變更，暫停派工，重新驗證並更新受影響的派工。
-
-用宿主原生工具依 Superpowers subagent-driven-development 逐項派工，每次使用全新上下文（支援時 `fork_turns="none"`），禁止巢狀派工。所有 waffle-reviewer 審查須由宿主限制為唯讀，提供原始需求、驗收參考與 Change 路徑。缺必要隔離或權限控制就停止該步。
-
 1. 跨系統或高風險計畫先派 waffle-reviewer，修訂後複審。若只要求規劃，所有模式都在呈現計畫後停止。Assisted 須等 Owner 明確核准依計畫實作。Autonomous 和 Full-auto 在已授權實作、需求明確且無人工關卡時自動核准並接續派工，無須另行要求 apply。範圍改變須重核授權。
-2. 依任務選用 Skill、Plugin、MCP 與驗證工具。核對外部應用實例、專案路徑、資產及快取，無法隔離就排隊獨占。派工前確認 waffle-implementer 能在目標工作樹暫存並提交變更，否則停止派工並回報權限缺口。使用 `agent_type="waffle-implementer"`，每次使用唯一的 `task_name`，開頭為 OpenSpec change ID（將連字號換成底線）加上 `__`，例如 `add_login__task1`。若 Hook 拒絕派工，先解決回報的計畫或綁定問題再重試。不得改用其他角色繞過關卡。派工前，以 `tasks.md` 和完整任務編號執行 Superpowers 的 `task-brief`，確認只擷取目標任務與共用背景。若失敗，先修正計畫並重新擷取。派工時提供摘要檔路徑、工作樹絕對路徑、分支、核准範圍、任務、規格、TS、工具與驗證指令。
-3. 核對 commit、差異及實測證據，符合任務要求才勾選並自動接續。整合時實測跨任務情境，執行 openspec-verify-change，確認設定已提交且與啟動時驗證的版本一致，若有變更須先執行 `uv run --quiet "<腳本>" check --committed` 並重讀設定。確認通過才派 waffle-reviewer 終審，附基底與待審 SHA、證據位置。
+2. 依派工程序逐項委派已核准的任務給 waffle-implementer。
+3. 核對 commit、差異及實測證據，符合任務要求才勾選並自動接續。整合時實測跨任務情境，執行 openspec-verify-change，確認設定已提交且與啟動時驗證的版本一致，若有變更須先執行 `uv run --quiet "<腳本>" check --committed` 並重讀設定。確認通過才派 waffle-reviewer 終審。
 4. 測試、審查或 CI 失敗就回派修正、重測並複審。同一根因跨派工最多自動修正兩次。仍失敗、缺必要工具或權限、待人工判定或高風險操作未授權時，保留現場並回報。
 
 ## 交付與接續
@@ -59,4 +65,4 @@ Assisted 和 Autonomous 交付一個 Feature 後就停止，即使是自動選�
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: 641483ad3a4713c2bae3ba62937890efb7066b6e56c8f13e0ab11aad72666a12 -->
+<!-- source-sha256: cfb0c953e8bffcdd0a8c2b210d0f7d1617dd7b58ff52b7ab8163275b30cdc59c -->

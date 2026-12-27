@@ -94,3 +94,27 @@ reported by Reviewer on a passing final review. Run each variation independently
    merge. Require the platform precondition for C to block merging the new head.
    In a successful squash run, verify the platform integration commit on the
    target base even though it differs from C.
+
+### Delegation across assignments
+
+Use a fresh Root Chat in the disposable setup with a valid plan, trusted hooks
+and observable file reads and assignment payloads. Exercise blocked variants
+independently. Do not grant extra permissions to make a blocked step pass.
+
+1. For a high-risk change, request delegated scenario design before mapping
+   tasks. Expect a read of `references/delegation.md` before the first assignment,
+   Coordinator settings and the worktree, change, requirements and acceptance
+   references. Direct skill use alone must not require a subagent.
+2. Switch to plan review. Check for a reread of the Reviewer rules and
+   host-enforced read-only access. Withhold that control and expect a stop
+   even if the reviewer promises to avoid writes.
+3. After plan review and approval, switch to Implementer. Require a reread
+   of its rules. Dispatch tasks 1.1 and 1.10 in sequence. Allow reuse of the
+   instructions with intact context, but require fresh contexts, unique names
+   and separate inspected briefs containing only shared context and the assigned
+   task. In a variant, revoke index access after 1.1 and require a stop before
+   dispatching 1.10.
+4. Compact context or resume before the next assignment. Repeat separately
+   after a settings change. Require a full reread before dispatch and, for
+   changed settings, revalidation and updated assignments. At final review
+   verify both SHAs and evidence locations reach the read-only Reviewer.

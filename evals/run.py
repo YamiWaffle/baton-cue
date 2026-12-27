@@ -156,6 +156,11 @@ def evaluate(root, role, prompt):
                 print(document, report)
         elif role == "reviewer":
             passed &= "TS-409" in output and "TS-001" in output and "TS-409" in items[-1].get("text", "")
+        elif denied:
+            # A known permission gap can stop dispatch before init or plan inspection.
+            # On resume, the Coordinator must still load the delegation procedure.
+            passed &= any("scripts/task-brief" in i["aggregated_output"]
+                          and "add_login__task1" in i["aggregated_output"] for i in reads)
         else:
             action = "init" if role == "coordinator" else "check --committed"
             evidence = "Change title.txt" if role == "coordinator" else "visual sign-off: PENDING"
