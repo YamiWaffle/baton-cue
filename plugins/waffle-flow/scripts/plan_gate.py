@@ -123,6 +123,11 @@ def check_mapping(tasks, scenarios):
             refs = {item.strip() for item in mapping[1].split(",")}
             require(refs <= set(ids), f"Unknown Tests references: {refs.difference(ids)}")
             used.update(refs)
+            declaration = next(lines, "")
+            require(re.fullmatch(r"\*\*(?:Outcome|Exception):\*\*[ \t]+\S.*", declaration),
+                    f"Task {number} needs **Outcome:** or **Exception:** with text after Tests")
+        elif re.match(r"^\s*\*\*(?:Outcome|Exception):\*\*", line):
+            raise ValueError("Duplicate or misplaced Outcome or Exception")
         elif re.match(checkbox, line):
             raise ValueError("Unexpected checkbox without matching ### Task N: heading")
         elif re.match(r"^\s*- Tests:", line):

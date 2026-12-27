@@ -10,6 +10,17 @@
 | `reports/<版本>/` | [0.6.1 與 0.6.0 同題比較](reports/0.6.1/comparison.md)、[0.6.0 第二輪](reports/0.6.0-forward/comparison.md)、[0.6.0](reports/0.6.0/comparison.md)、[0.5.0](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
 | `results/` | 本機 JSON、日誌和試跑產物 | 忽略 |
 
+## 垂直切分改版評測
+
+[五角色對照報告](reports/vertical-slices/comparison.md)和[端到端結果](reports/vertical-slices/end-to-end.md)分開記錄。除了下方既有的 23 題，可另跑商店情境的 4 組對照。這 8 次模型執行使用同一套配對條件。第二行只產生遮蔽組別的資料與解碼表。
+
+```sh
+python3 -Bu evals/comparison/vertical.py evals/results/new-probes
+python3 -B evals/comparison/vertical.py evals/results/new-probes --mask
+```
+
+按下方評分方法獨立評估，將結果另存為 `probes.csv`，以維持原有 23 題的可比性。
+
 ## 回歸測試
 
 使用已安裝 PyYAML 的 Python 執行 `python3 -B evals/regression/run.py`。需有 Git、uv、已登入的 Codex CLI 和 Codex 內建的 `skill-creator/scripts/quick_validate.py`。

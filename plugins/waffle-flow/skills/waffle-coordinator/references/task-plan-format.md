@@ -11,6 +11,17 @@ Keep one executable plan in `openspec/changes/<id>/tasks.md`. Follow the project
 - On the next nonblank line write one unindented `- [ ] 1.1 Description` with the identical ID. Immediately below, indent one `- Tests: TS-001, TS-002` line with valid IDs from the adjacent `test-scenarios.md`. Cover every scenario. Use plain numbered steps. OpenSpec also counts nested and fenced checkboxes, so never include extra ones.
 - To resume a legacy plan, move old group headings into the index and add missing task headings in place, keeping existing IDs, completion states and scenario links. Resolve duplicate IDs and missing mappings before approval. Only the Coordinator marks an accepted item `[x]`.
 
+## Required vertical slices
+
+Group by user capability or workflow. Start with the smallest complete happy path, then split by alternative actions, failures or boundaries. Each behavior task must deliver at least one observable scenario by Task Review. Related TS may share a task. Put all required logic, data, assets, UI, wiring and tests in its Steps. Never group or assign work by layer, file, component or phase. Earlier accepted capabilities are valid dependencies. Only additional cross-task checks may wait for Final Review.
+
+Immediately after Tests, on the next nonblank line, write exactly one unindented declaration using the literal English label and nonempty text on the same line. The hook checks syntax. Planning Review checks meaning.
+
+- `**Outcome:**` Give the user action and observable result. Verification must demonstrate it even if all later tasks are cancelled. For example, handle a failed purchase, show the reason and preserve the balance together.
+- `**Exception:**` Only for standalone work with no behavior change, such as a pure refactor, migration, infrastructure, investigation, independent asset or verification. Explain why it cannot fit a slice. Specify independent acceptance in Verification. A prerequisite layer of a feature does not qualify.
+
+On resume, add declarations to every task, recording actual results for accepted work. Preserve history. Replan unfinished horizontal work into complete slices and reconcile IDs and TS links before approval.
+
 ## Content and verification
 
 For every task specify **Files** (exact create, modify and test paths), **Interfaces** (inputs, outputs, signatures, dependencies or explicitly none), **Steps** and **Verification**. Include concrete values, test cases, commands with expected outcomes, evidence locations and commit scope. Keep these inside the task, using bold labels. The hook checks structure and TS links. Reviewer judges feasibility and semantic coverage. Distinguish evidence due for Task Review from integration checks due at Final Review. Name the responsible task or stage and method for each later check.
@@ -28,72 +39,61 @@ For new or changed behavior in products or reusable tools, specify the failing t
 
 From the feature worktree run `openspec instructions apply --change <id> --json`. Compare task descriptions, totals and completion states with the checkboxes. Superpowers identifies a task by its full heading ID, which may differ from its CLI list position. See [Delegation](delegation.md) for the Coordinator’s brief procedure.
 
-## Example with code and asset tasks
+## Example with three observable behaviors
 
 ```md
 # Title card
-**Goal:** Display Sunrise on launch.
+**Goal:** Launch with Sunrise, preview Sunset and switch between them.
 **Spec:** specs/title/spec.md and test-scenarios.md
-**Approach:** Read a UTF-8 title and render it over a PNG.
-**Global Constraints:** Use Python 3 and the approved 1280×720 layout.
+**Approach:** Use the existing renderer and assets/sun.png.
+**Global Constraints:** Python 3, approved 1280×720 layout.
 
 ## Task Groups
 
 | Group | Name | Tasks |
 |---|---|---|
-| 1 | Title and backdrop | 1.1, 1.10 |
-| 2 | Integration | 2.1 |
+| 1 | Opening a card | 1.1, 1.10 |
+| 2 | Switching views | 2.1 |
 
 ## Tasks
 
-### Task 1.1: Read the title
+### Task 1.1: Launch the app to see Sunrise
 
-- [ ] 1.1 Load the title without its trailing newline
+- [ ] 1.1 Launch the app to see Sunrise
   - Tests: TS-001
-
-**Files:** Create title.py and tests/test_title.py.
-**Interfaces:** read_title(path: Path) -> str supplies the renderer.
-**Steps:**
-1. Assert read_title returns "Sunrise" for a UTF-8 file containing "Sunrise\n".
-2. Run: python3 -m pytest tests/test_title.py
-   Expected: FAIL because title.py is absent.
-3. Read UTF-8 text and remove the trailing newline. Repeat step 2 expecting PASS.
-4. Refactor if needed and verify before committing only the two files.
-
-**Verification:** Run: python3 -m pytest
-Expected: all tests pass. Attach the test summary to the task report.
-
-### Task 1.10: Prepare the backdrop
-
-- [ ] 1.10 Export the sunrise backdrop
-  - Tests: TS-002
-
-**Files:** Create assets/sunrise.png from art/sunrise.svg.
-**Interfaces:** The launch screen loads assets/sunrise.png at 1280×720.
-**Steps:**
-1. Export at the target size. Launch the preview with python3 preview.py.
-   Expected: the title card opens.
-2. Compare at 100% with art/approved.png. Commit only the PNG after verification.
-
-**Verification:** Confirm the sun stays below the text and no letters clip.
-Attach a 1280×720 screenshot to the task report for Owner sign-off.
-
-### Task 2.1: Integrate the launch screen
-
-- [ ] 2.1 Connect the title and backdrop
-  - Tests: TS-001, TS-002
-
-**Depends On:** 1.1, 1.10
-**Preconditions:** Preview tool and approved layout available.
+**Outcome:** Launch the app. The card displays Sunrise above the sun.
 **Files:** Modify launch.py and create tests/test_launch.py.
-**Interfaces:** Consume read_title and assets/sunrise.png.
+**Interfaces:** open_card() renders Sunrise using the existing renderer.
 **Steps:**
-1. Assert launch loads the specified backdrop and displays Sunrise. Run: python3 -m pytest tests/test_launch.py
-   Expected: FAIL because the renderer is not wired up.
-2. Connect the renderer, rerun to PASS and refactor as needed. Commit only those two files after verification.
+1. Test that “Launch the app” displays Sunrise. Run python3 -m pytest tests/test_launch.py and expect failure because open_card() is missing.
+2. Wire open_card() into startup. Rerun to pass, refactor and commit only these files after verification.
 
-**Verification:** Run: python3 -m pytest
-Expected: all tests pass. Run: python3 launch.py
-Expected: Sunrise is fully visible above the sun. Attach test summary and screenshot to the report.
-**Acceptance:** Owner confirms text placement against the approved layout.
+**Verification:** Run python3 -m pytest expecting all tests to pass. Run python3 launch.py. Confirm Sunrise above the sun without clipping. Attach test summary and screenshots to the task report for Owner layout approval.
+
+### Task 1.10: Open the preview to see Sunset
+
+- [ ] 1.10 Open the preview to see Sunset
+  - Tests: TS-002
+**Outcome:** Open the preview. The card displays Sunset above the sun.
+**Files:** Modify preview.py and create tests/test_preview.py.
+**Interfaces:** preview_card() renders Sunset using the existing renderer.
+**Steps:**
+1. Test that “Open the preview” displays Sunset. Run python3 -m pytest tests/test_preview.py and expect failure because preview_card() is missing.
+2. Wire preview_card() into the preview entry point. Rerun to pass, refactor and commit only these files after verification.
+
+**Verification:** Run python3 -m pytest expecting all tests to pass. Run python3 preview.py. Confirm Sunset above the sun without clipping. Attach test summary and screenshots to the task report for Owner layout approval.
+
+### Task 2.1: Press Space twice after launch to see Sunset → Sunrise
+
+- [ ] 2.1 Press Space twice after launch to see Sunset → Sunrise
+  - Tests: TS-001, TS-002, TS-003
+**Outcome:** Press Space twice after launch. The card displays Sunset → Sunrise above the sun.
+**Depends On:** 1.1, 1.10
+**Files:** Modify launch.py and create tests/test_toggle.py.
+**Interfaces:** on_space() renders Sunset → Sunrise using the existing renderer.
+**Steps:**
+1. Test that “Press Space twice after launch” displays Sunset → Sunrise. Run python3 -m pytest tests/test_toggle.py and expect failure because on_space() is missing.
+2. Bind Space to on_space() and alternate preview_card() and open_card(). Rerun to pass, refactor and commit only these files after verification.
+
+**Verification:** Run python3 -m pytest expecting all tests to pass. Run python3 launch.py and press Space twice. Confirm Sunset → Sunrise above the sun without clipping. Attach test summary and screenshots to the task report for Owner layout approval.
 ```

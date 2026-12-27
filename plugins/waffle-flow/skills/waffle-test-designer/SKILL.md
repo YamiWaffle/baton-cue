@@ -9,7 +9,7 @@ Read the Owner's requirements, acceptance references, change specs, existing sce
 
 ## Choose cases
 
-- Start with each mandatory requirement and identify what an observer could check. Include interactions across tasks when the outcome depends on them.
+- Start with each mandatory requirement and identify what an observer could check. Include interactions across tasks when the outcome depends on them. For behavior changes, describe complete user actions and visible results, including failure paths. Suggest grouping related scenarios into independently usable tasks. Keep technical checks within the scenario they support.
 - Choose representative inputs from groups with the same expected behavior. For limits, check the boundary and adjacent values. For stateful behavior, trace transitions, interruptions, and recovery. Include error paths where relevant. Merge cases that exercise the same risk and outcome.
 - For each bug fix, include a regression scenario with the original trigger, observed failure, and expected corrected behavior.
 - Resolve uncertainties from project sources first. If a product decision is missing, report the question and affected coverage to the Coordinator or Owner. Keep it open until clarified. For example, if a reservation expires as payment succeeds, check the spec for event precedence. If unspecified, test each rule independently and leave the combined expectation open.

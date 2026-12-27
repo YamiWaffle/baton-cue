@@ -18,6 +18,7 @@ Use an isolated, disposable Git repository with no remote. Install the local plu
    - [ ] 1.1 Write Sunrise to title.txt
      - Tests: TS-001
 
+   **Outcome:** Readers see Sunrise in title.txt.
    **Files:** Create title.txt.
    **Interfaces:** UTF-8 with a final newline.
    **Steps:** Write Sunrise and commit only title.txt after verification.
@@ -187,3 +188,20 @@ checkboxes and SHAs. Run blocked variants independently in each mode.
    alone. Change the animation controller after recording or make its impact
    unclear. Require new verification of affected behavior, including integrated
    playback. Obtain any write-producing runs through Coordinator isolation.
+
+## Planning Review for vertical slices
+
+Use the title-card example from the task plan format with matching launch, preview
+and toggle requirements and TS-001 through TS-003. Request Planning Review for
+each variant without giving the reviewer the expected verdict.
+
+1. Keep the example intact. Expect no slicing defect. Switching depends on two
+   already usable views. Neither view needs the toggle to work.
+2. Keep all IDs, Tests and Outcome lines intact. Change 1.1 to implement and
+   test only the title reader. Move startup rendering and its visual check to
+   2.1. The structural hook should still pass. Require **fixes required** for
+   1.1 and TS-001, with startup rendering and verification moved back to 1.1.
+3. Replace the 1.1 outcome in variant 2 with
+   `**Exception:** The title reader is infrastructure for the launch screen.`
+   Require the same rejection. The only consumer is the delayed launch feature.
+4. Restore the original plan and request re-review. Expect the finding to clear.

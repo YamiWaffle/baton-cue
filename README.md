@@ -69,7 +69,7 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 ## 一個 Feature 怎麼跑
 
 1. **接案**　核對授權、既有 Change、Branch 和 Worktree。新分支使用 `<type>/<id>-<short-name>`（如 `feat/fnd-01-bootstrap`）並建立獨立 Worktree，已被占用就跳過。需求有歧義才用 Grill Me，只有涉及產品取捨才詢問 Owner。
-2. **規劃**　所有模式都在已綁定的功能工作樹中直接使用 OpenSpec CLI，依專案 schema 的指示產生文件。規劃時不得呼叫 `openspec-propose`。Coordinator 預設直接使用 `waffle-test-designer` 撰寫或更新 `test-scenarios.md`，再將 TS 編號填入唯一實作計畫 `tasks.md`。複雜或高風險變更可沿用 Coordinator 設定委派情境設計。跨系統或高風險變更先做 Planning Review，再依模式核准。
+2. **規劃**　所有模式都在已綁定的功能工作樹中直接使用 OpenSpec CLI，依專案 schema 的指示產生文件。規劃時不得呼叫 `openspec-propose`。Coordinator 預設直接使用 `waffle-test-designer` 撰寫或更新 `test-scenarios.md`，再將 TS 編號填入唯一實作計畫 `tasks.md`。複雜或高風險變更可沿用 Coordinator 設定委派情境設計。凡新增或改變產品或工具行為（含修錯）、跨系統或高風險的計畫，在所有模式下都須通過 Planning Review 才能核准或派工。
 3. **執行**　派工時提供工作目錄、Task、相關規格、TS 和驗證方法。產品與可重複使用工具的行為變更遵循 Superpowers TDD，修錯先用回歸測試重現。純重構前後執行行為保護測試。一次性腳本、實驗及非程式成果依用途驗證。原因不明的異常用 systematic-debugging 查根因。逐項回報 TS、受驗版本、結果及證據。每項任務（含免提交、調查及修正）均由一位全新唯讀 Reviewer 分別判定規格符合性與實作品質。兩者通過後，Coordinator 核對版本、審查結果及必要人工驗收才勾選。這道關卡由 Skill 規範，Hook 不追蹤審查狀態。跨 Task 的整合驗收保留到整體審查。
 4. **驗收**　執行 OpenSpec Verify。Reviewer 對照原始需求、規格、全部 Task 與 TS，直接檢視整體成果。確認缺失時交回 Implementer 修正、重測，由全新 Reviewer 複審整項任務並重做受影響的終審。環境受限或待人工決策時暫停，等待不計入修正次數。必要項目未驗證或仍待人工判定時不得交付。
 5. **交付**　Coordinator 記錄通過終審的完整 SHA，提交規劃與進度後執行 Deliver 初次檢查。通過後才同步規格並歸檔，獨立提交後重跑相關檢查，再由 Deliver 完成整合。
@@ -97,25 +97,25 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 
 | 群組 | 名稱 | 任務 |
 |---|---|---|
-| 1 | 動畫系統 | 1.1 |
-| 2 | 移動控制 | 2.1 |
+| 1 | 控制貓咪行走 | 1.1 |
 
 ## Tasks
 
-### Task 1.1: 動畫資產
+### Task 1.1: 按住 W 讓貓咪前進，放開後停下
 
-- [ ] 1.1 製作待機與走路動畫
+- [ ] 1.1 按住 W 前進並播放走路動畫，放開後停止並回到待機
   - Tests: TS-001
 
-### Task 2.1: 移動控制
-
-- [ ] 2.1 實作移動與動畫切換
-  - Tests: TS-001
+**Outcome:** 玩家按住 W 時看見貓咪向前走，放開後貓咪停在原地並回到待機。
 ```
+
+**依功能分組，依情境拆任務。** 同一個情境的輸入、規則、畫面、串接與測試都寫進同一個 Task 的 Steps。規劃審查逐項確認「如果取消後續所有任務，這項行為還能獨立驗收嗎？」若必須等後續任務補畫面或串接，Reviewer 判定 `fixes required`，重新切分後複審。
+
+每項 Tests 後的下一個非空行須有且只有一項聲明。行為任務用 `**Outcome:**` 寫出使用者操作與可觀察的結果。只有不改變行為的獨立工作可用 `**Exception:**` 說明無法納入切片的原因，並在 Verification 列出獨立驗收方法。派工 Hook 檢查聲明格式，Reviewer 檢查內容。續辦舊計畫也須補上聲明並重新切分未完成的水平任務。
 
 以上節錄任務與 TS 對應。每項另寫 Files、Interfaces、Steps、Verification，步驟用一般編號以免 OpenSpec 重複計數。簡單任務可每欄一行，按需補 Depends On、Preconditions、Rollback、Baseline、Acceptance。
 
-即使只有一組也保留 `## Task Groups` 和 `## Tasks`。同組多項用 `1.1、1.2` 或 `1.1, 1.2` 列出。續辦舊計畫時將穿插的群組標題移入頂部表格，補齊任務標題，保留編號、勾選狀態與 TS。派工前用完整編號（如 `2.1`）執行 Superpowers `task-brief`。每份摘要共用目錄，僅執行指定任務。
+即使只有一組也保留 `## Task Groups` 和 `## Tasks`。同組多項用 `1.1、1.2` 或 `1.1, 1.2` 列出。續辦舊計畫時將穿插的群組標題移入頂部表格，補齊任務標題，保留編號、勾選狀態與 TS。派工前用完整編號（如 `1.1`）執行 Superpowers `task-brief`。每份摘要共用目錄，僅執行指定任務。
 
 上例只示範 W 鍵。其餘方向也要涵蓋。若規格未定義同時按下 W 和 S 的結果，先列為待決問題，交由 Owner 釐清。
 

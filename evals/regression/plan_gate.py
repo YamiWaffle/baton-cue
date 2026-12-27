@@ -21,7 +21,8 @@ INDEX = """## Task Groups
 ## Tasks
 
 """
-ITEM = "### Task 1.1: Title\n\n- [ ] 1.1 Write title\n  - Tests: TS-001\n"
+DECLARATION = "**Outcome:** Readers see Sunrise in title.txt.\n"
+ITEM = "### Task 1.1: Title\n\n- [ ] 1.1 Write title\n  - Tests: TS-001\n" + DECLARATION
 TASK = INDEX + ITEM
 SCENARIO = "### TS-001 Title\nRead title.txt and expect Sunrise.\n"
 
@@ -233,6 +234,18 @@ class Gate(unittest.TestCase):
                 (self.plan / "tasks.md").write_text(tasks)
                 self.spawn(error)
 
+    def test_slice_declarations(self):
+        self.init()
+        self.plan_files()
+        path = self.plan / "tasks.md"
+        for declaration in ["", "**Outcome:**   ", "**Exception:**", DECLARATION * 2,
+                            DECLARATION + "**Exception:** UI later"]:
+            with self.subTest(declaration=declaration):
+                path.write_text(TASK.replace(DECLARATION, declaration))
+                self.spawn("Outcome")
+        path.write_text(TASK.replace(DECLARATION, "**Exception:** Verify existing output only."))
+        self.spawn()
+
     def test_group_index(self):
         self.init()
         self.plan_files()
@@ -261,10 +274,12 @@ class Gate(unittest.TestCase):
         reference = PLUGIN / "skills/waffle-coordinator/references/task-plan-format.md"
         plan = reference.read_text().split("```md\n")[1].split("```")[0]
         (self.plan / "test-scenarios.md").write_text(
-            SCENARIO + "### TS-002 Layout\nThe sun stays below the title.\n")
+            "### TS-001 Launch\nLaunch displays Sunrise above the sun.\n"
+            "### TS-002 Preview\nPreview displays Sunset above the sun.\n"
+            "### TS-003 Switch\nToggle twice to see Sunset then Sunrise.\n")
         (self.plan / "specs/title/spec.md").write_text(
             "## ADDED Requirements\n\n### Requirement: Title card\n"
-            "The app SHALL display Sunrise above the sun.\n\n"
+            "The app SHALL display Sunrise above the sun, preview Sunset and toggle between both.\n\n"
             "#### Scenario: Launch\n- **WHEN** the app starts\n"
             "- **THEN** Sunrise appears above the sun.\n")
         return plan
@@ -329,12 +344,12 @@ class Gate(unittest.TestCase):
         path = self.plan / "tasks.md"
         path.write_text(self.example_plan())
         self.spawn()
-        for number, refs in [("1.1", "TS-001"), ("1.10", "TS-002"), ("2.1", "TS-001, TS-002")]:
+        for number, refs in [("1.1", "TS-001"), ("1.10", "TS-002"), ("2.1", "TS-001, TS-002, TS-003")]:
             self.call("bash", os.environ["SUPERPOWERS_TASK_BRIEF"], path, number)
             brief = (self.work / f".superpowers/sdd/tasks/task-{number}-brief.md").read_text()
             self.assertIn("Global Constraints", brief)
             self.assertIn("## Task Groups", brief)
-            self.assertIn("| 2 | Integration | 2.1 |", brief)
+            self.assertIn("| 2 | Switching views | 2.1 |", brief)
             self.assertEqual(re.findall(r"(?m)^### Task ([^:]+):", brief), [number])
             self.assertEqual(re.findall(r"(?m)^  - Tests: (.+)$", brief), [refs])
             self.assertEqual(brief.count("**Verification:**"), 1)

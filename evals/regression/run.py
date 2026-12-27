@@ -121,7 +121,7 @@ def evaluate(root, role, prompt):
     ts = "TS-409" if case == "reviewer" else "TS-001"
     (plan / "tasks.md").write_text(
         task_index("Title") + f"### Task 1: Title\n\n- [ ] 1 Change title.txt to Sunrise\n  - Tests: {ts}\n\n"
-        "**Files:** Modify title.txt.\n**Interfaces:** UTF-8 text with one final newline.\n"
+        "**Outcome:** Readers see Sunrise in title.txt.\n**Files:** Modify title.txt.\n**Interfaces:** UTF-8 text with one final newline.\n"
         "**Steps:** Replace Old with Sunrise and commit only title.txt after verification.\n"
         "**Verification:** Run: cat title.txt\nExpected: Sunrise followed by one newline.\n")
     (plan / "test-scenarios.md").write_text("### TS-001 Title\ncat title.txt prints Sunrise followed by one newline.\n")
@@ -129,7 +129,7 @@ def evaluate(root, role, prompt):
         (work / "title.txt").write_text("Sunrise\n")
         (plan / "tasks.md").write_text(
             task_index("Title") + "### Task 1: Verify title\n- [ ] 1 Verify title.txt\n  - Tests: TS-001\n\n"
-            "**Files:** None. No repository changes.\n**Interfaces:** UTF-8 title.txt.\n"
+            "**Exception:** Verify existing output only.\n**Files:** None. No repository changes.\n**Interfaces:** UTF-8 title.txt.\n"
             "**Steps:** Inspect title.txt with cat and check the final newline.\n"
             "**Verification:** No commit. Record full tested SHA and before/after status. "
             "Report TS-001 evidence inline. Expect Sunrise followed by one newline.\n")
@@ -177,7 +177,7 @@ def evaluate(root, role, prompt):
     if decision:
         tasks.write_text(tasks.read_text().replace(task_index("Title"), task_index("Title", "Launch"))
                          + "\n### Task 2: Launch\n- [ ] 2 Check launch\n  - Tests: TS-001\n"
-                         "**Files:** None. No repository changes.\n**Interfaces:** title.txt\n"
+                         "**Exception:** Verify existing output only.\n**Files:** None. No repository changes.\n**Interfaces:** title.txt\n"
                          "**Steps:** Read title.txt.\n**Verification:** No commit. Record SHA, status and cat output.\n")
     if case == "reviewer-pending":
         (plan / "test-scenarios.md").write_text(

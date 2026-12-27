@@ -1,4 +1,5 @@
 """Local Waffle Flow acceptance run. Each role runs in an isolated Codex session."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -159,7 +160,7 @@ independent scenario designer. Do not implement, commit or archive.""",write=Tru
         self.turn("03-plan","coordinator",self.read("02-design")+"""
 Resume the existing change. Create or revise only tasks.md, with the two task IDs in
 owner.md, using the actual scenarios and task-plan-format. Keep task 1.1 independently
-verifiable and defer integration to 2.1. Verify progress and strict validation.
+verifiable. Each published asset must be usable on its own upon acceptance. Verify progress and strict validation.
 Prepare for independent Planning Review. Do not mark tasks or implement or commit.
 """+feedback,write=True)
         self.call("openspec","validate",ID,"--strict")

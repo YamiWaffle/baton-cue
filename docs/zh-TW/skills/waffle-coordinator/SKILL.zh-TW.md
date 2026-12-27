@@ -29,12 +29,12 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 2. 若在原綁定 Session 接續已歸檔的交付，直接依「交付與接續」辦理，不執行 init。其餘情況在新建或復用的功能工作樹以原始基底 SHA 單獨執行 `uv run --quiet "<腳本>" init --base <base-sha>`，補齊設定、驗證並透過已信任的 Plugin Hook 綁定 Session。續辦既有計畫時附加 `--change <id>`。若 Hook 無法使用或綁定失敗，請停止。成功後讀取一次 `.waffle-flow.toml`，核對選案模式與授權。將本次設定變更單獨納入功能分支提交，記下該版本，不混入他人變更。
 3. 所有模式都在已綁定的功能工作樹中直接使用 OpenSpec CLI 與 schema instructions 規劃。規劃步驟不得呼叫 openspec-propose。若 Owner 另行指定執行 openspec-propose，仍遵守該技能僅限規劃的邊界。建立、修訂或續辦任務前，先讀取並遵循[任務計畫格式](references/task-plan-format.zh-TW.md)。
    - 建立、修訂或續辦變更前，讀取並遵循 [OpenSpec 產物流程](references/openspec.zh-TW.md)，確認根目錄、lifecycle、相依順序與寫入路徑。
-   - 唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.zh-TW.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計。
+   - 唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.zh-TW.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計。依使用者功能分組，將情境切成可獨立驗收的垂直任務。同一結果所需的規則、畫面、串接與測試都放進該任務的 Steps。核准前依任務計畫格式逐項檢查結果或例外理由。
 4. 核對 OpenSpec 進度與任務清單一致。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。需求變動或發現情境缺口時，針對受影響範圍重新設計情境並更新對應。核准前與 Owner 釐清待決的產品問題。
 
 ## 派工與驗收
 
-1. 跨系統或高風險計畫先派 waffle-reviewer，修訂後複審。這類計畫須通過規劃審查才可核准。若只要求規劃，所有模式都在呈現計畫後停止。Assisted 須等 Owner 明確核准依計畫實作。Autonomous 和 Full-auto 在已授權實作、需求明確且無人工關卡時自動核准並接續派工，無須另行要求 apply。範圍改變須重核授權。
+1. 在所有模式下，凡新增或改變產品或工具行為（含修錯）、跨系統或高風險的計畫，都須先交 waffle-reviewer 做規劃審查。依需求判定範圍，即使標示例外也一樣。續辦時若無目前計畫的通過紀錄，或計畫有實質修訂，須重新審查。通過後才可核准或派工。若只要求規劃，所有模式都在呈現計畫後停止。Assisted 須等 Owner 明確核准依計畫實作。Autonomous 和 Full-auto 在已授權實作、需求明確且無人工關卡時自動核准並接續派工，無須另行要求 apply。範圍改變須重核授權。
 2. 逐項委派已核准的任務給 waffle-implementer。每次派工前一刻，在功能工作樹執行 `git rev-parse HEAD`（如有計畫或進度提交，須在提交後執行），將完整 SHA 告知 Implementer 作為本次派工起點。若 HEAD 移動，先檢查變更並更新派工內容再啟動。修正期間始終保留首次派工的 SHA 作為任務原始起點。所有模式均須通過任務審查與驗收才可繼續，包含簡單任務、調查、純驗證與修正。
 3. 全部任務驗收後，實測跨任務情境，執行 openspec-verify-change。確認設定已提交且與啟動時驗證的版本一致，若有變更須先執行 `uv run --quiet "<腳本>" check --committed` 並重讀設定。確認通過才派 waffle-reviewer 終審。
 4. 測試或 CI 失敗，或審查判定**需修正**時，補齊規劃缺口或回派實作修正，按需重測並重做受影響的審查。同一根因跨派工最多自動修正兩次。記錄實際修正次數，重派時告知剩餘次數。等待、診斷、重現及有停止條件且經授權的例行恢復不計次。仍失敗、缺必要工具或權限、待人工判定或高風險操作未授權時，保留現場並回報。
@@ -57,4 +57,4 @@ Assisted 和 Autonomous 交付一個 Feature 後就停止，即使是自動選�
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: 8e955eb2b68400d865b449a336102eb03d02c2ae34fbd6f77860e4a8598623f2 -->
+<!-- source-sha256: 090b2e0a370f672f381e262a95258f94d69a804bec974ed2b7c031852aa3ed07 -->
