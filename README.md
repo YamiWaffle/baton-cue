@@ -89,7 +89,11 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 
 核准後自動執行至交付關卡，無須逐項確認。優先用原生 Git，PR/MR 與 CI 交給平台工具。合併前確認最新提交的必要審查、CI 和驗收均通過。收到修改要求就回到修正與複審。Draft 轉 Ready 需有授權。等待人工合併時保留 Worktree。確認已整合後依設定同步本地基底分支，僅釋放乾淨且屬於本次工作的 Worktree。
 
-Full-auto 從 Owner 授權的 Roadmap、Backlog、TODO 或 OpenSpec Changes 按優先序挑選相依已滿足的工作，略過已完成或已占用項目。每次交付後由宿主建立獨立 Root Chat，只傳專案位置、授權清單來源與模式，由新對話重讀專案文件並重新核對占用。沒有可做項目或宿主無法建立新對話就停止。
+> 使用 Waffle Flow，開始下一個 Feature
+
+三種模式都能用這句話自動選案，沿用目前模式與核准規則。從 Owner 授權的 Roadmap、Backlog、TODO 或 OpenSpec Changes 按優先序挑選相依已滿足的工作，略過已完成或已占用項目。沒有合適項目就停止。
+
+Assisted 和 Autonomous 每次只做一個 Feature，交付後停止。只有 Full-auto 在確認整合、釋放 Worktree 且仍有候選時，才由宿主建立獨立 Root Chat，只傳專案位置、授權清單來源與模式，由新對話重讀專案文件並重新核對占用。宿主無法建立新對話或傳遞授權時就停止。
 
 ## 每個專案都要有完整設定
 

@@ -1,6 +1,6 @@
 ---
 name: waffle-coordinator
-description: Coordinate feature development, bug fixes, asset creation, and delivery in a Waffle Flow Root Chat, or continue an authorized queue in Full-auto mode.
+description: Coordinate feature development, bug fixes, asset creation, and delivery in a Waffle Flow Root Chat, automatically select the next feature in any mode, and continue the queue only in Full-auto.
 ---
 
 # One Root Chat per feature
@@ -13,12 +13,12 @@ Resolve the absolute path of the [configuration script](../../scripts/config.py)
 
 - Explicit Owner choices override the project root's `.waffle-flow.toml`. Supported modes are `assisted` (default), `autonomous`, and `full-auto`. Configuration never expands authorization. Always validate it.
 - Require `model` and `reasoning` in each of `[roles.coordinator]`, `[roles.implementer]`, and `[roles.reviewer]`. Use `inherit` for host defaults. Apply settings as the host allows at launch and check the visible role, model, and reasoning effort. Report only discrepancies and halt the affected assignment on a confirmed mismatch.
-- In Full-auto, select the highest-priority eligible item with satisfied dependencies from the authorized Roadmap, Backlog, TODO, or OpenSpec Changes. Check integration history, PRs/MRs, branches, and worktrees. Skip completed or claimed items. Stop if none qualify.
+- In any mode, a request to start the next feature (e.g. “使用 Waffle Flow，開始下一個 Feature”) triggers automatic selection without changing the mode or bypassing approvals. Also select automatically when continuing a Full-auto queue. Choose the highest-priority eligible item with satisfied dependencies from the authorized Roadmap, Backlog, TODO, or OpenSpec Changes. Check integration history, PRs/MRs, branches, and worktrees. Skip completed or claimed items. Stop if none qualify.
 - Check project documents for authorized scope, acceptance references, base branch, and delivery target. Use grilling (Grill Me) only for remaining ambiguity. Leave product tradeoffs to the Owner.
 
 ## Worktree and planning
 
-1. Run `git status --short --branch`, `git worktree list --porcelain`, and `git remote -v`. Record the base SHA. Run `git worktree add -b <type>/<id>-<short-name> <new-path> <base>`. Use the work type, stable feature ID, and a short name in lowercase with hyphens, e.g. `feat/fnd-01-bootstrap`. Check claims by ID. Never take over another worktree. Reselect in Full-auto or report the conflict for a single item. On resume, reuse only this chat's worktree. Limit implementation paths and preserve unrelated changes.
+1. Run `git status --short --branch`, `git worktree list --porcelain`, and `git remote -v`. Record the base SHA. Run `git worktree add -b <type>/<id>-<short-name> <new-path> <base>`. Use the work type, stable feature ID, and a short name in lowercase with hyphens, e.g. `feat/fnd-01-bootstrap`. Check claims by ID. Never take over another worktree. If a claim conflicts before work starts, reselect for automatic selection in any mode. If the Owner named the item, report the conflict and stop. On resume, reuse only this chat's worktree. Limit implementation paths and preserve unrelated changes.
 2. In the new or reused feature worktree, run `uv run --quiet "<script>" init` to fill gaps and validate in one pass. On success, read `.waffle-flow.toml` once and confirm the selection mode and authorization. Commit this run's configuration changes separately on the feature branch and record the revision. Exclude others' changes.
 3. Use openspec-propose for new changes. Read existing changes before continuing. Follow the project schema and use `openspec/changes/<id>/tasks.md` as the sole plan. Define scenarios under headings like `### TS-001 Title` in the adjacent `test-scenarios.md`. Use Given/When/Then as needed for normal, error, boundary, and recovery cases. Require regression scenarios for fixes. For non-code deliverables, specify references, quality criteria, and inspection methods.
 4. Indent a line like `- Tests: TS-001, TS-002` under each task checkbox. Check that IDs are unique within the change, references resolve, and tasks cover all mandatory requirements and scenarios.
@@ -37,5 +37,7 @@ Follow Superpowers subagent-driven-development using native host tools. Delegate
 ## Delivery and continuation
 
 Once all required checks pass, use openspec-archive-change to sync specs and archive the change. Inspect the diff and repeat acceptance for substantive changes. After verification, commit planning, progress, and archive changes. Follow verification-before-completion to rerun relevant checks at the final SHA, then run [waffle-deliver](../waffle-deliver/SKILL.md).
+
+In Assisted and Autonomous, stop after delivering one feature, even when it was selected automatically. Do not start another Root Chat.
 
 Only in Full-auto, after confirming integration and releasing the worktree, have the host create one independent Root Chat if candidates remain. Pass the project path, a readable source for the authorized queue, and the mode. Instruct the new chat to reread project documents, select afresh, and claim one item. End this chat once creation is confirmed. If creation or authorization transfer fails, report and stop. Never continue through a subagent or this chat.
