@@ -111,6 +111,8 @@ git ls-files .agents/plugins/marketplace.json plugins/waffle-flow | zip -q -X -@
 
 **依功能分組，依情境拆任務。** 同一個情境的輸入、規則、畫面、串接與測試都寫進同一個 Task 的 Steps。規劃審查逐項確認「如果取消後續所有任務，這項行為還能獨立驗收嗎？」若必須等後續任務補畫面或串接，Reviewer 判定 `fixes required`，重新切分後複審。
 
+每個切片交付時都須維持既有業務規則。例如購買不得透支，第一項開放購買的任務就要驗證餘額不足時不扣款、不發道具，後續可再改善錯誤提示。Planning Review 逐項推演交付狀態，缺少防護或同一任務的反例檢查就退回修正。Task Review 再核對受審版本的實測證據。
+
 每項 Tests 後的下一個非空行須有且只有一項聲明。行為任務用 `**Outcome:**` 寫出使用者操作與可觀察的結果。只有不改變行為的獨立工作可用 `**Exception:**` 說明無法納入切片的原因，並在 Verification 列出獨立驗收方法。派工 Hook 檢查聲明格式，Reviewer 檢查內容。續辦舊計畫也須補上聲明並重新切分未完成的水平任務。
 
 以上節錄任務與 TS 對應。每項另寫 Files、Interfaces、Steps、Verification，步驟用一般編號以免 OpenSpec 重複計數。簡單任務可每欄一行，按需補 Depends On、Preconditions、Rollback、Baseline、Acceptance。

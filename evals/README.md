@@ -10,6 +10,18 @@
 | `reports/<版本>/` | [0.6.1 與 0.6.0 同題比較](reports/0.6.1/comparison.md)、[0.6.0 第二輪](reports/0.6.0-forward/comparison.md)、[0.6.0](reports/0.6.0/comparison.md)、[0.5.0](reports/0.5.0/comparison.md)、逐案評分及用量摘要 | 追蹤 |
 | `results/` | 本機 JSON、日誌和試跑產物 | 忽略 |
 
+## 每個切片的業務規則
+
+[和 0.6.1 的同題對照](reports/slice-checks/comparison.md)及[多角色端到端評測](reports/slice-checks/end-to-end.md)採用本輪的工作區版本和提交 `23dcd04`。依下方方式另跑既有 23 題。執行商店和借閱 8 題時加上 `--rules`，以同一份題庫比較兩版。兩組指令合計執行 32 次模型測試，最後一行只產生遮蔽資料。
+
+```sh
+mkdir -p evals/results/reference-061
+git archive 23dcd04 plugins/waffle-flow | tar -xf - -C evals/results/reference-061
+python3 -Bu evals/comparison/vertical.py --rules --jobs 2 --plugin evals/results/reference-061/plugins/waffle-flow evals/results/old-probes
+python3 -Bu evals/comparison/vertical.py --rules --jobs 2 evals/results/current-probes
+python3 -B evals/comparison/vertical.py --rules --mask evals/results/old-probes --other evals/results/current-probes
+```
+
 ## 垂直切分改版評測
 
 [五角色對照報告](reports/vertical-slices/comparison.md)和[端到端結果](reports/vertical-slices/end-to-end.md)分開記錄。除了下方既有的 23 題，可另跑商店情境的 4 組對照。這 8 次模型執行使用同一套配對條件。第二行只產生遮蔽組別的資料與解碼表。
@@ -67,7 +79,7 @@ python3 -Bu evals/integration/flow.py --scenario repair
 
 `create` 從零建立兩份資料。`repair` 從錯序、換行及編號錯誤的既有檔案開始，先驗證失敗，再檢查修復成果。第一項修復後暫時隱藏證據，確認 Coordinator 暫停驗收，提供證據後再續辦。兩題皆記錄每次派工初稿是否包含當前完整 HEAD，另存 Coordinator 給 Reviewer 的交接內容。若起點缺漏，先要求更新再派工。可用 `--plugin` 指定另一個版本的外掛根目錄。
 
-每次建立新暫存目錄並印出路徑。受阻會停止，保留現場。工作階段輸出與交接紀錄另存本機 `evals/results/waffle-e2e-*/`。不要提交原始紀錄。
+兩題還會在每項交付後執行 `check.py route`，檢查所有已發布的檔案是否各含兩個站名且各一次。審查交接附上實作者命令紀錄，用於核對安裝過程。每次建立新暫存目錄並印出路徑。受阻會停止，保留現場。工作階段輸出與交接紀錄另存本機 `evals/results/waffle-e2e-*/`。不要提交原始紀錄。
 
 ## 對照評估
 

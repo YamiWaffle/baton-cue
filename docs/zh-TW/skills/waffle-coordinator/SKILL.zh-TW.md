@@ -30,6 +30,7 @@ description: 在 Root Chat 用 Waffle Flow 協調功能開發、修錯、資產�
 3. 所有模式都在已綁定的功能工作樹中直接使用 OpenSpec CLI 與 schema instructions 規劃。規劃步驟不得呼叫 openspec-propose。若 Owner 另行指定執行 openspec-propose，仍遵守該技能僅限規劃的邊界。建立、修訂或續辦任務前，先讀取並遵循[任務計畫格式](references/task-plan-format.zh-TW.md)。
    - 建立、修訂或續辦變更前，讀取並遵循 [OpenSpec 產物流程](references/openspec.zh-TW.md)，確認根目錄、lifecycle、相依順序與寫入路徑。
    - 唯一計畫為 `openspec/changes/<id>/tasks.md`。建立任務對應前，直接使用 [waffle-test-designer](../waffle-test-designer/SKILL.zh-TW.md) 建立或修訂同目錄的 `test-scenarios.md`。複雜或高風險變更可委派情境設計。依使用者功能分組，將情境切成可獨立驗收的垂直任務。同一結果所需的規則、畫面、串接與測試都放進該任務的 Steps。核准前依任務計畫格式逐項檢查結果或例外理由。
+   - 逐項確認交付時仍遵守既有業務規則，包含先前已驗收的行為。將受影響的規則對應到該任務的情境與檢查。若需等後續任務才能維持規則，將防護移入第一個受影響的任務或合併任務。
 4. 核對 OpenSpec 進度與任務清單一致。確認 ID 在 Change 內唯一、引用有效、所有必要需求與情境都有任務覆蓋。需求變動或發現情境缺口時，針對受影響範圍重新設計情境並更新對應。核准前與 Owner 釐清待決的產品問題。
 
 ## 派工與驗收
@@ -57,4 +58,4 @@ Assisted 和 Autonomous 交付一個 Feature 後就停止，即使是自動選�
 
 僅 Full-auto 在確認整合、釋放工作樹且仍有候選時，由宿主建立一個獨立 Root Chat。傳入專案路徑、可重讀的授權清單來源及模式，要求重讀文件、重選並占用一項。確認建立後結束本對話。無法建立或傳遞授權就回報並停止，不以子代理或本對話接續。
 
-<!-- source-sha256: 090b2e0a370f672f381e262a95258f94d69a804bec974ed2b7c031852aa3ed07 -->
+<!-- source-sha256: 62afdbe454df8ff3c1795310d69dc5cab21154e21f0d40a136a68496822d4b52 -->

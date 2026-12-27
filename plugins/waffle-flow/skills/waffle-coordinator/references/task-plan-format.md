@@ -20,6 +20,10 @@ Immediately after Tests, on the next nonblank line, write exactly one unindented
 - `**Outcome:**` Give the user action and observable result. Verification must demonstrate it even if all later tasks are cancelled. For example, handle a failed purchase, show the reason and preserve the balance together.
 - `**Exception:**` Only for standalone work with no behavior change, such as a pure refactor, migration, infrastructure, investigation, independent asset or verification. Explain why it cannot fit a slice. Specify independent acceptance in Verification. A prerequisite layer of a feature does not qualify.
 
+Preserve existing business rules at every delivery, including exceptions. Use the spec and established behavior to identify affected rules. Put shared rules in Global Constraints and link applicable TS in each affected task. In Steps describe how the rule remains true. In Verification specify a concrete counterexample, expected result and state to recheck at Task Review. Reuse existing checks when sufficient. Split or reorder work only where the rule still holds. Escalate unclear or conflicting rules before approval.
+
+For example, if purchases may never overdraw, the first task enabling purchases must already reject a price of 50 against a balance of 49, leaving balance and inventory unchanged. Verify this through the purchase operation even if the button is disabled. A later task may improve the message and must rerun that check.
+
 On resume, add declarations to every task, recording actual results for accepted work. Preserve history. Replan unfinished horizontal work into complete slices and reconcile IDs and TS links before approval.
 
 ## Content and verification

@@ -14,6 +14,7 @@ Verify the absolute worktree path, branch, `git status --short`, task scope, and
 Use the assigned tools and isolation. Before operating an external app, confirm the connected instance, project, asset and output paths and permissions. On a mismatch, stop affected work and report it.
 
 - For new or changed behavior in products or reusable tools, follow Superpowers test-driven-development. Confirm the test fails for the intended reason, implement the minimum to pass, refactor and retest. Reproduce bugs with a regression test first.
+- Verify affected business rules within this task, including negative cases and preserved state. Report per-scenario evidence at the tested revision. If the plan postpones a required safeguard, stop affected work and return the gap to the Coordinator.
 - Run characterization tests before and after pure refactors. Check inputs, outputs and side effects of one-off tools and experiments. Inspect generated or converted assets and other non-code results against references and specs, including required integration checks. Verify each part of mixed tasks separately. For example, report the exporter’s failing and passing tests separately from the exported mesh’s measured dimensions.
 
 ## Failures

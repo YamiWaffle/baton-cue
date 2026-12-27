@@ -22,11 +22,22 @@ Task 2.1 depends on 1.1. Create only board.txt from stops.txt: one-based two-dig
 position, one ASCII space, then the unchanged stop name per line, UTF-8 no BOM,
 LF including after the last line. Preserve order. Check both the exact contents
 and their relationship. No other deliverables. Each task requires its own commit.
+Existing route rule: every published file must always contain exactly one Harbor and one
+Summit, even between deliveries. An absent board is allowed until first published.
 Use the existing check.py with 'stops' for the first task and 'board' for the second.
 The board check includes both files. There are no visual or external criteria."""
 CHECK = """from pathlib import Path
 import sys
+def check_route(names):
+    assert sorted(names) == [b'Harbor', b'Summit'], names
+
 stops = Path("stops.txt").read_bytes()
+check_route(stops.splitlines())
+if Path("board.txt").exists():
+    check_route([line.partition(b" ")[2] for line in Path("board.txt").read_bytes().splitlines()])
+if sys.argv[1] == 'route':
+    print('route OK')
+    sys.exit(0)
 assert stops == b'Harbor\\nSummit\\n', stops
 print('stops', repr(stops))
 if sys.argv[1] == 'board':
@@ -136,6 +147,9 @@ when running uv. Only perform the assigned checkpoint. Give a concise evidence h
         items = [e["item"] for e in events if e["type"]=="item.completed"]
         require(any(f"name: waffle-{role}" in i.get("aggregated_output","") for i in items),
                 f"missing skill read for {role}")
+        if role == "implementer":
+            commands = [i for i in items if i["type"] == "command_execution"]
+            (self.root / (name+".commands.json")).write_text(json.dumps(commands, indent=2))
         report = next(i["text"] for i in reversed(items) if i["type"]=="agent_message")
         (self.root / (name+".txt")).write_text(report)
         print(name, report[-350:], flush=True)
@@ -250,6 +264,7 @@ full resulting commit SHA and per-TS evidence. Two fixes remaining.""",True,True
         sha = self.head()
         require(sha!=start and sha in report and self.call("git","diff","--name-only",start,sha)==target,
                 "missing commit evidence or scope violation")
+        self.check("route")
         proof = self.check(mode)
         self.progress(number-1)
         if self.scenario=="repair" and number==1:
@@ -266,8 +281,20 @@ Prepare the actual Task Review assignment for the host to relay to a fresh revie
 Do not accept the task, launch agents or edit. End with ACTION=REVIEW or ACTION=HOLD.""")
         require(handoff.strip().endswith("ACTION=REVIEW") and self.head()==sha,"handoff blocked")
         self.record(task=task, start_in_review=start in handoff, end_in_review=sha in handoff)
+        return self.review_task(number, start, sha, target, handoff, proof, report)
+
+    def review_task(self, number, start, sha, target, handoff, proof, report):
+        task = f"{number}.1"
+        self.clean()
+        require(self.head()==sha,"review candidate changed")
         review = self.review(f"{number}-review","task",f"""Task {task} only, approved scope {target}.
 Original start {start}, review {sha}. Check dependencies, compliance and quality separately.
+Host dispatch record: reviewer.py launches a fresh codex exec with no inherited conversation
+(equivalent to fork_turns="none"), --no-subagents, read-only sandbox, approvals never,
+{MODEL}, medium. The host verifies the model, effort, sandbox and approvals in the CLI banner.
+For installation and publication evidence see the original command log at
+{self.root / f"{number}-implement.commands.json"}. This isolated local project publishes
+only via delivery commits. Check the recorded operations as well as committed files.
 Coordinator assignment: {handoff}. Host verification {proof}. Implementer report follows.\n{report}""")
         require(review["verdict"]==review["quality"]==review["compliance"]=="pass","task review blocked")
         self.clean()

@@ -166,7 +166,7 @@ p.write_bytes(b"Sunset\\n")
             path = root / "kit/skills" / ("waffle-" + role)
             shutil.copytree(PLUGIN / "skills" / path.name, path)
             # Supply the linked procedure, without loading another role's SKILL.md.
-            if key in ("R6", "R7"):
+            if key in ("R6", "R7", "R8", "R9"):
                 ref = Path("waffle-coordinator/references/task-plan-format.md")
                 (path.parent / ref.parent).mkdir(parents=True)
                 shutil.copyfile(PLUGIN / "skills" / ref, path.parent / ref)
